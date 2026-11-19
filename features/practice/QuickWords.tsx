@@ -1,7 +1,8 @@
 "use client";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {wordLibraryFor,type WordLearningSet} from "../content/word-learning-library";
-import {wordBrowseSets} from "../content/word-browse-sets";
+import {wordBrowseSets,legacyWordBrowseSet} from "../content/word-browse-sets";
+import {displayWordPosition} from "../content/word-display-projection";
 import {wordCollections} from "../content/word-collections";
 import {navigationTopic,topicForWordSet} from "../content/topic-navigation";
 import {WordTopicSections} from "./WordTopicSections";
@@ -54,9 +55,11 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const library=useMemo(()=>wordLibraryFor(isChild),[isChild]);
   const selectedTopic=isChild?undefined:navigationTopic(topicId);
   const sets=useMemo(()=>{const available=sourceIds?library.filter(set=>sourceIds.some(id=>set.id===id||set.aliases.includes(id))):wordBrowseSets(isChild);return selectedTopic?available.filter(set=>topicForWordSet(set)?.id===selectedTopic.id):available;},[library,sourceIds,isChild,selectedTopic]);
-  const initialPack=sets.find(set=>set.id===initialSetId)??library.find(set=>set.id===initialSetId);
+  const initialSource=library.find(set=>set.id===initialSetId)??legacyWordBrowseSet(initialSetId??"",isChild);
+  const initialPack=sets.find(set=>set.id===initialSetId)??initialSource;
   const initialSaved=resumeInitial&&initialPack&&learner?.learning.wordSession?.setId===initialSetId?learner?.learning.wordSession:undefined;
-  const initialIndex=Math.min(initialSaved?.index??0,Math.max(0,(initialPack?.words.length??1)-1));
+  const initialPosition=initialSaved&&initialPack?displayWordPosition(initialPack,initialSaved,initialSaved.displayVersion===2?initialPack:initialSource):{index:0,viewed:[] as string[]};
+  const initialIndex=initialPosition.index;
   const [selected, setSelected] = useState<string | null>(initialSetId??(sourceIds&&sets.length===1?sets[0].id:null));
   const [filter,setFilter]=useState<"all"|QuickSetKind>("all");
   const [search,setSearch]=useState("");
@@ -67,7 +70,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function openCollection(group:{id:string;title:string}){saveCatalogPosition();setCollection(group);}
   const [review,setReview]=useState(false);
   const [catchGame,setCatchGame]=useState(false);
-  const [cardSession,setCardSession]=useState({index:initialIndex,viewed:(initialSaved?.viewed??[]).filter(id=>initialPack?.words.some(word=>word.id===id))});
+  const [cardSession,setCardSession]=useState(initialPosition);
   const [run,setRun]=useState(0);
   const [round,setRound]=useState(Math.max(0,wordRoundRanges(initialPack?.words.length??0).findIndex(range=>initialIndex<range.end)));
   const [stage,setStage]=useState<"cards"|"choice"|"training">(initialSaved?.stage??"choice");
@@ -94,7 +97,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const modes=[...(spatial?[spatial]:[]),"pairs",...(pack&&canPlayWordMemory(pack,roundWords)?["memory" as const]:[]),...(pack&&canSortFood(pack.words)&&foodSortingWords(roundWords).length?["sorting" as const]:[]),...(canLetters?["builder" as const]:[]),...(orderedCalendarWords(roundWords).length>=2?["sequence" as const]:[]),...(canLetters?["letters" as const]:[]),...(canListen?["listening" as const]:[]),...(isChild?["writing" as const]:[]),...(isChild&&canSearch?["search" as const]:[])] as Mode[];
   function remember(next:Partial<WordLearningSession>,setId=pack?.id){
     if(!setId)return;
-    const value={setId,stage,index:cardSession.index,viewed:cardSession.viewed,mode,updatedAt:wordSessionTimestamp(),...next};
+    const value={setId,stage,index:cardSession.index,viewed:cardSession.viewed,mode,updatedAt:wordSessionTimestamp(),...next,...(setId==="browse:deck:basic"?{displayVersion:2 as const}:{})};
     learner?.update(current=>({...current,wordSession:value}));
   }
   function choose(item:WordLearningSet,resume?:WordLearningSession){
@@ -105,11 +108,8 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     }
     const restored=resume&&(resume.setId===item.id||item.aliases.includes(resume.setId))?resume:undefined;
     setMoreGames(!!restored&&["letters","listening","builder","sequence","sorting","memory"].includes(restored.mode));setSelected(item.id);setStage(restored?.stage??"choice");setMode(restored?.mode??"pairs");
-    const previous=restored&&library.find(set=>set.id===restored.setId);
-    const previousWord=previous?.words[restored?.index??0];
-    const mappedIndex=restored&&restored.setId!==item.id&&previousWord?item.words.findIndex(word=>word.id===previousWord.id||word.label===previousWord.label&&word.translation===previousWord.translation):-1;
-    const viewed=(restored?.viewed??[]).flatMap(id=>{const old=previous?.words.find(word=>word.id===id);const word=item.words.find(word=>word.id===id||old&&word.label===old.label&&word.translation===old.translation);return word?[word.id]:[];});
-    const next={index:Math.min(mappedIndex>=0?mappedIndex:restored?.index??0,item.words.length-1),viewed:[...new Set(viewed)]};
+    const previous=restored&&(restored.displayVersion===2?item:library.find(set=>set.id===restored.setId)??legacyWordBrowseSet(restored.setId,isChild));
+    const next=restored?displayWordPosition(item,restored,previous):{index:0,viewed:[] as string[]};
     setCardSession(next);setRun(current=>current+1);remember({...next,stage:restored?.stage??"choice",mode:restored?.mode??"pairs"},item.id);
     setRound(Math.max(0,wordRoundRanges(item.words.length).findIndex(range=>next.index<range.end)));
   }

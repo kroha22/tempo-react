@@ -1,8 +1,16 @@
 import {wordLibraryFor,type WordLearningSet} from "./word-learning-library";
 import type {VocabularyWord} from "./vocabulary-model";
 import {schoolWordSets} from "./school-word-sets";
+import {uniqueDisplayWords} from "./word-display-projection";
 
 const cache=new Map<boolean,WordLearningSet[]>();
+const legacyBasic=new Map<boolean,WordLearningSet>();
+/** Original ordering is retained solely to resolve old links and continuation indices. */
+export function legacyWordBrowseSet(id:string,child:boolean){
+  if(id!=="browse:deck:basic")return undefined;
+  wordBrowseSets(child);
+  const set=legacyBasic.get(child);return set?.id===id?set:undefined;
+}
 const unique=(words:readonly VocabularyWord[])=>[...new Map(words.map(word=>[word.id,word])).values()];
 function themedCatalog(sets:WordLearningSet[]){
   const titles:Record<string,[string,string]>={
@@ -60,7 +68,11 @@ export function wordBrowseSets(child:boolean){
   }
   const basic=decks.get("deck:basic");
   // One reference dictionary also reaches vocabulary that only occurs in a lesson.
-  if(basic)basic.words=unique([...basic.words,...library.filter(set=>set.origin==="lessons").flatMap(set=>set.words)]);
+  if(basic){
+    basic.words=unique([...basic.words,...library.filter(set=>set.origin==="lessons").flatMap(set=>set.words)]);
+    legacyBasic.set(child,basic);
+    decks.set("deck:basic",{...basic,words:uniqueDisplayWords(basic.words),pairId:"quick:browse:deck:basic:display:2"});
+  }
   const essentials=unique(sourceTopics.filter(set=>["hello","polite","basic-irregular",child?"backpack":"adult-everyday",child?"child-classroom":"adult-shopping"].includes(set.id)).flatMap(set=>set.words));
   const featured:WordLearningSet={id:"browse:essentials",pt:"O essencial",title:"Самые нужные слова и фразы",cue:"На каждый день",audience:"all",kind:"words",origin:"topics",aliases:[],words:essentials};
   const result=regroupBody([featured,...topics,...schoolWordSets,...decks.values()]);cache.set(child,result);return result;
