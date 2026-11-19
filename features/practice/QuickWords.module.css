@@ -129,17 +129,10 @@
 .searchRow {display:flex;align-items:stretch;gap:6px;}
 .searchRow input {flex:1;min-width:0;width:0;}
 .clearSearch {flex-shrink:0;width:44px;margin-bottom:8px;border:1px solid #ffffff26;border-radius:14px;background:#ffffff09;color:#eef5ff;font-size:26px;}
-.exercise.exercise :global(.vocabulary-card-glass) {background:radial-gradient(ellipse at 0% 0%,#9eeae321,transparent 75%),linear-gradient(140deg,#ffffff10,#cfb1ff0c);border:1px solid #ffffff1a;box-shadow:inset 0 1px 1px #ffffff26,inset 0 0 60px #b9b0ff0b,0 20px 48px #03061630;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:26px;}
-.screen .exercise.exercise :global(.vocabulary-card-glass) {background:radial-gradient(ellipse at 0 0,#67d7ed26,transparent 75%),linear-gradient(140deg,#314a7a88,#58468b88);box-shadow:inset 0 1px 1px #ffffff36,0 7px 0 -3px #9eaaff24,0 14px 0 -6px #9eaaff16,0 20px 48px #03061630;}
 .exercise :global(.vocabulary-flashcard),.exercise :global(.vocabulary-flashcard strong),.exercise :global(.vocabulary-tap-hint),.exercise :global(.vocabulary-card-counter) {color:#f2f7ff;}
-.exercise.exercise :global(.vocabulary-page-arrow) {background:#ffffff08;color:#e4f5ff;border:1px solid #ffffff1a;box-shadow:inset 0 1px #ffffff0d;}
-.exercise.exercise :global(.vocabulary-flashcard .vocabulary-tap-hint) {color:#c7d9e8;opacity:1;}
 .exercise.exercise :global(.vocabulary-page-arrow:disabled) {opacity:.35;}
-.exercise :global(.house-pair) {background:linear-gradient(135deg,#b6caff16,#ffffff05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px #ffffff14;color:#f5f7ff;border-color:#ffffff1a;}
-.exercise :global(.house-pair.is-match) {background:#286048;border-color:#a9f1cd;}
-.exercise :global(.house-pair.is-wrong) {background:#663242;border-color:#ffc2bf;}
 .exercise :global(.house-column-label),.exercise h2,.exercise p,.exercise label,.exercise small {color:#dce3f2;}
-.exercise>section {background:#ffffff05;color:#f4f6ff;border:1px solid #ffffff1a;border-radius:22px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.exercise>section:not([data-word-activity-frame]) {background:#ffffff05;color:#f4f6ff;border:1px solid #ffffff1a;border-radius:22px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
 .exercise>section:has(:global(.vocabulary-card-glass)) {background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;}
 .exercise input {background:#142033;color:#fff;border-color:#7d95b1;}
 .saveSet {margin:14px 0;display:flex;flex-wrap:wrap;gap:8px;}

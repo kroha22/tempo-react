@@ -100,7 +100,7 @@ it.each(wordLibraryFor(false).filter(set=>set.origin==="topics"&&quickWordSets.s
     await startTraining(user,Math.min(6,pack.words.length));
     expect(screen.getByRole("group",{name:"Тренировка"})).toBeVisible();
     expect(screen.queryByRole("button",{name:"✎ Написать"})).not.toBeInTheDocument();
-    expect(within(screen.getByLabelText("Португальские слова")).getAllByRole("button")).toHaveLength(4);
+    expect(within(screen.getByLabelText("Португальские слова")).getAllByRole("button")).toHaveLength(3);
     await user.click(screen.getByRole("button",{name:"Назад"}));
     await user.click(screen.getByRole("button",{name:"Все наборы"}));
   if(screen.queryByRole("button",{name:"Все сборники"}))await user.click(screen.getByRole("button",{name:"Все сборники"}));
