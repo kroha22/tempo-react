@@ -19,6 +19,7 @@ it.each([false,true])("resumes a normal topic entry, retains viewed cards and fi
   expect(screen.getByText("2 / 5")).toBeVisible();
   fireEvent.click(screen.getByRole("button",{name:"Перевернуть карточку"}));
   fireEvent.click(screen.getByRole("button",{name:"Следующая карточка"}));
+  expect(stored.viewedWordIds?.length).toBeGreaterThan(0);
   first.unmount();render(<Harness child={child}/>);
   expect(screen.getByText("3 / 5")).toBeVisible();
   fireEvent.click(screen.getByRole("button",{name:"Предыдущая карточка"}));
@@ -36,12 +37,13 @@ it.each([false,true])("resumes a normal topic entry, retains viewed cards and fi
 it("keeps one continuation per set when merging old and new JSON backups",()=>{
   const newer={...session,index:3,updatedAt:20};
   const other={...session,setId:"colors-basic",updatedAt:10};
-  const a=parseProfileData({version:1,learning:{...emptyProfileLearning(),wordSession:session},cards:[],plan:emptyPracticePlanProgress()});
-  const b=parseProfileData({...a,learning:{...a.learning,wordSessions:[newer,other],wordSession:other}});
+  const a=parseProfileData({version:1,learning:{...emptyProfileLearning(),wordSession:session,viewedWordIds:["word:a"]},cards:[],plan:emptyPracticePlanProgress()});
+  const b=parseProfileData({...a,learning:{...a.learning,wordSessions:[newer,other],wordSession:other,viewedWordIds:["word:b"]}});
   const merged=mergeBrowserData(a,b);
   expect(merged.learning.wordSessions?.find(row=>row.setId==="fruit")).toEqual(newer);
   expect(parseProfileLearning(JSON.parse(JSON.stringify(merged.learning))).wordSessions).toHaveLength(2);
   expect(mergeWordSessions([session],[newer])).toEqual([newer]);
+  expect(merged.learning.viewedWordIds).toEqual(["word:a","word:b"]);
 });
 it("counts personal, legacy and study cards once, including unscheduled and difficult cards",()=>{
   const deck=enrollPersonalWord([],{wordId:"v",owner:"legacy",targetId:"v",front:"ir",back:"идти"},"verbs","e",1,true);

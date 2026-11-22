@@ -9,6 +9,7 @@ export const wordSessionSchema=z.strictObject({
   practiceIds:z.array(z.string().min(1).max(200)).max(1000).optional(),
 });
 export type WordLearningSession=z.infer<typeof wordSessionSchema>;
+export const viewedWordIdsSchema=z.array(z.string().min(1).max(200)).max(10000).refine(ids=>new Set(ids).size===ids.length);
 export const wordSessionsSchema=z.array(wordSessionSchema).max(300).refine(rows=>new Set(rows.map(row=>row.setId)).size===rows.length);
 /** Keep the latest continuation per source set; the legacy single session remains readable. */
 export function mergeWordSessions(...groups:(readonly WordLearningSession[]|undefined)[]){

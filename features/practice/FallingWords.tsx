@@ -11,8 +11,8 @@ const motionSubscribe=(listener:()=>void)=>{
   const query=window.matchMedia?.("(prefers-reduced-motion: reduce)");
   query?.addEventListener?.("change",listener);return ()=>query?.removeEventListener?.("change",listener);
 };
-export function FallingWords({sets,onMistake}:{sets:readonly WordLearningSet[];onMistake?:(item:FallingWord)=>void}){
-  const topics=useMemo(()=>catchTopics(sets),[sets]);
+export function FallingWords({sets,onMistake,allTopics=false}:{sets:readonly WordLearningSet[];allTopics?:boolean;onMistake?:(item:FallingWord)=>void}){
+  const topics=useMemo(()=>catchTopics(sets,allTopics),[sets,allTopics]);
   const [topicId,setTopicId]=useState(topics[0]?.id??""),[attempt,setAttempt]=useState(1);
   const [playing,setPlaying]=useState(false),[paused,setPaused]=useState(false),[quietOverride,setQuiet]=useState<boolean|null>(null);
   const reducedMotion=useSyncExternalStore(motionSubscribe,motionSnapshot,()=>false),quiet=quietOverride??reducedMotion;
@@ -57,17 +57,18 @@ export function FallingWords({sets,onMistake}:{sets:readonly WordLearningSet[];o
   const next=round.find(item=>!results[item.id]);
   const active=quiet?(next?[next]:[]):round.filter((item,index)=>!results[item.id]&&elapsed>=index*INTERVAL&&elapsed<index*INTERVAL+FLIGHT);
   const errors=round.filter(item=>results[item.id]==="wrong"||results[item.id]==="missed");
-  if(topics.length<2||!topic||!round.length)return <p>Для игры нужны две темы со словами.</p>;
+  if(topics.length<2||!topic)return <p>Для игры нужны разные слова хотя бы из двух тем. Посмотри или добавь ещё карточки либо измени выбранные темы.</p>;
   return <section className={styles.game} aria-label="Лови слова">
     {!playing||done?<>
-      <div className={styles.preview} aria-hidden="true"><span>maçã</span><span>camisa</span><span>cavalo</span><b>⌄</b></div>
-      {done?<><h2 ref={summaryRef} tabIndex={-1}>Раунд завершён</h2><div className={styles.summary}><span>✓ Поймано <b>{counts("correct")}</b> / 6</span><span>× Ошибок <b>{counts("wrong")}</b></span><span>Пропущено <b>{counts("missed")}</b></span></div>
+      <div className={styles.preview} aria-hidden="true">{round.slice(0,3).map(item=><span key={item.id}>{item.word.label}</span>)}<b>⌄</b></div>
+      {done?<><h2 ref={summaryRef} tabIndex={-1}>Раунд завершён</h2><div className={styles.summary}><span>✓ Поймано <b>{counts("correct")}</b> / {round.filter(item=>item.target).length}</span><span>× Ошибок <b>{counts("wrong")}</b></span><span>Пропущено <b>{counts("missed")}</b></span></div>
         {!!errors.length&&<details><summary>Повторить слова · {errors.length}</summary><ul>{errors.map(item=><li key={item.id}><span lang="pt-PT">{item.word.label}</span> — {item.word.translation}</li>)}</ul></details>}</>:<><h2>Лови свою тему</h2><p>Нажимай на подходящие слова. Остальные пропускай.</p></>}
-      <div className={styles.topics} role="group" aria-label="Тема раунда">{topics.map(item=><button type="button" key={item.id} aria-pressed={topicId===item.id} onClick={()=>{setTopicId(item.id);setPlaying(false);}}>{item.title}</button>)}</div>
+      <div className={styles.topics} role="group" aria-label="Тема раунда">{topics.length>6?<label className={styles.targetSelect}>Что ловим<select aria-label="Тема раунда" value={topicId} onChange={event=>{setTopicId(event.target.value);setPlaying(false);}}>{topics.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>:topics.map(item=><button type="button" key={item.id} aria-pressed={topicId===item.id} onClick={()=>{setTopicId(item.id);setPlaying(false);}}>{item.title}</button>)}</div>
       <label className={styles.quiet}><input type="checkbox" checked={quiet} onChange={event=>setQuiet(event.target.checked)}/> Без движения</label>
-      <button type="button" className={styles.primary} onClick={start}>{done?"Ещё раунд":"Начать · 12 слов"}</button>
+      {!round.length&&<p role="status">Темы пересекаются: для этой темы нет отличающихся слов. Выбери другую тему раунда или добавь ещё темы.</p>}
+      <button type="button" className={styles.primary} disabled={!round.length} onClick={start}>{done?"Ещё раунд":`Начать · ${round.length} ${round.length===2||round.length===4?"слова":"слов"}`}</button>
     </>:<>
-      <div className={styles.toolbar}><span aria-label="Поймано правильно">✓ <b>{counts("correct")}</b></span><span aria-label="Поймано ошибочно">× <b>{counts("wrong")}</b></span><small>{Object.keys(results).length} / 12</small><button type="button" aria-label={paused?"Продолжить игру":"Пауза"} onClick={()=>setPaused(value=>!value)}>{paused?"▶":"Ⅱ"}</button></div>
+      <div className={styles.toolbar}><span aria-label="Поймано правильно">✓ <b>{counts("correct")}</b></span><span aria-label="Поймано ошибочно">× <b>{counts("wrong")}</b></span><small>{Object.keys(results).length} / {round.length}</small><button type="button" aria-label={paused?"Продолжить игру":"Пауза"} onClick={()=>setPaused(value=>!value)}>{paused?"▶":"Ⅱ"}</button></div>
       <div className={`${styles.board} ${quiet?styles.still:""}`} aria-label="Падающие слова" data-paused={paused}>
         {active.map(item=><Word key={item.id} item={item} position={round.indexOf(item)} lag={Math.max(0,elapsed-round.indexOf(item)*INTERVAL)} quiet={quiet} paused={paused} onCatch={()=>answer(item,true)}/>)}
         {paused&&<div className={styles.pause}><strong>Пауза</strong><button type="button" onClick={()=>setPaused(false)}>Продолжить игру</button></div>}

@@ -31,9 +31,9 @@ export function usePersonalWords(){
   const learner=useProfileLearning();
   return {rows:learner?.learning.wordDeck??[],enabled:!!learner,addSet:(set:WordLearningSet)=>{
     const now=currentReviewTimestamp(),eventId=crypto.randomUUID();return learner?.update(current=>({...current,wordDeck:set.words.reduce((rows,word)=>enrollPersonalWord(rows,personalWordSeed(word,set),set.id,eventId,now),current.wordDeck??[])}))??false;
-  },add:(word:VocabularyWord,set:WordLearningSet,mistake=false)=>{
+  },add:(word:VocabularyWord,set:WordLearningSet,mistake=false,seed?:PersonalWordSeed)=>{
     const now=Date.now(),eventId=crypto.randomUUID();
-    return learner?.update(current=>({...current,wordDeck:enrollPersonalWord(current.wordDeck??[],personalWordSeed(word,set),set.id,eventId,now,mistake)}))??false;
+    return learner?.update(current=>({...current,wordDeck:enrollPersonalWord(current.wordDeck??[],seed??personalWordSeed(word,set),set.id,eventId,now,mistake)}))??false;
   }};
 }
 export function PersonalWordReview(){return <EnsureQueryScope><Review/></EnsureQueryScope>;}

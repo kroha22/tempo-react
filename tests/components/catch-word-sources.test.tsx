@@ -1,0 +1,82 @@
+import {render,screen,fireEvent,within} from "@testing-library/react";
+import {expect,it,vi,beforeEach} from "vitest";
+import {catchSourceSets} from "@/features/practice/catch-word-sources";
+import {catchTopics,fallingWordRound} from "@/features/practice/falling-word-round";
+import {wordBrowseSets} from "@/features/content/word-browse-sets";
+import {CatchWordSources} from "@/features/practice/CatchWordSources";
+import {ProfileLearningContext,emptyProfileLearning,parseProfileLearning} from "@/features/practice/profile-learning";
+import {enrollPersonalWord,type PersonalWordSeed} from "@/features/practice/personal-word-deck";
+import * as reviews from "@/features/cards/study-review/api";
+import * as legacy from "@/features/cards/api/progress";
+vi.mock("@/features/cards/study-review/api",()=>({loadStudyReviews:vi.fn()}));
+vi.mock("@/features/cards/api/progress",()=>({loadCardProgress:vi.fn()}));
+beforeEach(()=>{vi.mocked(reviews.loadStudyReviews).mockResolvedValue({cards:[],serverNow:Date.now()});vi.mocked(legacy.loadCardProgress).mockResolvedValue([]);});
+const sets=wordBrowseSets(false),fruit=sets.find(set=>set.id==="fruit")!,farm=sets.find(set=>set.id==="farm-animals")!,clothes=sets.find(set=>set.id==="clothes-basic")!;
+const sample=[fruit,farm,clothes];
+it("only uses viewed words for targets AND distractors, with a short balanced round",()=>{
+  const ids=[fruit.words[0].id,farm.words[0].id];
+  const pool=catchSourceSets(sample,"viewed",ids,[],[]),topics=catchTopics(pool.sets,true);
+  const round=fallingWordRound(topics,fruit.id,3);
+  expect(round).toHaveLength(2);expect(round.filter(item=>item.target)).toHaveLength(1);
+  expect(new Set(round.map(item=>item.word.id))).toEqual(new Set(ids));
+});
+it("excludes unselected topics and overlapping words from distractors",()=>{
+  const pool=catchSourceSets(sample,"themes",[],[],[fruit.id,farm.id]);
+  expect(pool.sets.map(set=>set.id)).toEqual([fruit.id,farm.id]);
+  for(const item of fallingWordRound(catchTopics(pool.sets,true),fruit.id,1))expect(item.source.id).not.toBe(clothes.id);
+});
+it("does not use mixed phonics and overview sets as semantic catching themes",()=>{
+  const mixed={...fruit,id:"school:words:reading"},overview={...farm,id:"browse:essentials"};
+  expect(catchSourceSets([mixed,overview],"themes",[],[],[mixed.id,overview.id]).count).toBe(0);
+  expect(catchTopics([mixed,overview],true)).toEqual([]);
+});
+it("resolves deck aliases by meaning and retains the original review owner and target",()=>{
+  const word=fruit.words[0];
+  const seed:PersonalWordSeed={wordId:"old-word-id",owner:"study",targetId:"study:original",front:word.label,back:word.translation};
+  const pool=catchSourceSets(sample,"deck",[],[seed],[]);
+  expect(pool.count).toBe(1);expect(pool.seeds.get(word.id)).toBe(seed);
+  expect(pool.sets[0].words[0]).toBe(word);
+});
+it("recognizes a viewed dictionary alias without adding other unviewed words",()=>{
+  const word=fruit.words[0],dictionary={...fruit,id:"browse:deck:basic",words:[{...word,id:"dictionary-alias"}]};
+  const pool=catchSourceSets([...sample,dictionary],"viewed",["dictionary-alias"],[],[]);
+  expect(pool.count).toBe(1);expect(pool.sets[0].words).toEqual([word]);
+});
+it("does not treat an overlapping word as a distractor in another topic",()=>{
+  const word=fruit.words[0],overlap={...farm,words:[{...word,id:"alias",label:` ${word.label.toUpperCase()} `}]};
+  const topics=catchTopics([{...fruit,words:[word]},overlap],true);
+  expect(fallingWordRound(topics,fruit.id,1)).toEqual([]);
+});
+it("includes existing legacy review cards even when the personal enrollment list is empty",async()=>{
+  const verbs=sets.find(set=>set.id==="basic-irregular")!,word=verbs.words[0];
+  vi.mocked(legacy.loadCardProgress).mockResolvedValue([{cardId:word.id,due:1,interval:1,ease:2.5,repetitions:1,lapses:0,lastGrade:2}]);
+  render(<ProfileLearningContext value={{profile:{id:"legacy-pool",child:false},learning:emptyProfileLearning(),savingError:false,update:()=>true}}><CatchWordSources sets={[verbs,fruit]} onMistake={()=>{}}/></ProfileLearningContext>);
+  fireEvent.click(screen.getByRole("button",{name:"Моя колода"}));
+  expect(await screen.findByText("Подходит слов: 1")).toBeVisible();
+  expect(screen.getByText(/Для игры нужны разные слова/)).toBeVisible();
+});
+it("does not replace an empty viewed pool with unstudied words",()=>{
+  render(<ProfileLearningContext value={{profile:{id:"empty-source",child:false},learning:emptyProfileLearning(),savingError:false,update:()=>true}}><CatchWordSources sets={sample} onMistake={()=>{}}/></ProfileLearningContext>);
+  expect(screen.getByRole("status")).toHaveTextContent("Пока нет подходящих просмотренных слов");
+  expect(screen.queryByRole("button",{name:/Начать/})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
+  expect(screen.getByRole("button",{name:"Начать · 12 слов"})).toBeVisible();
+  fireEvent.click(screen.getByText("Выбрать темы · 3"));
+  fireEvent.click(screen.getByRole("checkbox",{name:"Одежда"}));
+  expect(within(screen.getByRole("group",{name:"Тема раунда"})).queryByRole("button",{name:"Одежда"})).not.toBeInTheDocument();
+});
+it("uses the selected deck pool and reports mistakes against its original review seed",async()=>{
+  const seeds=[fruit.words[0],farm.words[0]].map(word=>({wordId:word.id,owner:"word" as const,targetId:word.id,front:word.label,back:word.translation}));
+  const deck=seeds.reduce((rows,seed)=>enrollPersonalWord(rows,seed,"original","add",1),[] as ReturnType<typeof enrollPersonalWord>),mistake=vi.fn();
+  render(<ProfileLearningContext value={{profile:{id:"deck-source",child:false},learning:{...emptyProfileLearning(),wordDeck:deck},savingError:false,update:()=>true}}><CatchWordSources sets={sample} onMistake={mistake}/></ProfileLearningContext>);
+  fireEvent.click(screen.getByRole("button",{name:"Моя колода"}));
+  const start=await screen.findByRole("button",{name:"Начать · 2 слова"});
+  fireEvent.click(screen.getByRole("checkbox",{name:"Без движения"}));fireEvent.click(start);
+  for(let i=0;i<2;i++)fireEvent.click(within(screen.getByLabelText("Падающие слова")).getByRole("button",{name:/Поймать:/}));
+  expect(mistake).toHaveBeenCalledOnce();expect(mistake.mock.calls[0][1]).toEqual(seeds[1]);
+});
+it("accepts old profiles and validates the cumulative viewed-word history",()=>{
+  expect(parseProfileLearning(emptyProfileLearning()).viewedWordIds).toBeUndefined();
+  expect(parseProfileLearning({...emptyProfileLearning(),viewedWordIds:[fruit.words[0].id]}).viewedWordIds).toHaveLength(1);
+  expect(()=>parseProfileLearning({...emptyProfileLearning(),viewedWordIds:["x","x"]})).toThrow();
+});

@@ -11,7 +11,7 @@ import {SpeechHelpButton} from "../cards/components/SpeechHelpButton";
 import {WordMemory} from "./WordMemory";
 import {canPlayWordMemory} from "./word-memory";
 import {FoodSorting} from "./FoodSorting";
-import {FallingWords} from "./FallingWords";
+import {CatchWordSources} from "./CatchWordSources";
 import {WordActivityFrame} from "./WordActivityFrame";
 import {canSortFood,foodSortingWords} from "../content/food-sorting";
 import {WordBuilder,orderedCalendarWords} from "./WordBuilder";
@@ -107,7 +107,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function remember(next:Partial<WordLearningSession>,setId=pack?.id){
     if(!setId)return;
     const value={setId,stage,index:cardSession.index,viewed:cardSession.viewed,mode,mistakeIds,practiceIds,completedKind,updatedAt:wordSessionTimestamp(),...next,...(setId==="browse:deck:basic"?{displayVersion:2 as const}:{})};
-    learner?.update(current=>({...current,wordSession:value,wordSessions:mergeWordSessions(current.wordSessions,current.wordSession?[current.wordSession]:[],[value])}));
+    learner?.update(current=>({...current,wordSession:value,viewedWordIds:[...new Set([...(current.viewedWordIds??[]),...value.viewed])],wordSessions:mergeWordSessions(current.wordSessions,current.wordSession?[current.wordSession]:[],[value])}));
   }
   function choose(item:WordLearningSet,resume?:WordLearningSession){
     saveCatalogPosition();
@@ -148,7 +148,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event=>{event.preventDefault();close();}}><section className={styles.root}>
       <header className={styles.header}><button type="button" className={styles.back} aria-label="Все подборки" onClick={close}>←</button><h1 ref={heading} tabIndex={-1}>Лови слова</h1></header>
       {learner?.savingError&&<p role="alert">Не удалось сохранить слова для повторения.</p>}
-      <FallingWords sets={wordBrowseSets(isChild)} onMistake={item=>personal.add(item.word,item.source,true)}/>
+      <CatchWordSources sets={wordBrowseSets(isChild)} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>
     </section></dialog>;
   }
   return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event => {event.preventDefault();back();}}><section className={styles.root}>
