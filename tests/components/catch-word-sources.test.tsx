@@ -4,7 +4,7 @@ import {catchSourceSets} from "@/features/practice/catch-word-sources";
 import {catchTopics,fallingWordRound} from "@/features/practice/falling-word-round";
 import {wordBrowseSets} from "@/features/content/word-browse-sets";
 import {CatchWordSources} from "@/features/practice/CatchWordSources";
-import {MemoryWordSources} from "@/features/practice/MemoryWordSources";
+import {MemoryWordSources,PairsWordSources} from "@/features/practice/MemoryWordSources";
 import {makeMemoryBoard,memoryWords} from "@/features/practice/word-memory";
 import {wordRoundRanges} from "@/features/practice/word-learning-session";
 import {ProfileLearningContext,emptyProfileLearning,parseProfileLearning} from "@/features/practice/profile-learning";
@@ -16,6 +16,28 @@ vi.mock("@/features/cards/api/progress",()=>({loadCardProgress:vi.fn()}));
 beforeEach(()=>{vi.mocked(reviews.loadStudyReviews).mockResolvedValue({cards:[],serverNow:Date.now()});vi.mocked(legacy.loadCardProgress).mockResolvedValue([]);});
 const sets=wordBrowseSets(false),fruit=sets.find(set=>set.id==="fruit")!,farm=sets.find(set=>set.id==="farm-animals")!,clothes=sets.find(set=>set.id==="clothes-basic")!;
 const sample=[fruit,farm,clothes];
+it("pairs uses only viewed words and forwards both mistakes to original review owners",()=>{
+  const words=fruit.words.slice(0,2),seed:PersonalWordSeed={wordId:"alias",owner:"study",targetId:"original",front:words[0].label,back:words[0].translation};
+  const learning={...emptyProfileLearning(),viewedWordIds:words.map(word=>word.id),wordDeck:enrollPersonalWord([],seed,fruit.id,"pairs-test",1)},mistake=vi.fn();
+  const {container}=render(<ProfileLearningContext value={{profile:{id:"pairs-source",child:false},learning,savingError:false,update:()=>true}}><PairsWordSources sets={sample} child={false} onMistake={mistake}/></ProfileLearningContext>);
+  expect(screen.getByText("Подходит слов: 2")).toBeVisible();
+  expect(container.querySelectorAll('[data-side="left"]')).toHaveLength(2);
+  fireEvent.click(container.querySelector(`[data-side="left"][data-word-id="${words[0].id}"]`)!);
+  fireEvent.click(container.querySelector(`[data-side="right"][data-word-id="${words[1].id}"]`)!);
+  expect(mistake).toHaveBeenCalledTimes(2);
+  expect(mistake).toHaveBeenCalledWith(expect.objectContaining({word:words[0]}),seed);
+});
+it("pairs offers short rounds from selected themes and handles an empty personal deck",async()=>{
+  const {container}=render(<ProfileLearningContext value={{profile:{id:"pairs-empty",child:true},learning:emptyProfileLearning(),savingError:false,update:()=>true}}><PairsWordSources sets={sample} child onMistake={()=>{}}/></ProfileLearningContext>);
+  expect(screen.getByRole("status")).toHaveTextContent("Пока нет подходящих просмотренных слов");
+  fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
+  expect(screen.getByText(/Раунд 1/)).toBeVisible();
+  expect(container.querySelectorAll('[data-side="left"]')).toHaveLength(3);
+  expect(screen.getByText("0 / 5")).toBeVisible();
+  fireEvent.click(screen.getByRole("button",{name:"Моя колода"}));
+  expect(await screen.findByText("Подходит слов: 0")).toBeVisible();
+  expect(container.querySelector('[data-side="left"]')).toBeNull();
+});
 it("offers memory from one viewed theme without introducing unviewed cards",()=>{
   const learning={...emptyProfileLearning(),viewedWordIds:fruit.words.slice(0,2).map(word=>word.id)};
   render(<ProfileLearningContext value={{profile:{id:"memory-viewed",child:true},learning,savingError:false,update:()=>true}}><MemoryWordSources sets={sample} child onMistake={()=>{}}/></ProfileLearningContext>);
