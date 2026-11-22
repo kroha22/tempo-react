@@ -4,6 +4,9 @@ import {catchSourceSets} from "@/features/practice/catch-word-sources";
 import {catchTopics,fallingWordRound} from "@/features/practice/falling-word-round";
 import {wordBrowseSets} from "@/features/content/word-browse-sets";
 import {CatchWordSources} from "@/features/practice/CatchWordSources";
+import {MemoryWordSources} from "@/features/practice/MemoryWordSources";
+import {makeMemoryBoard,memoryWords} from "@/features/practice/word-memory";
+import {wordRoundRanges} from "@/features/practice/word-learning-session";
 import {ProfileLearningContext,emptyProfileLearning,parseProfileLearning} from "@/features/practice/profile-learning";
 import {enrollPersonalWord,type PersonalWordSeed} from "@/features/practice/personal-word-deck";
 import * as reviews from "@/features/cards/study-review/api";
@@ -13,6 +16,28 @@ vi.mock("@/features/cards/api/progress",()=>({loadCardProgress:vi.fn()}));
 beforeEach(()=>{vi.mocked(reviews.loadStudyReviews).mockResolvedValue({cards:[],serverNow:Date.now()});vi.mocked(legacy.loadCardProgress).mockResolvedValue([]);});
 const sets=wordBrowseSets(false),fruit=sets.find(set=>set.id==="fruit")!,farm=sets.find(set=>set.id==="farm-animals")!,clothes=sets.find(set=>set.id==="clothes-basic")!;
 const sample=[fruit,farm,clothes];
+it("offers memory from one viewed theme without introducing unviewed cards",()=>{
+  const learning={...emptyProfileLearning(),viewedWordIds:fruit.words.slice(0,2).map(word=>word.id)};
+  render(<ProfileLearningContext value={{profile:{id:"memory-viewed",child:true},learning,savingError:false,update:()=>true}}><MemoryWordSources sets={sample} child onMistake={()=>{}}/></ProfileLearningContext>);
+  expect(screen.getByText("Подходит слов: 2")).toBeVisible();
+  expect(within(screen.getByRole("group",{name:"Карточки мемори"})).getAllByRole("button")).toHaveLength(4);
+});
+it("keeps memory rounds small and forwards mistakes with original deck ownership",async()=>{
+  const word=fruit.words[0],seed:PersonalWordSeed={wordId:"old-apple",owner:"study",targetId:"original-apple",front:word.label,back:word.translation};
+  const learning={...emptyProfileLearning(),wordDeck:enrollPersonalWord([],seed,fruit.id,"memory-test",1)},mistake=vi.fn();
+  render(<ProfileLearningContext value={{profile:{id:"memory-deck",child:false},learning,savingError:false,update:()=>true}}><MemoryWordSources sets={sample} child={false} onMistake={mistake}/></ProfileLearningContext>);
+  fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
+  const cards=within(screen.getByRole("group",{name:"Карточки мемори"})).getAllByRole("button");
+  expect(cards.length).toBeLessThanOrEqual(12);
+  const words=memoryWords(sample.flatMap(set=>set.words)),range=wordRoundRanges(words.length)[0],board=makeMemoryBoard(words.slice(range.start,range.end));
+  fireEvent.click(cards[board.findIndex(card=>card.word.id===word.id&&card.side==="pt")]);
+  fireEvent.click(cards[board.findIndex(card=>card.word.id!==word.id&&card.side==="meaning")]);
+  expect(mistake).toHaveBeenCalledWith(expect.objectContaining({word}),seed);
+  expect(mistake).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole("button",{name:"Моя колода"}));
+  expect(await screen.findByText("Подходит слов: 1")).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent("хотя бы два разных слова");
+});
 it("only uses viewed words for targets AND distractors, with a short balanced round",()=>{
   const ids=[fruit.words[0].id,farm.words[0].id];
   const pool=catchSourceSets(sample,"viewed",ids,[],[]),topics=catchTopics(pool.sets,true);

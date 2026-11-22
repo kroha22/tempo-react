@@ -8,7 +8,7 @@ import {ActivityCompletion} from "./ActivityCompletion";
 import {wordActivityId} from "./learning-rewards";
 import styles from "./QuickWords.module.css";
 
-export function WordMemory({words,child,attempt=0,onMistake,onComplete}:{words:readonly VocabularyWord[];child:boolean;attempt?:number;onMistake?:(id:string)=>void;onComplete:()=>void}){
+export function WordMemory({words,child,attempt=0,onMistake,onComplete,completeLabel="К активностям"}:{words:readonly VocabularyWord[];child:boolean;attempt?:number;onMistake?:(id:string)=>void;onComplete:()=>void;completeLabel?:string}){
   const tasks=memoryWords(words),board=makeMemoryBoard(tasks,attempt);
   const [open,setOpen]=useState<string[]>([]),[matched,setMatched]=useState<string[]>([]),[missed,setMissed]=useState<string[]>([]),[lastMatch,setLastMatch]=useState<string|null>(null);
   const revealed=board.filter(card=>open.includes(card.id)),mismatch=open.length===2;
@@ -26,7 +26,7 @@ export function WordMemory({words,child,attempt=0,onMistake,onComplete}:{words:r
     setMissed(value=>[...new Set([...value,...wrong])]);setOpen(value=>[...value,card.id]);
   }
   const clean=tasks.filter(word=>!missed.includes(word.id)).length;
-  if(matched.length===tasks.length)return <ActivityCompletion id={wordActivityId("memory",tasks.map(word=>word.id))} title="Мемори" group="Слова и игры" correct={clean} total={tasks.length} child={child} scoreLabel="Пары без ошибок"><p role="status">Все пары найдены · без ошибок {clean} / {tasks.length}</p><button type="button" onClick={onComplete}>К активностям</button></ActivityCompletion>;
+  if(matched.length===tasks.length)return <ActivityCompletion id={wordActivityId("memory",tasks.map(word=>word.id))} title="Мемори" group="Слова и игры" correct={clean} total={tasks.length} child={child} scoreLabel="Пары без ошибок"><p role="status">Все пары найдены · без ошибок {clean} / {tasks.length}</p><button type="button" onClick={onComplete}>{completeLabel}</button></ActivityCompletion>;
   return <section className={`${styles.miniGame} ${styles.memoryGame}`} aria-label="Мемори">
     <h2 lang="pt-PT">Encontra os pares</h2><p>Открой слово и картинку или перевод · {matched.length} / {tasks.length}</p>
     <div className={styles.memoryBoard} role="group" aria-label="Карточки мемори">{board.map((card,index)=>{

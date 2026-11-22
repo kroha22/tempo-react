@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from "react";
+import {useMemo,useState,type ReactNode} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {EnsureQueryScope,useQueryScope} from "../../shared/query/SessionQueryBoundary";
 import {useCardProgressQuery} from "../cards/query/queries";
@@ -14,19 +14,19 @@ import {catchTopics,type FallingWord} from "./falling-word-round";
 import {FallingWords} from "./FallingWords";
 import styles from "./FallingWords.module.css";
 
-type Props={sets:readonly WordLearningSet[];onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void};
+type Props={sets:readonly WordLearningSet[];onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void;game?:"catch"|"memory";renderMemory?:(sets:WordLearningSet[],seeds:Map<string,PersonalWordSeed>)=>ReactNode};
 export function CatchWordSources(props:Props){return <EnsureQueryScope><Sources {...props}/></EnsureQueryScope>;}
-function Sources({sets,onMistake}:Props){
+function Sources({sets,onMistake,game="catch",renderMemory}:Props){
   const learner=useProfileLearning(),scope=useQueryScope(),legacy=useCardProgressQuery();
   const [source,setSource]=useState<CatchSource>("viewed");
   const study=useQuery({queryKey:["cards",scope.scopeKey,"study-reviews"],queryFn:({signal})=>loadStudyReviews(signal),enabled:source==="deck"&&!scope.blocked});
-  const topics=useMemo(()=>catchTopics(sets,true),[sets]);
+  const topics=useMemo(()=>game==="memory"?sets.filter(set=>set.kind!=="phrases"&&set.origin==="topics"&&!set.id.startsWith("browse:")).map(source=>({id:source.id,title:source.title,pt:source.pt,source})):catchTopics(sets,true),[sets,game]);
   const [selected,setSelected]=useState(()=>topics.filter(topic=>["fruit","farm-animals","clothes-basic"].includes(topic.id)).map(topic=>topic.id));
   const viewed=[...new Set([...(learner?.learning.viewedWordIds??[]),...(learner?.learning.wordSessions??[]).flatMap(session=>session.viewed),...(learner?.learning.wordSession?.viewed??[])])];
   const deck=new Map<string,PersonalWordSeed>((learner?.learning.wordDeck??[]).map(row=>[row.id,{wordId:row.wordId,owner:row.owner,targetId:row.targetId,front:row.front,back:row.back}]));
   for(const progress of legacy.data??[]){const word=verbCards.find(word=>word.id===progress.cardId);if(word&&!deck.has(`legacy:${word.id}`))deck.set(`legacy:${word.id}`,{wordId:word.id,owner:"legacy",targetId:word.id,front:word.pt,back:word.ru});}
   for(const row of study.data?.cards??[]){const word=studyReviewCardById.get(row.studyItemId);if(word&&!deck.has(`study:${row.studyItemId}`))deck.set(`study:${row.studyItemId}`,{wordId:row.studyItemId,owner:"study",targetId:row.studyItemId,front:word.front,back:word.back});}
-  const pool=catchSourceSets(sets,source,viewed,[...deck.values()],selected);
+  const pool=catchSourceSets(sets,source,viewed,[...deck.values()],selected,game==="memory"?set=>topics.some(topic=>topic.id===set.id):undefined);
   const loading=source==="deck"&&(legacy.isPending||study.isPending);
   const failed=source==="deck"&&(legacy.isError||study.isError||scope.blocked);
   return <section aria-label="Слова для игры" className={styles.sources}>
@@ -35,8 +35,8 @@ function Sources({sets,onMistake}:Props){
     {loading?<p role="status">Загружаем мою колоду…</p>:failed?<p role="alert">Не удалось загрузить колоду. <button type="button" onClick={()=>{scope.retryAccess();void legacy.refetch();void study.refetch();}}>Повторить загрузку</button></p>:<>
       <p className={styles.poolCount}>Подходит слов: {pool.count}</p>
       {source==="viewed"&&<p className={styles.sourceHint}>Карточки, которые ты переворачивал. Это ещё не означает, что слова выучены.</p>}
-      {source==="deck"&&<p className={styles.sourceHint}>Отдельные слова из колоды, которые можно распределить по темам.</p>}
-      {pool.count===0?<p role="status">{source==="themes"?"Выбери хотя бы две темы.":source==="viewed"?"Пока нет подходящих просмотренных слов. Посмотри карточки из двух разных тем или выбери темы для игры.":"В колоде пока нет подходящих слов. Добавь слова из тем или выбери темы для игры."}</p>:<FallingWords key={`${source}:${selected.join("|")}`} sets={pool.sets} allTopics onMistake={item=>onMistake(item,pool.seeds.get(item.word.id))}/>}
+      {source==="deck"&&<p className={styles.sourceHint}>Отдельные слова из колоды для игры.</p>}
+      {pool.count===0?<p role="status">{source==="themes"?game==="memory"?"Выбери хотя бы одну тему.":"Выбери хотя бы две темы.":source==="viewed"?(game==="memory"?"Пока нет подходящих просмотренных слов. Посмотри карточки или выбери тему для игры.":"Пока нет подходящих просмотренных слов. Посмотри карточки из двух разных тем или выбери темы для игры."):"В колоде пока нет подходящих слов. Добавь слова из тем или выбери темы для игры."}</p>:game==="memory"?renderMemory?.(pool.sets,pool.seeds):<FallingWords key={`${source}:${selected.join("|")}`} sets={pool.sets} allTopics onMistake={item=>onMistake(item,pool.seeds.get(item.word.id))}/>}
     </>}
   </section>;
 }

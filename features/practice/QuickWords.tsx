@@ -11,6 +11,7 @@ import {SpeechHelpButton} from "../cards/components/SpeechHelpButton";
 import {WordMemory} from "./WordMemory";
 import {canPlayWordMemory} from "./word-memory";
 import {FoodSorting} from "./FoodSorting";
+import {MemoryWordSources} from "./MemoryWordSources";
 import {CatchWordSources} from "./CatchWordSources";
 import {WordActivityFrame} from "./WordActivityFrame";
 import {canSortFood,foodSortingWords} from "../content/food-sorting";
@@ -75,6 +76,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function openCollection(group:{id:string;title:string}){saveCatalogPosition();setCollection(group);}
   const [review,setReview]=useState(false);
   const [catchGame,setCatchGame]=useState(false);
+  const [wordGame,setWordGame]=useState<"catch"|"memory">("catch");
   const [cardSession,setCardSession]=useState(initialPosition);
   const [run,setRun]=useState(0);
   const [round,setRound]=useState(Math.max(0,wordRoundRanges(initialPack?.words.length??0).findIndex(range=>initialIndex<range.end)));
@@ -146,9 +148,10 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   if(catchGame){
     const close=()=>{restoreCatalog.current={top:catalogPositions.current[collection?.id??"root"]??0};setCatchGame(false);};
     return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event=>{event.preventDefault();close();}}><section className={styles.root}>
-      <header className={styles.header}><button type="button" className={styles.back} aria-label="Все подборки" onClick={close}>←</button><h1 ref={heading} tabIndex={-1}>Лови слова</h1></header>
+      <header className={styles.header}><button type="button" className={styles.back} aria-label="Все подборки" onClick={close}>←</button><h1 ref={heading} tabIndex={-1}>{wordGame==="memory"?"Мемори":"Лови слова"}</h1></header>
+      <div className={styles.gameModes} role="group" aria-label="Игры со словами"><button type="button" aria-pressed={wordGame==="catch"} onClick={()=>setWordGame("catch")}>Лови слова</button><button type="button" aria-pressed={wordGame==="memory"} onClick={()=>setWordGame("memory")}>Мемори</button></div>
       {learner?.savingError&&<p role="alert">Не удалось сохранить слова для повторения.</p>}
-      <CatchWordSources sets={wordBrowseSets(isChild)} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>
+      {wordGame==="memory"?<MemoryWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:<CatchWordSources sets={wordBrowseSets(isChild)} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>}
     </section></dialog>;
   }
   return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event => {event.preventDefault();back();}}><section className={styles.root}>
