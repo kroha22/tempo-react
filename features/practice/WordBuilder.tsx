@@ -21,7 +21,7 @@ export function orderedCalendarWords(words:readonly VocabularyWord[]){
   const order=[calendarDays,calendarMonths].find(rows=>labels.length>=2&&labels.every(label=>rows.some(([pt])=>pt===label)));
   return order?order.flatMap(([pt])=>words.filter(word=>word.label===pt)):[];
 }
-export function WordBuilder({words,mode,child,onMistake,onComplete}:{words:readonly VocabularyWord[];mode:"builder"|"sequence";child:boolean;onMistake?:(id:string)=>void;onComplete:()=>void}){
+export function WordBuilder({words,mode,child,onMistake,onComplete,completionLabel="Готово",compact=false}:{words:readonly VocabularyWord[];mode:"builder"|"sequence";child:boolean;onMistake?:(id:string)=>void;onComplete:()=>void;completionLabel?:string;compact?:boolean}){
   const tasks=mode==="builder"?letterGameWords(words):orderedCalendarWords(words);
   const [index,setIndex]=useState(0),[chosen,setChosen]=useState<number[]>([]),[missed,setMissed]=useState(false),[score,setScore]=useState(0),[message,setMessage]=useState(""),[finished,setFinished]=useState(false);
   const word=tasks[index],title=mode==="builder"?"Собери слово":"По порядку";
@@ -42,8 +42,8 @@ export function WordBuilder({words,mode,child,onMistake,onComplete}:{words:reado
   // Builder advances only after explicit checking, not after merely filling tiles.
   const checked=resolved&&message==="✓ Верно!";
   function next(){if(index===tasks.length-1)setFinished(true);else{setIndex(value=>value+1);if(mode==="builder")setChosen([]);setMissed(false);setMessage("");}}
-  if(finished)return <ActivityCompletion id={wordActivityId(mode,tasks.map(item=>item.id))} title={title} group="Слова и игры" correct={score} total={tasks.length} child={child}><p role="status">Готово · {score} / {tasks.length}</p><button type="button" onClick={onComplete}>Готово</button></ActivityCompletion>;
-  return <section className={styles.miniGame} aria-label={title}><small>{index+1} / {tasks.length}</small><h2>{mode==="builder"?"Forma a palavra":"Põe por ordem"}</h2>
+  if(finished)return <ActivityCompletion id={wordActivityId(mode,tasks.map(item=>item.id))} title={title} group="Слова и игры" correct={score} total={tasks.length} child={child}><p role="status">Готово · {score} / {tasks.length}</p><button type="button" onClick={onComplete}>{completionLabel}</button></ActivityCompletion>;
+  return <section className={`${styles.miniGame} ${compact?styles.builderCompact:""}`} aria-label={title}><small>{index+1} / {tasks.length}</small><h2>{mode==="builder"?"Forma a palavra":"Põe por ordem"}</h2>
     {mode==="builder"?<>{word.illustration&&<VocabularyIllustration illustration={word.illustration}/>}<p>{word.translation}</p><CardSpeechButton text={word.label} label="Послушать слово" announceText={false}/><div className={styles.buildAnswer} aria-label="Ответ" lang="pt-PT">{chosen.map(id=>letters[id]).join("")||"…"}</div></>:<p>Нажимай по порядку: от первого до последнего в этом раунде.</p>}
     <div className={mode==="builder"?styles.letterTiles:styles.gameOptions}>{tiles.map(tile=><button type="button" key={tile.id} disabled={checked||chosen.includes(tile.id)} lang="pt-PT" onClick={()=>pick(tile.id)}>{tile.label}</button>)}</div>
     {mode==="builder"&&!checked&&<div className={styles.gameOptions}><button type="button" disabled={!chosen.length} onClick={()=>{setChosen(value=>value.slice(0,-1));setMessage("");}}>⌫ Убрать</button><button type="button" disabled={chosen.length!==letters.length} onClick={check}>Проверить</button></div>}
