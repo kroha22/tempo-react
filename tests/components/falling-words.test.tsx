@@ -59,7 +59,7 @@ it("opens the pilot from the word catalogue and returns without changing the wor
   let stored:ProfileLearning={...emptyProfileLearning(),wordSession:session};
   const update=vi.fn((change:(current:ProfileLearning)=>ProfileLearning)=>{stored=change(stored);return true;});
   render(<ProfileLearningContext value={{profile:{id:"catch-test",child:false},learning:stored,savingError:false,update}}><QuickWords onBack={()=>{}}/></ProfileLearningContext>);
-  fireEvent.click(screen.getByRole("button",{name:"↓ Лови слова · игра по темам"}));
+  fireEvent.click(screen.getByRole("button",{name:"Лови слова"}));
   expect(screen.getByRole("group",{name:"Тема раунда"})).toBeVisible();
   expect(update).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("checkbox",{name:"Без движения"}));fireEvent.click(screen.getByRole("button",{name:"Начать · 12 слов"}));
@@ -68,5 +68,5 @@ it("opens the pilot from the word catalogue and returns without changing the wor
   expect(stored.wordDeck?.[0]).toMatchObject({wordId:wrong.word.id,errors:1,needsPractice:true,sources:[wrong.source.id],progress:null});
   expect(stored.wordSession).toBe(session);
   fireEvent.click(screen.getByRole("button",{name:"Все подборки"}));
-  expect(screen.getByRole("searchbox",{name:"Найти подборку"})).toBeVisible();
+  expect(screen.getByRole("button",{name:"Поиск подборок"})).toBeVisible();
 });

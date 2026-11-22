@@ -10,6 +10,7 @@ import {useCardProgressQuery} from "../cards/query/queries";
 import {CardSpeechButton} from "../cards/components/CardSpeechButton";
 import type {ReviewGrade} from "../cards/scheduler";
 import styles from "./QuickWords.module.css";
+import {personalReviewCounts} from "./personal-review-counts";
 import {useProfileLearning} from "./profile-learning";
 
 export function WordReviewEntry({onOpen}:{onOpen:()=>void}){return <EnsureQueryScope><ReviewEntry onOpen={onOpen}/></EnsureQueryScope>;}
@@ -22,7 +23,8 @@ function ReviewEntry({onOpen}:{onOpen:()=>void}){
   const now=words.data?.serverNow??clientNow;
   const due=known?words.data!.cards.filter(row=>!row.progress||row.progress.due<=now).length+verbs.data!.filter(row=>row.due<=clientNow).length:null;
   const total=new Set([...(learner?.learning.wordDeck??[]).map(row=>row.id),...(verbs.data??[]).map(row=>`legacy:${row.cardId}`),...(words.data?.cards??[]).map(row=>`study:${row.studyItemId}`)]).size;
-  return <button type="button" className={styles.reviewEntry} onClick={onOpen}>{learner?`Моя колода · ${total}`:`Повторить сегодня${due!==null?` · ${due}`:""}`}</button>;
+  const counts=known?personalReviewCounts(learner?.learning.wordDeck??[],verbs.data??[],words.data?.cards??[],now):null;
+  return <button type="button" className={styles.reviewEntry} onClick={onOpen}><strong>{learner?`Моя колода · ${total}`:`Повторить сегодня${due!==null?` · ${due}`:""}`}</strong>{learner&&<small>{counts?`Пора повторить: ${counts.due} · С ошибками: ${counts.errors}`:known?"":"Количество повторений загружается…"}</small>}</button>;
 }
 export function UnifiedWordReview(){return <EnsureQueryScope><Session/></EnsureQueryScope>;}
 function Session(){

@@ -1,0 +1,8 @@
+import type {PersonalWord} from "./personal-word-deck";
+export function personalReviewCounts(personal:readonly PersonalWord[],legacy:readonly {cardId:string;due:number}[],study:readonly {studyItemId:string;progress?:{due:number}|null}[],now:number){
+  const cards=new Map<string,{due:boolean;error:boolean}>();
+  for(const row of legacy)cards.set(`legacy:${row.cardId}`,{due:row.due<=now,error:false});
+  for(const row of study)cards.set(`study:${row.studyItemId}`,{due:!row.progress||row.progress.due<=now,error:false});
+  for(const row of personal){const stored=cards.get(row.id);cards.set(row.id,{due:row.needsPractice||(row.owner==="word"?(!row.progress||row.progress.due<=now):stored?.due??true),error:row.needsPractice});}
+  return {total:cards.size,due:[...cards.values()].filter(row=>row.due).length,errors:[...cards.values()].filter(row=>row.error).length};
+}

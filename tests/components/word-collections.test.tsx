@@ -22,6 +22,7 @@ it.each([false,true])("keeps collection and scroll on return, but resets on a ne
   expect(screen.getByRole("button",{name:/^Время и календарь ·/})).toHaveFocus();
   view.unmount();render(<QuickWords child={child} onBack={()=>{}}/>);
   expect(screen.queryByRole("button",{name:/Os meses Месяцы/})).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"Поиск подборок"}));
   fireEvent.change(screen.getByRole("searchbox"),{target:{value:"цвет"}});
   expect(screen.getByRole("button",{name:/As cores Цвета/})).toBeVisible();
   fireEvent.click(screen.getByRole("button",{name:/As cores Цвета/}));

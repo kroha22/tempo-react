@@ -23,6 +23,7 @@ async function finishCards(user:ReturnType<typeof userEvent.setup>,count:number)
     await user.click(screen.getByRole("button",{name:"Перевернуть карточку"}));
     await user.click(screen.getByRole("button",{name:index===count-1?"Завершить карточки":"Следующая карточка"}));
   }
+  const activities=screen.queryByRole("button",{name:"Выбрать активность"});if(activities)await user.click(activities);
 }
 async function startTraining(user:ReturnType<typeof userEvent.setup>,count:number){
   await finishCards(user,count);
@@ -138,7 +139,7 @@ it.each(quickSetsFor(true).filter(set=>set.id.startsWith("child-")))("trains chi
     await user.click(screen.getByRole("button",{name:"Назад"}));
     await user.click(screen.getByRole("button",{name:"Все наборы"}));
 });
-it("requires each translation, offers exactly repeat or train, and restarts cards",async()=>{
+it("requires each translation and only resets the card position after an explicit restart",async()=>{
   const user=userEvent.setup();render(<QuickWords onBack={()=>{}}/>);
   await openWordSet(user,/В магазине и кафе/);await openCardView(user);
   expect(screen.getByRole("button",{name:"Следующая карточка"})).toBeDisabled();
@@ -146,6 +147,8 @@ it("requires each translation, offers exactly repeat or train, and restarts card
   expect(screen.queryByRole("button",{name:"Перевернуть карточку"})).not.toBeInTheDocument();
   expect(screen.getByRole("button",{name:/^Карточки слов/})).toBeVisible();
   expect(screen.getByRole("button",{name:"Пары"})).toBeVisible();
+  vi.spyOn(window,"confirm").mockReturnValue(true);
+  await user.click(screen.getByRole("button",{name:"Начать сначала"}));
   await user.click(screen.getByRole("button",{name:/^Карточки слов/}));
   expect(screen.getByRole("button",{name:"Следующая карточка"})).toBeDisabled();
   expect(screen.getByText(/^1 \/ [4-6]$/)).toBeVisible();
@@ -159,6 +162,7 @@ it("leaves ordinary lesson cards free to navigate without flipping",async()=>{
 });
 it("retains the search on return and offers an explicit clear action",async()=>{
   const user=userEvent.setup();render(<QuickWords onBack={()=>{}}/>);
+  fireEvent.click(screen.getByRole("button",{name:"Поиск подборок"}));
   const search=screen.getByRole("searchbox",{name:"Найти подборку"});
   await user.type(search,"цвета");expect(screen.queryByRole("button",{name:/Животные фермы/})).not.toBeInTheDocument();
   await openWordSet(user,/As cores Цвета/);

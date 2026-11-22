@@ -4,12 +4,14 @@ import { useProfileLearning } from "./profile-learning";
 import { recordActivity, type ActivityResult } from "./learning-rewards";
 import styles from "./ChildProfile.module.css";
 import {TempoCharacter} from "./TempoCharacter";
+import {WordRoundCompletion,WordRoundResult} from "./WordRoundCompletion";
 
 export const ChildPresentation = createContext(false);
 export function useChildPresentation() { const presentation = useContext(ChildPresentation); return useProfileLearning()?.profile.child ?? presentation; }
 
 export function ActivityCompletion({ id, title, group, correct, total, children, child, record = true, scoreLabel = "Самостоятельно" }: ActivityResult & { id: string; children?: ReactNode; child?: boolean; record?: boolean; scoreLabel?: string }) {
   const learner = useProfileLearning();
+  const wordRound=useContext(WordRoundCompletion);
   const presentation = useChildPresentation();
   const isChild = child ?? presentation;
   const attempted = useRef<string | null>(null);
@@ -24,6 +26,7 @@ export function ActivityCompletion({ id, title, group, correct, total, children,
     heading.current?.focus({preventScroll:true});
     heading.current?.closest("section")?.scrollIntoView?.({block:"start"});
   }, [isChild, id]);
+  if(wordRound)return <WordRoundResult finish={wordRound.finish}>{wordRound.summary}</WordRoundResult>;
   if (!isChild) return <>{children}</>;
   const saved = !!learner?.learning.activities?.[id];
   return <section className={styles.result} aria-label="Результат занятия" data-tone={correct === total ? "sky" : "berry"}>

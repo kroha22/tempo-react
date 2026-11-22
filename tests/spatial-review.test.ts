@@ -28,6 +28,7 @@ test("mistake receipts deduplicate; sources merge without resetting an interval"
 test("review grades reschedule words while external owner schedules stay external",()=>{
   const rows=enrollPersonalWord([],seed,"animals","one",1000);
   const known=ratePersonalWord(rows,rows[0].id,2,2000),again=ratePersonalWord(known,rows[0].id,0,3000);
+  assert.equal(known[0].needsPractice,false);assert.equal(again[0].needsPractice,true);
   assert.ok(known[0].progress!.due>again[0].progress!.due);assert.equal(again[0].progress!.lapses,1);
   const linked=enrollPersonalWord([],{...seed,owner:"study",targetId:"study:word:gato"},"animals","one",1000);
   assert.equal(ratePersonalWord(linked,linked[0].id,2,2000)[0].progress,null);

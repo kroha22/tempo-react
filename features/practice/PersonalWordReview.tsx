@@ -37,8 +37,8 @@ export function usePersonalWords(){
   }};
 }
 export function PersonalWordReview(){return <EnsureQueryScope><Review/></EnsureQueryScope>;}
-export function TopicWordRating({word,set}:{word:VocabularyWord;set:WordLearningSet}){return <EnsureQueryScope><TopicRating key={word.id} word={word} set={set}/></EnsureQueryScope>;}
-function TopicRating({word,set}:{word:VocabularyWord;set:WordLearningSet}){
+export function TopicWordRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void}){return <EnsureQueryScope><TopicRating key={word.id} word={word} set={set} onRated={onRated}/></EnsureQueryScope>;}
+function TopicRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void}){
   const learner=useProfileLearning(),scope=useQueryScope(),local=useLocalCardProgress(),saveLegacy=useSaveReviewMutation();
   const [status,setStatus]=useState<"ready"|"saving"|"saved"|"error"|"conflict">("ready");
   const lock=useRef(false),job=useRef<(()=>Promise<void>)|null>(null);
@@ -61,6 +61,7 @@ function TopicRating({word,set}:{word:VocabularyWord;set:WordLearningSet}){
         await scope.client.invalidateQueries({queryKey:["cards",scope.scopeKey,"study-reviews"]});
       }else prepared??=scheduleReviewProgress(`word:${seed.targetId}`,learner.learning.wordDeck?.find(row=>row.id===`word:${seed.targetId}`)?.progress??undefined,grade,at);
       if(!scope.isActive()||!learner.update(current=>({...current,wordDeck:ratePersonalWord(current.wordDeck??[],`${seed.owner}:${seed.targetId}`,grade,at,prepared)})))throw new Error("Save failed");
+      onRated?.(grade);
     };void execute();
   }
   if(!learner)return null;
@@ -69,7 +70,7 @@ function TopicRating({word,set}:{word:VocabularyWord;set:WordLearningSet}){
 function Review(){
   const learner=useProfileLearning(),scope=useQueryScope(),local=useLocalCardProgress(),legacy=useCardProgressQuery(),saveLegacy=useSaveReviewMutation();
   const study=useQuery({queryKey:["cards",scope.scopeKey,"study-reviews"],queryFn:({signal})=>loadStudyReviews(signal),enabled:!scope.blocked});
-  const [all,setAll]=useState(false),[flipped,setFlipped]=useState(false),[pinned,setPinned]=useState<PersonalWord|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(false),[now,setNow]=useState(()=>Date.now());
+  const [filter,setFilter]=useState<"due"|"errors"|"all">("due"),[flipped,setFlipped]=useState(false),[pinned,setPinned]=useState<PersonalWord|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(false),[now,setNow]=useState(()=>Date.now());
   const retry=useRef<(()=>Promise<void>)|null>(null),lock=useRef(false);
   const [conflict,setConflict]=useState(false);
   const stored=learner?.learning.wordDeck??[];
@@ -80,8 +81,11 @@ function Review(){
   function progress(row:PersonalWord){return row.owner==="word"?row.progress:row.owner==="legacy"?legacy.data?.find(item=>item.cardId===row.targetId):study.data?.cards.find(item=>item.studyItemId===row.targetId)?.progress;}
   function predicted(row:PersonalWord,grade:ReviewGrade){const previous=progress(row)??undefined,verb=row.owner==="legacy"?verbCards.find(card=>card.id===row.targetId):undefined;return verb?scheduleReview(verb,previous,grade,now):scheduleReviewProgress(row.id,previous,grade,now,row.owner==="study"&&(studyReviewCardById.get(row.targetId)?.lowerPriority??false));}
   const due=rows.filter(row=>row.needsPractice||!progress(row)||progress(row)!.due<=now).sort((a,b)=>(a.needsPractice?-1:0)-(b.needsPractice?-1:0)||(progress(a)?.due??0)-(progress(b)?.due??0));
-  const active=pinned??due[0];
-  async function execute(job:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError(false);retry.current=job;try{await job();if(!scope.isActive())return;retry.current=null;setPinned(null);setFlipped(false);setNow(currentReviewTimestamp());}catch(error){if(scope.isActive()){setError(true);if(error instanceof HttpError&&error.status===409){retry.current=null;setConflict(true);}}}finally{lock.current=false;if(scope.isActive())setBusy(false);}}
+  const queue=filter==="errors"?due.filter(row=>row.needsPractice):due;
+  const active=pinned??queue[0];
+  const [reviewed,setReviewed]=useState(0);
+  function changeFilter(value:typeof filter){setFilter(value);setPinned(null);setFlipped(false);}
+  async function execute(job:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError(false);retry.current=job;try{await job();if(!scope.isActive())return;retry.current=null;setPinned(null);setFlipped(false);setReviewed(value=>value+1);setNow(currentReviewTimestamp());}catch(error){if(scope.isActive()){setError(true);if(error instanceof HttpError&&error.status===409){retry.current=null;setConflict(true);}}}finally{lock.current=false;if(scope.isActive())setBusy(false);}}
   function rate(grade:ReviewGrade){
     if(!active||!learner)return;
     const row=active,at=currentReviewTimestamp();let prepared:ReviewProgress|undefined;
@@ -105,13 +109,14 @@ function Review(){
   if(!learner)return <UnifiedWordReview/>;
   const loading=legacy.isPending||study.isPending,loadError=legacy.isError||study.isError||scope.blocked;
   return <section className={styles.review} aria-label="Моя колода">
-    <div className={styles.modes}><button type="button" aria-pressed={!all} onClick={()=>setAll(false)}>Повторить · {due.length}</button><button type="button" aria-pressed={all} onClick={()=>setAll(true)}>Все · {rows.length}</button></div>
+    <div className={styles.modes} role="group" aria-label="Карточки для повторения"><button type="button" disabled={busy} aria-pressed={filter==="due"} onClick={()=>changeFilter("due")}>Пора повторить · {loading||loadError?"…":due.length}</button><button type="button" disabled={busy} aria-pressed={filter==="errors"} onClick={()=>changeFilter("errors")}>С ошибками · {rows.filter(row=>row.needsPractice).length}</button><button type="button" disabled={busy} aria-pressed={filter==="all"} onClick={()=>changeFilter("all")}>Все · {rows.length}</button></div>
     {loading&&<p role="status">Загружаем…</p>}
     {(loadError||error)&&<p role="alert">Не удалось сохранить или загрузить карточки. <button type="button" disabled={busy} onClick={()=>{if(retry.current)void execute(retry.current);else{setError(false);setConflict(false);setPinned(null);setFlipped(false);scope.retryAccess();void legacy.refetch();void study.refetch();}}}>{conflict?"Карточка изменилась. Обновить":"Повторить"}</button></p>}
-    {!loading&&!loadError&&(all?<div className={styles.grid}>{rows.map(row=><button type="button" className={styles.pack} key={row.id} onClick={()=>{setPinned(row);setFlipped(false);setAll(false);}}><strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button>)}</div>:active?<>
+    {!loading&&!loadError&&(filter==="all"?<div className={styles.grid}>{rows.map(row=><button type="button" className={styles.pack} key={row.id} onClick={()=>{setPinned(row);setFlipped(false);setFilter("due");}}><strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button>)}</div>:active?<>
       <button type="button" className={styles.reviewCard} aria-label="Показать ответ" aria-expanded={flipped} disabled={busy||error} onClick={()=>{setPinned(active);setFlipped(true);}}><strong lang="pt-PT">{active.front}</strong>{flipped&&<span>{active.back}</span>}</button><CardSpeechButton text={active.front}/>
       {flipped&&<div className={styles.grades} aria-label="Как вспомнилось?">{["Не знаю","Сложно","Помню","Легко"].map((label,index)=><button type="button" key={label} disabled={busy||error} onClick={()=>rate(index as ReviewGrade)}>{label}<small>{intervalLabel(predicted(active,index as ReviewGrade).interval)}</small></button>)}</div>}
       {busy&&<p role="status">Сохраняем…</p>}
-    </>:<p role="status">{rows.length?"На сегодня всё":"Добавляй слова из тем или игр"}</p>)}
+    </>:<p role="status">{filter==="errors"?"Трудные слова разобраны":rows.length?"На сегодня всё":"Добавляй слова из тем или игр"}</p>)}
+    {!loading&&!loadError&&!active&&filter!=="all"&&reviewed>0&&<p>Повторено карточек: {reviewed}</p>}
   </section>;
 }

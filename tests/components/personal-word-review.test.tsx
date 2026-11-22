@@ -5,6 +5,7 @@ import {SessionQueryBoundary} from "@/shared/query/SessionQueryBoundary";
 import {PersonalWordReview,TopicWordRating,personalWordSeed} from "@/features/practice/PersonalWordReview";
 import {ProfileLearningContext,emptyProfileLearning,type ProfileLearning} from "@/features/practice/profile-learning";
 import {enrollPersonalWord} from "@/features/practice/personal-word-deck";
+import {WordReviewEntry} from "@/features/practice/UnifiedWordReview";
 import {wordLibraryFor} from "@/features/content/word-learning-library";
 import {studyReviewCards} from "@/features/cards/study-review/catalog";
 import {deterministicReviewItemId} from "@/features/learning/progress/contracts";
@@ -17,6 +18,18 @@ vi.mock("@/features/learning/progress/api",()=>({saveStudyItem:vi.fn()}));
 let stored:ProfileLearning;
 beforeEach(()=>{vi.clearAllMocks();stored=emptyProfileLearning();vi.mocked(reviews.loadStudyReviews).mockResolvedValue({cards:[],serverNow:Date.now()});vi.mocked(legacy.loadCardProgress).mockResolvedValue([]);vi.mocked(legacy.saveCardProgress).mockImplementation(async p=>p);});
 function Harness({children}:{children:React.ReactNode}){const [learning,setLearning]=useState(stored);return <ProfileLearningContext value={{profile:{id:"review-test",child:false},learning,savingError:false,update:fn=>{stored=fn(stored);setLearning(stored);return true;}}}><SessionQueryBoundary scopeKey="personal-review-test">{children}</SessionQueryBoundary></ProfileLearningContext>;}
+it("shows due and difficult counts and clears only the active difficult flag after a successful review",async()=>{
+  stored.wordDeck=enrollPersonalWord([],{wordId:"local:x",owner:"word",targetId:"local:x",front:"Olá!",back:"Привет!"},"hello","error",1,true);
+  const view=render(<Harness><WordReviewEntry onOpen={()=>{}}/></Harness>);
+  await screen.findByText("Пора повторить: 1 · С ошибками: 1");view.unmount();
+  render(<Harness><PersonalWordReview/></Harness>);
+  fireEvent.click(await screen.findByRole("button",{name:"С ошибками · 1"}));
+  fireEvent.click(await screen.findByRole("button",{name:"Показать ответ"}));
+  fireEvent.click(screen.getByRole("button",{name:/Помню/}));
+  await screen.findByText("Трудные слова разобраны");
+  expect(stored.wordDeck?.[0].errors).toBe(1);expect(stored.wordDeck?.[0].needsPractice).toBe(false);
+  expect(screen.getByText("Повторено карточек: 1")).toBeVisible();
+});
 it("rates an unsupported word locally and persists its next interval without fake API IDs",async()=>{
   stored.wordDeck=enrollPersonalWord([],{wordId:"custom:hello",owner:"word",targetId:"custom:hello",front:"Olá!",back:"Привет!"},"hello","mistake",1,true);
   render(<Harness><PersonalWordReview/></Harness>);fireEvent.click(await screen.findByRole("button",{name:"Показать ответ"}));fireEvent.click(screen.getByRole("button",{name:/Помню/}));await screen.findByText("На сегодня всё");expect(stored.wordDeck?.[0].progress?.interval).toBe(1);expect(stored.wordDeck?.[0].errors).toBe(1);expect(stored.wordDeck?.[0].needsPractice).toBe(false);expect(save.saveStudyItem).not.toHaveBeenCalled();expect(legacy.saveCardProgress).not.toHaveBeenCalled();

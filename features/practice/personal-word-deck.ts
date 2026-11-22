@@ -12,7 +12,7 @@ export function enrollPersonalWord(rows:readonly PersonalWord[],seed:PersonalWor
   return [...rows.filter(item=>item.id!==id),row];
 }
 export function ratePersonalWord(rows:readonly PersonalWord[],id:string,grade:ReviewGrade,now:number,prepared?:ReviewProgress):PersonalWord[]{
-  return rows.map(row=>row.id===id?{...row,updatedAt:now,needsPractice:false,progress:row.owner==="word"?personalProgressSchema.parse(prepared??scheduleReviewProgress(row.id,row.progress??undefined,grade,now)):null}:row);
+  return rows.map(row=>row.id===id?{...row,updatedAt:now,needsPractice:grade===0,progress:row.owner==="word"?personalProgressSchema.parse(prepared??scheduleReviewProgress(row.id,row.progress??undefined,grade,now)):null}:row);
 }
 export function mergePersonalDeck(a:readonly PersonalWord[]=[],b:readonly PersonalWord[]=[]){
   const all=new Map(a.map(row=>[row.id,row]));for(const row of b){const old=all.get(row.id);if(!old){all.set(row.id,row);continue;}const newer=old.updatedAt>=row.updatedAt?old:row;all.set(row.id,{...newer,addedAt:Math.min(old.addedAt,row.addedAt),errors:Math.max(old.errors,row.errors),lastErrorAt:old.lastErrorAt===null?row.lastErrorAt:row.lastErrorAt===null?old.lastErrorAt:Math.max(old.lastErrorAt,row.lastErrorAt),sources:[...new Set([...old.sources,...row.sources])].slice(-100),receipts:[...new Set([...old.receipts,...row.receipts])].slice(-64)});}return [...all.values()];

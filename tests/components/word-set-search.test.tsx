@@ -22,6 +22,7 @@ it.each([false,true])("finds sets by Portuguese and Russian vocabulary without c
 
 it.each([false,true])("shows vocabulary matches immediately and preserves search on return (%s)",child=>{
   render(<QuickWords child={child} onBack={()=>{}}/>);
+  fireEvent.click(screen.getByRole("button",{name:"Поиск подборок"}));
   const search=screen.getByRole("searchbox",{name:"Найти подборку"});
   const foodName="Alimentos e bebidas Продукты и напитки 17 карточек";
   expect(screen.queryByRole("button",{name:foodName})).not.toBeInTheDocument();
