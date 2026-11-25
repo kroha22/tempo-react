@@ -15,13 +15,13 @@ import {letterGameWords} from "./WordMiniGame";
 import {FallingWords} from "./FallingWords";
 import styles from "./FallingWords.module.css";
 
-type Props={sets:readonly WordLearningSet[];onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void;game?:"catch"|"memory"|"pairs"|"builder";renderMatching?:(sets:WordLearningSet[],seeds:Map<string,PersonalWordSeed>)=>ReactNode};
+type Props={sets:readonly WordLearningSet[];onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void;game?:"catch"|"memory"|"pairs"|"builder"|"listening";renderMatching?:(sets:WordLearningSet[],seeds:Map<string,PersonalWordSeed>)=>ReactNode};
 export function CatchWordSources(props:Props){return <EnsureQueryScope><Sources {...props}/></EnsureQueryScope>;}
 function Sources({sets,onMistake,game="catch",renderMatching}:Props){
   const learner=useProfileLearning(),scope=useQueryScope(),legacy=useCardProgressQuery();
   const [source,setSource]=useState<CatchSource>("viewed");
   const study=useQuery({queryKey:["cards",scope.scopeKey,"study-reviews"],queryFn:({signal})=>loadStudyReviews(signal),enabled:source==="deck"&&!scope.blocked});
-  const topics=useMemo(()=>game!=="catch"?sets.filter(set=>(game==="pairs"||set.kind!=="phrases")&&set.origin==="topics"&&!set.id.startsWith("browse:")).map(source=>({id:source.id,title:source.title,pt:source.pt,source})):catchTopics(sets,true),[sets,game]);
+  const topics=useMemo(()=>game!=="catch"?sets.filter(set=>(game==="pairs"||game==="listening"||set.kind!=="phrases")&&set.origin==="topics"&&!set.id.startsWith("browse:")).map(source=>({id:source.id,title:source.title,pt:source.pt,source})):catchTopics(sets,true),[sets,game]);
   const [selected,setSelected]=useState(()=>topics.filter(topic=>["fruit","farm-animals","clothes-basic"].includes(topic.id)).map(topic=>topic.id));
   const viewed=[...new Set([...(learner?.learning.viewedWordIds??[]),...(learner?.learning.wordSessions??[]).flatMap(session=>session.viewed),...(learner?.learning.wordSession?.viewed??[])])];
   const deck=new Map<string,PersonalWordSeed>((learner?.learning.wordDeck??[]).map(row=>[row.id,{wordId:row.wordId,owner:row.owner,targetId:row.targetId,front:row.front,back:row.back}]));

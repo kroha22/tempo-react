@@ -74,6 +74,10 @@
 .builderCompact>p {margin:6px 0;}
 .builderCompact .buildAnswer {min-height:48px;padding:8px;}
 .builderCompact .gameFeedback {min-height:28px;margin:4px 0;}
+.listeningCompact {padding:8px 12px;}
+.listeningCompact h2 {margin:8px 0;font-size:22px;}
+.listeningCompact .gameOptions {margin-top:10px;}
+.listeningCompact .gameFeedback {min-height:32px;margin:6px 0;}
 .memoryGame {padding:12px;}
 .memoryGame h2 {font-size:23px;margin:4px 0;}
 .memoryGame>p {font-size:13px;margin:6px 0 12px;}
