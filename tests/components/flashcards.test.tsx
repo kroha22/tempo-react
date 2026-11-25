@@ -129,12 +129,14 @@ describe("card review through the HTTP boundary", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Показать перевод" })).toBeEnabled());
   });
 
-  it("gives the cards page one main landmark, one h1 and review before the library", async () => {
+  it("opens the unified cards page with one h1 and search from its toolbar", async () => {
     vi.stubGlobal("fetch", vi.fn((url: unknown) => Promise.resolve(String(url).includes("study-items") ? json({ items: [], sources: [] }) : json({ progress: [] }))));
     render(<CardsPage />);
     expect(screen.getByRole("dialog",{name:"Учить слова"})).toBeVisible();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.queryByRole("button",{name:"Колоды"})).not.toBeInTheDocument();
+    expect(screen.queryByRole("searchbox",{name:"Найти подборку"})).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button",{name:"Поиск подборок"}));
     expect(screen.getByRole("searchbox",{name:"Найти подборку"})).toBeVisible();
   });
 

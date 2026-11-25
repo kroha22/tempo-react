@@ -52,6 +52,7 @@ it("opens and exits from adult words without rewriting saved sessions, cards or 
   render(<ProfileLearningContext value={{profile:{id:"paper-adult",child:false},learning,savingError:false,update}}><QuickWords onBack={vi.fn()}/></ProfileLearningContext>);
   fireEvent.click(screen.getByRole("button",{name:"▤ Бумажная гармошка"}));fireEvent.change(screen.getByRole("combobox",{name:"Пачка слов"}),{target:{value:pack.id}});start();fireEvent.click(screen.getByRole("button",{name:`Подсказка: ${words[0].translation}`}));
   fireEvent.keyDown(screen.getByRole("dialog",{name:"Учить слова"}),{key:"Escape"});fireEvent.click(screen.getByRole("button",{name:"К подборкам слов"}));
+  fireEvent.click(screen.getByRole("button",{name:"Поиск подборок"}));
   expect(screen.getByRole("searchbox",{name:"Найти подборку"})).toBeVisible();expect(update).not.toHaveBeenCalled();expect(learning).toEqual(before);
 });
 
