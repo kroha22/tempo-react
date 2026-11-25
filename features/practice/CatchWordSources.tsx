@@ -15,7 +15,7 @@ import {letterGameWords} from "./WordMiniGame";
 import {FallingWords} from "./FallingWords";
 import styles from "./FallingWords.module.css";
 
-type Props={sets:readonly WordLearningSet[];onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void;game?:"catch"|"memory"|"pairs"|"builder"|"listening";renderMatching?:(sets:WordLearningSet[],seeds:Map<string,PersonalWordSeed>)=>ReactNode};
+type Props={sets:readonly WordLearningSet[];onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void;game?:"catch"|"memory"|"pairs"|"builder"|"listening"|"letters";renderMatching?:(sets:WordLearningSet[],seeds:Map<string,PersonalWordSeed>)=>ReactNode};
 export function CatchWordSources(props:Props){return <EnsureQueryScope><Sources {...props}/></EnsureQueryScope>;}
 function Sources({sets,onMistake,game="catch",renderMatching}:Props){
   const learner=useProfileLearning(),scope=useQueryScope(),legacy=useCardProgressQuery();
@@ -27,7 +27,7 @@ function Sources({sets,onMistake,game="catch",renderMatching}:Props){
   const deck=new Map<string,PersonalWordSeed>((learner?.learning.wordDeck??[]).map(row=>[row.id,{wordId:row.wordId,owner:row.owner,targetId:row.targetId,front:row.front,back:row.back}]));
   for(const progress of legacy.data??[]){const word=verbCards.find(word=>word.id===progress.cardId);if(word&&!deck.has(`legacy:${word.id}`))deck.set(`legacy:${word.id}`,{wordId:word.id,owner:"legacy",targetId:word.id,front:word.pt,back:word.ru});}
   for(const row of study.data?.cards??[]){const word=studyReviewCardById.get(row.studyItemId);if(word&&!deck.has(`study:${row.studyItemId}`))deck.set(`study:${row.studyItemId}`,{wordId:row.studyItemId,owner:"study",targetId:row.studyItemId,front:word.front,back:word.back});}
-  const pool=catchSourceSets(sets,source,viewed,[...deck.values()],selected,game!=="catch"?set=>topics.some(topic=>topic.id===set.id):undefined,game==="builder"?word=>letterGameWords([word]).length>0:undefined);
+  const pool=catchSourceSets(sets,source,viewed,[...deck.values()],selected,game!=="catch"?set=>topics.some(topic=>topic.id===set.id):undefined,(game==="builder"||game==="letters")?word=>letterGameWords([word]).length>0:undefined);
   const loading=source==="deck"&&(legacy.isPending||study.isPending);
   const failed=source==="deck"&&(legacy.isError||study.isError||scope.blocked);
   return <section aria-label="Слова для игры" className={styles.sources}>

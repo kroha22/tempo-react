@@ -11,7 +11,7 @@ import {SpeechHelpButton} from "../cards/components/SpeechHelpButton";
 import {WordMemory} from "./WordMemory";
 import {canPlayWordMemory} from "./word-memory";
 import {FoodSorting} from "./FoodSorting";
-import {MemoryWordSources,PairsWordSources,BuilderWordSources,ListeningWordSources} from "./MemoryWordSources";
+import {MemoryWordSources,PairsWordSources,BuilderWordSources,ListeningWordSources,LetterWordSources} from "./MemoryWordSources";
 import {CatchWordSources} from "./CatchWordSources";
 import {WordActivityFrame} from "./WordActivityFrame";
 import {canSortFood,foodSortingWords} from "../content/food-sorting";
@@ -77,7 +77,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function openCollection(group:{id:string;title:string}){saveCatalogPosition();setCollection(group);}
   const [review,setReview]=useState(false);
   const [catchGame,setCatchGame]=useState(false);
-  const [wordGame,setWordGame]=useState<"catch"|"memory"|"pairs"|"builder"|"listening">("catch");
+  const [wordGame,setWordGame]=useState<"catch"|"memory"|"pairs"|"builder"|"listening"|"letters">("catch");
   const [paperOpen,setPaperOpen]=useState(false);
   const [cardSession,setCardSession]=useState(initialPosition);
   const [run,setRun]=useState(0);
@@ -158,10 +158,10 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   if(catchGame){
     const close=()=>{restoreCatalog.current={top:catalogPositions.current[collection?.id??"root"]??0};setCatchGame(false);};
     return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event=>{event.preventDefault();close();}}><section className={styles.root}>
-      <header className={styles.header}><button type="button" className={styles.back} aria-label="Все подборки" onClick={close}>←</button><h1 ref={heading} tabIndex={-1}>{wordGame==="listening"?"Послушай и выбери":wordGame==="builder"?"Собери слово":wordGame==="pairs"?"Пары":wordGame==="memory"?"Мемори":"Лови слова"}</h1></header>
-      <div className={styles.gameModes} role="group" aria-label="Игры со словами"><button type="button" aria-pressed={wordGame==="catch"} onClick={()=>setWordGame("catch")}>Лови слова</button><button type="button" aria-pressed={wordGame==="memory"} onClick={()=>setWordGame("memory")}>Мемори</button><button type="button" aria-pressed={wordGame==="pairs"} onClick={()=>setWordGame("pairs")}>Пары</button><button type="button" aria-pressed={wordGame==="builder"} onClick={()=>setWordGame("builder")}>Собери слово</button><button type="button" aria-pressed={wordGame==="listening"} onClick={()=>setWordGame("listening")}>Послушай и выбери</button></div>
+      <header className={styles.header}><button type="button" className={styles.back} aria-label="Все подборки" onClick={close}>←</button><h1 ref={heading} tabIndex={-1}>{wordGame==="letters"?"Вставь букву":wordGame==="listening"?"Послушай и выбери":wordGame==="builder"?"Собери слово":wordGame==="pairs"?"Пары":wordGame==="memory"?"Мемори":"Лови слова"}</h1></header>
+      <div className={`${styles.gameModes} ${styles.sourceGameTabs}`} role="group" aria-label="Игры со словами"><button type="button" aria-pressed={wordGame==="catch"} onClick={()=>setWordGame("catch")}>Лови слова</button><button type="button" aria-pressed={wordGame==="memory"} onClick={()=>setWordGame("memory")}>Мемори</button><button type="button" aria-pressed={wordGame==="pairs"} onClick={()=>setWordGame("pairs")}>Пары</button><button type="button" aria-pressed={wordGame==="builder"} onClick={()=>setWordGame("builder")}>Собери слово</button><button type="button" aria-pressed={wordGame==="listening"} onClick={()=>setWordGame("listening")}>Послушай и выбери</button><button type="button" aria-pressed={wordGame==="letters"} onClick={()=>setWordGame("letters")}>Вставь букву</button></div>
       {learner?.savingError&&<p role="alert">Не удалось сохранить слова для повторения.</p>}
-      {wordGame==="listening"?<ListeningWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="builder"?<BuilderWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="pairs"?<PairsWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="memory"?<MemoryWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:<CatchWordSources sets={wordBrowseSets(isChild)} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>}
+      {wordGame==="letters"?<LetterWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="listening"?<ListeningWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="builder"?<BuilderWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="pairs"?<PairsWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:wordGame==="memory"?<MemoryWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:<CatchWordSources sets={wordBrowseSets(isChild)} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>}
     </section></dialog>;
   }
   return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event => {event.preventDefault();back();}}><section className={styles.root}>

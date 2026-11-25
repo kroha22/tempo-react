@@ -13,13 +13,14 @@ import {memoryWords} from "./word-memory";
 import {wordRoundRanges} from "./word-learning-session";
 
 type Props={sets:readonly WordLearningSet[];child:boolean;onMistake:(item:FallingWord,seed?:PersonalWordSeed)=>void};
+export function LetterWordSources(props:Props){return <MemoryWordSources {...props} activity="letters"/>;}
 export function ListeningWordSources(props:Props){return <MemoryWordSources {...props} activity="listening"/>;}
 export function BuilderWordSources(props:Props){return <MemoryWordSources {...props} activity="builder"/>;}
 export function PairsWordSources(props:Props){return <MemoryWordSources {...props} activity="pairs"/>;}
-export function MemoryWordSources({sets,child,onMistake,activity="memory"}:Props&{activity?:"memory"|"pairs"|"builder"|"listening"}){
+export function MemoryWordSources({sets,child,onMistake,activity="memory"}:Props&{activity?:"memory"|"pairs"|"builder"|"listening"|"letters"}){
   return <CatchWordSources sets={sets} onMistake={onMistake} game={activity} renderMatching={(pool,seeds)=><MemoryRounds key={pool.map(set=>`${set.id}:${set.words.map(word=>word.id).join(",")}`).join("|")} sets={pool} child={child} activity={activity} onMistake={item=>onMistake(item,seeds.get(item.word.id))}/>}/>;
 }
-function MemoryRounds({sets,child,onMistake,activity}:{sets:readonly WordLearningSet[];child:boolean;activity:"memory"|"pairs"|"builder"|"listening";onMistake:(item:FallingWord)=>void}){
+function MemoryRounds({sets,child,onMistake,activity}:{sets:readonly WordLearningSet[];child:boolean;activity:"memory"|"pairs"|"builder"|"listening"|"letters";onMistake:(item:FallingWord)=>void}){
   const [round,setRound]=useState(0),[attempt,setAttempt]=useState(0);
   const unique=memoryWords(sets.flatMap(set=>set.words)),words=activity==="listening"?listeningGameWords(unique):unique,ranges=wordRoundRanges(words.length),range=ranges[round];
   if(words.length<(activity==="builder"?1:2))return <p role="status">{activity==="builder"?"Для игры нужны отдельные слова из 3–18 букв, без пробелов и дефисов.":"Для игры нужно хотя бы два разных слова."} Посмотри ещё карточки, добавь слова в колоду или выбери тему.</p>;
@@ -27,5 +28,5 @@ function MemoryRounds({sets,child,onMistake,activity}:{sets:readonly WordLearnin
   const mistake=(id:string)=>{const source=sets.find(set=>set.words.some(word=>word.id===id));const word=source?.words.find(word=>word.id===id);if(source&&word)onMistake({id,word,source,target:true});};
   const label=round+1<ranges.length?"Следующие слова →":"Ещё раз";
   const next=()=>{setRound(value=>value+1<ranges.length?value+1:0);setAttempt(value=>value+1);};
-  return <><p>Раунд {round+1} / {ranges.length}</p>{activity==="listening"?<WordMiniGame key={`${round}:${attempt}`} words={tasks} mode="listening" compact child={child} onMistake={mistake} completionLabel={label} onComplete={next}/>:activity==="builder"?<WordBuilder key={`${round}:${attempt}`} words={letterGameWords(tasks)} mode="builder" compact child={child} onMistake={mistake} completionLabel={label} onComplete={next}/>:activity==="pairs"?<WordActivityFrame kind="pairs" key={`${round}:${attempt}`}><WordPairs words={tasks} blocks={[{id:`sources:${tasks.map(word=>word.id).join(":")}`,title:"Пары",words:tasks.map(word=>word.id)}]} onMistake={mistake} embedded minimal maxVisible={3} completionLabel={label} onComplete={next}/></WordActivityFrame>:<WordMemory key={`${round}:${attempt}`} words={tasks} child={child} attempt={attempt} onMistake={mistake} completeLabel={label} onComplete={next}/>}</>;
+  return <><p>Раунд {round+1} / {ranges.length}</p>{(activity==="listening"||activity==="letters")?<WordMiniGame key={`${round}:${attempt}`} words={tasks} mode={activity} compact child={child} onMistake={mistake} completionLabel={label} onComplete={next}/>:activity==="builder"?<WordBuilder key={`${round}:${attempt}`} words={letterGameWords(tasks)} mode="builder" compact child={child} onMistake={mistake} completionLabel={label} onComplete={next}/>:activity==="pairs"?<WordActivityFrame kind="pairs" key={`${round}:${attempt}`}><WordPairs words={tasks} blocks={[{id:`sources:${tasks.map(word=>word.id).join(":")}`,title:"Пары",words:tasks.map(word=>word.id)}]} onMistake={mistake} embedded minimal maxVisible={3} completionLabel={label} onComplete={next}/></WordActivityFrame>:<WordMemory key={`${round}:${attempt}`} words={tasks} child={child} attempt={attempt} onMistake={mistake} completeLabel={label} onComplete={next}/>}</>;
 }

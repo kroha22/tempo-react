@@ -4,7 +4,7 @@ import {catchSourceSets} from "@/features/practice/catch-word-sources";
 import {catchTopics,fallingWordRound} from "@/features/practice/falling-word-round";
 import {wordBrowseSets} from "@/features/content/word-browse-sets";
 import {CatchWordSources} from "@/features/practice/CatchWordSources";
-import {MemoryWordSources,PairsWordSources,BuilderWordSources,ListeningWordSources} from "@/features/practice/MemoryWordSources";
+import {MemoryWordSources,PairsWordSources,BuilderWordSources,ListeningWordSources,LetterWordSources} from "@/features/practice/MemoryWordSources";
 import {makeMemoryBoard,memoryWords} from "@/features/practice/word-memory";
 import {wordRoundRanges} from "@/features/practice/word-learning-session";
 import {ProfileLearningContext,emptyProfileLearning,parseProfileLearning} from "@/features/practice/profile-learning";
@@ -16,6 +16,47 @@ vi.mock("@/features/cards/api/progress",()=>({loadCardProgress:vi.fn()}));
 beforeEach(()=>{vi.mocked(reviews.loadStudyReviews).mockResolvedValue({cards:[],serverNow:Date.now()});vi.mocked(legacy.loadCardProgress).mockResolvedValue([]);});
 const sets=wordBrowseSets(false),fruit=sets.find(set=>set.id==="fruit")!,farm=sets.find(set=>set.id==="farm-animals")!,clothes=sets.find(set=>set.id==="clothes-basic")!;
 const sample=[fruit,farm,clothes];
+it("letter rounds use viewed words and preserve the original owner for accented-letter errors",()=>{
+  const words=fruit.words.slice(0,2),seed:PersonalWordSeed={wordId:"old-letter",owner:"study",targetId:"original-letter",front:words[0].label,back:words[0].translation};
+  const learning={...emptyProfileLearning(),viewedWordIds:words.map(word=>word.id),wordDeck:enrollPersonalWord([],seed,fruit.id,"letters-test",1)},mistake=vi.fn();
+  render(<ProfileLearningContext value={{profile:{id:"letters-viewed",child:true},learning,savingError:false,update:()=>true}}><LetterWordSources sets={sample} child onMistake={mistake}/></ProfileLearningContext>);
+  expect(screen.getByText("Подходит слов: 2")).toBeVisible();
+  expect(screen.getByText("1 / 2")).toBeVisible();
+  fireEvent.click(screen.getByRole("button",{name:"a"}));
+  fireEvent.click(screen.getByRole("button",{name:"e"}));
+  expect(mistake).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({word:words[0]}),seed);
+  for(let index=0;index<words.length;index++){
+    const lemma=words[index].label.replace(/^(o|a|os|as) /,"");
+    fireEvent.click(screen.getByRole("button",{name:lemma[Math.floor(lemma.length/2)]}));
+    fireEvent.click(screen.getByRole("button",{name:index===words.length-1?"Завершить":"Дальше"}));
+  }
+  expect(screen.getByText("Готово · 1 / 2")).toBeVisible();
+  fireEvent.click(screen.getByRole("button",{name:"Ещё раз"}));
+  expect(screen.getByText("1 / 2")).toBeVisible();
+});
+it("letter sources filter unsuitable labels before counting and never add unsaved deck words",async()=>{
+  const words=fruit.words.slice(0,2),bad={...fruit.words[2],id:"not-a-lemma",label:"bom dia"};
+  const wordDeck=[...words,bad].reduce((rows,word)=>enrollPersonalWord(rows,{wordId:word.id,owner:"word",targetId:word.id,front:word.label,back:word.translation},fruit.id,`letters:${word.id}`,1),emptyProfileLearning().wordDeck??[]);
+  render(<ProfileLearningContext value={{profile:{id:"letters-deck",child:false},learning:{...emptyProfileLearning(),wordDeck},savingError:false,update:()=>true}}><LetterWordSources sets={[{...fruit,words:[...fruit.words,bad]}]} child={false} onMistake={()=>{}}/></ProfileLearningContext>);
+  expect(screen.getByRole("status")).toHaveTextContent("Пока нет подходящих просмотренных слов");
+  fireEvent.click(screen.getByRole("button",{name:"Моя колода"}));
+  expect(await screen.findByText("Подходит слов: 2")).toBeVisible();
+  expect(screen.getByText("1 / 2")).toBeVisible();
+});
+it("letter themes run short batches and advance to the next words",()=>{
+  const words=fruit.words.slice(0,7);
+  render(<ProfileLearningContext value={{profile:{id:"letters-themes",child:false},learning:emptyProfileLearning(),savingError:false,update:()=>true}}><LetterWordSources sets={[{...fruit,words}]} child={false} onMistake={()=>{}}/></ProfileLearningContext>);
+  fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
+  expect(screen.getByText("Раунд 1 / 2")).toBeVisible();
+  for(let index=0;index<3;index++){
+    const lemma=words[index].label.replace(/^(o|a|os|as) /,"");
+    fireEvent.click(screen.getByRole("button",{name:lemma[Math.floor(lemma.length/2)]}));
+    fireEvent.click(screen.getByRole("button",{name:index===2?"Завершить":"Дальше"}));
+  }
+  fireEvent.click(screen.getByRole("button",{name:"Следующие слова →"}));
+  expect(screen.getByText("Раунд 2 / 2")).toBeVisible();
+  expect(screen.getByText("1 / 4")).toBeVisible();
+});
 it("listening keeps viewed words only, records each failed target once and replays a short round",()=>{
   const words=fruit.words.slice(0,2),seed:PersonalWordSeed={wordId:"old-listening",owner:"study",targetId:"original-listening",front:words[0].label,back:words[0].translation};
   const learning={...emptyProfileLearning(),viewedWordIds:words.map(word=>word.id),wordDeck:enrollPersonalWord([],seed,fruit.id,"listening-test",1)},mistake=vi.fn();
