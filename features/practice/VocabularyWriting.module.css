@@ -1,4 +1,9 @@
 .panel { max-width: 34rem; margin: 12px auto; padding: 16px; border-radius: 24px; background: linear-gradient(135deg, #edf8dd, #e1f4ed); color: #203c31; }
+.compact {padding:12px;background:linear-gradient(135deg,#ffffff12,#ab8ce51a);border:1px solid #ffffff1a;color:#f5f4ff;}
+.panel.compact h2 {font-size:24px;margin:8px 0 12px;}
+.panel.compact input {background:#191b3a;color:#fff;border-color:#bcb1ed66;}
+.compact .letters button {background:#5c53934d;color:#fff;border-color:#bbb4e866;}
+.compact .actions button {border:1px solid #ffffff30;border-radius:12px;background:#7767ae55;color:#fff;padding:10px 14px;font:inherit;}
 .panel header, .actions, .feedback { display: flex; align-items: center; gap: 12px; }
 .panel header { justify-content: space-between; }
 .prompt { margin: 8px 0; text-align: center; }

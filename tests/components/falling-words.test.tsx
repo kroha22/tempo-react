@@ -59,7 +59,7 @@ it("opens the pilot from the word catalogue and returns without changing the wor
   let stored:ProfileLearning={...emptyProfileLearning(),wordSession:session};
   const update=vi.fn((change:(current:ProfileLearning)=>ProfileLearning)=>{stored=change(stored);return true;});
   render(<ProfileLearningContext value={{profile:{id:"catch-test",child:false},learning:stored,savingError:false,update}}><QuickWords onBack={()=>{}}/></ProfileLearningContext>);
-  fireEvent.click(screen.getByRole("button",{name:"Лови слова"}));
+  fireEvent.click(screen.getByRole("button",{name:"Игры со словами"}));
   fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
   fireEvent.click(within(screen.getByRole("group",{name:"Тема раунда"})).getByRole("button",{name:"Фрукты и ягоды"}));
   expect(screen.getByRole("group",{name:"Тема раунда"})).toBeVisible();

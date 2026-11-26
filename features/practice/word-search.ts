@@ -34,10 +34,10 @@ export function extendSearchPath(size: number, current: readonly number[], next:
   if (!extended.length || extended.length <= current.length) return [];
   return current.every((index, position) => extended[position] === index) ? extended : [];
 }
-export function makeSearchBoard(words: readonly SearchWord[], seed: number): SearchBoard {
+export function makeSearchBoard(words: readonly SearchWord[], seed: number, minimumSize=10): SearchBoard {
   if (!words.length || words.length>10) throw new Error("Word search requires 1–10 words");
   let state=seed>>>0;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;};
-  const size=Math.max(10,...words.map(word=>word.letters.length));
+  const size=Math.max(minimumSize,words.length,...words.map(word=>word.letters.length));
   const directions=[[0,1],[1,0],[1,1]];
   for(let attempt=0;attempt<30;attempt++){
     const cells=Array<string>(size*size).fill("");const placements:Record<string,number[]>={};

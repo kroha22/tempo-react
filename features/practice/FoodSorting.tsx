@@ -8,7 +8,7 @@ import {ActivityCompletion} from "./ActivityCompletion";
 import {wordActivityId} from "./learning-rewards";
 import styles from "./QuickWords.module.css";
 
-export function FoodSorting({words,child,onMistake,onComplete}:{words:readonly VocabularyWord[];child:boolean;onMistake?:(id:string)=>void;onComplete:()=>void}){
+export function FoodSorting({words,child,onMistake,onComplete,completionLabel="К активностям"}:{words:readonly VocabularyWord[];child:boolean;onMistake?:(id:string)=>void;onComplete:()=>void;completionLabel?:string}){
   const tasks=foodSortingWords(words);
   const [index,setIndex]=useState(0),[selected,setSelected]=useState<string|null>(null),[missed,setMissed]=useState(false),[score,setScore]=useState(0),[finished,setFinished]=useState(false);
   const word=tasks[index],category=word&&foodSortingCategory(word);
@@ -21,7 +21,7 @@ export function FoodSorting({words,child,onMistake,onComplete}:{words:readonly V
     else if(!missed)setScore(value=>value+1);
   }
   function next(){if(index===tasks.length-1)setFinished(true);else{setIndex(value=>value+1);setSelected(null);setMissed(false);}}
-  if(finished)return <ActivityCompletion id={wordActivityId("sorting",tasks.map(item=>item.id))} title="Сортировка еды" group="Слова и игры" correct={score} total={tasks.length} child={child}><p role="status">Готово · {score} / {tasks.length}</p><button type="button" onClick={onComplete}>К активностям</button></ActivityCompletion>;
+  if(finished)return <ActivityCompletion id={wordActivityId("sorting",tasks.map(item=>item.id))} title="Сортировка еды" group="Слова и игры" correct={score} total={tasks.length} child={child}><p role="status">Готово · {score} / {tasks.length}</p><button type="button" onClick={onComplete}>{completionLabel}</button></ActivityCompletion>;
   return <section className={`${styles.miniGame} ${styles.foodSorting}`} aria-label="Сортировка еды">
     <small>{index+1} / {tasks.length}</small><h2 lang="pt-PT">Agrupa os alimentos</h2><p>Выбери группу продукта</p>
     <div className={styles.foodPrompt}>{word.illustration&&<VocabularyIllustration illustration={word.illustration}/>}<strong lang="pt-PT">{word.label}</strong><CardSpeechButton text={word.label}/></div>

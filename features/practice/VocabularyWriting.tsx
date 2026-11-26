@@ -9,7 +9,7 @@ import { SpeechHelpButton } from "../cards/components/SpeechHelpButton";
 import styles from "./VocabularyWriting.module.css";
 import { usePracticePlan } from "./plan/PracticePlanContext";
 
-export function VocabularyWriting({ words, active = true, title,onMistake, phrases = false }: { words: readonly VocabularyWord[]; active?: boolean; title?:string;onMistake?:(id:string)=>void; phrases?:boolean }) {
+export function VocabularyWriting({ words, active = true, title,onMistake,onComplete,completionLabel="Дальше",trackHints=false,compact=false,standalone=false, phrases = false }: { words: readonly VocabularyWord[]; active?: boolean; title?:string;onMistake?:(id:string)=>void; phrases?:boolean;onComplete?:()=>void;completionLabel?:string;trackHints?:boolean;compact?:boolean;standalone?:boolean }) {
   const plan=usePracticePlan();
   const answerId=useId(),feedbackId=useId();
   const [index, setIndex] = useState(0);
@@ -24,7 +24,7 @@ export function VocabularyWriting({ words, active = true, title,onMistake, phras
   const resolved = result === "correct";
   if (!word) return <p>В этом наборе пока нет слов.</p>;
   function next() {
-    if (index === words.length - 1) { plan?.completeWords(words.map(word=>word.id),score<words.length);setFinished(true); return; }
+    if (index === words.length - 1) { if(!standalone)plan?.completeWords(words.map(word=>word.id),score<words.length);setFinished(true); return; }
     setIndex(index + 1); setAnswer(""); setResult(null); setHint(false); setHadMistake(false); input.current?.focus();
   }
   function insertLetter(letter: string) {
@@ -37,8 +37,8 @@ export function VocabularyWriting({ words, active = true, title,onMistake, phras
     field.focus();
     requestAnimationFrame(() => field.setSelectionRange(start + letter.length, start + letter.length));
   }
-  if (finished) return <ActivityCompletion id={wordActivityId("writing",words.map(word=>word.id))} title={title?`${title} · письмо`:`Напиши слова · ${words.length} слов`} group="Слова и игры" correct={score} total={words.length}><section className={styles.panel}><h2>Набор пройден!</h2><p>Вспомнилось: {score} из {words.length}</p><button type="button" onClick={() => { setIndex(0); setAnswer(""); setResult(null); setHint(false); setScore(0); setHadMistake(false); setFinished(false); }}>Повторить набор</button></section></ActivityCompletion>;
-  return <section className={styles.panel} aria-label={phrases ? "Напиши фразу" : "Напиши слово"}>
+  if (finished) return <ActivityCompletion id={wordActivityId("writing",words.map(word=>word.id))} title={title?`${title} · письмо`:`Напиши слова · ${words.length} слов`} group="Слова и игры" correct={score} total={words.length}><section className={`${styles.panel} ${compact?styles.compact:""}`}><h2>Набор пройден!</h2><p>Вспомнилось: {score} из {words.length}</p><button type="button" onClick={() => { setIndex(0); setAnswer(""); setResult(null); setHint(false); setScore(0); setHadMistake(false); setFinished(false); }}>Повторить набор</button>{onComplete&&<button type="button" onClick={onComplete}>{completionLabel}</button>}</section></ActivityCompletion>;
+  return <section className={`${styles.panel} ${compact?styles.compact:""}`} aria-label={phrases ? "Напиши фразу" : "Напиши слово"}>
     <header><span>{index + 1} / {words.length}</span><SpeechHelpButton /></header>
     <p className={styles.prompt}>Как это по-португальски?</p>
     <h2>{word.translation}</h2>
@@ -62,7 +62,7 @@ export function VocabularyWriting({ words, active = true, title,onMistake, phras
         {result === "accent" && "Здесь знак ударения отличает одно слово от другого. Выбери нужную букву под полем или открой подсказку."}
         {(resolved || hint) && <><span>{resolved ? "Верно!" : "Подсказка:"} <strong lang="pt-PT">{word.label}</strong></span><CardSpeechButton text={word.label} disabled={!active} /></>}
       </div>
-      <div className={styles.actions}><button type="submit" disabled={!resolved && !answer.trim()}>{resolved ? index === words.length - 1 ? "Завершить" : "Дальше" : "Проверить"}</button>{!resolved && <button type="button" aria-pressed={hint} onClick={() => { setHint(true); input.current?.focus(); }}>Подсказка</button>}</div>
+      <div className={styles.actions}><button type="submit" disabled={!resolved && !answer.trim()}>{resolved ? index === words.length - 1 ? "Завершить" : "Дальше" : "Проверить"}</button>{!resolved && <button type="button" aria-pressed={hint} onClick={() => { if(trackHints&&!hint&&!hadMistake){onMistake?.(word.id);setHadMistake(true);}setHint(true); input.current?.focus(); }}>Подсказка</button>}</div>
     </form>
   </section>;
 }

@@ -6,11 +6,12 @@ import { useRef, useState } from "react";
 import type { VocabularyWord } from "../content/vocabulary-model";
 import { extendSearchPath, findSearchWord, makeSearchBoard, searchPathText, searchWords } from "./word-search";
 import { WordCelebration } from "./WordCelebration";
+import styles from "./QuickWords.module.css";
 
-export function WordSearch({ words,title,embedded=false }: { words: readonly VocabularyWord[];title?:string;embedded?:boolean }) {
+export function WordSearch({ words,title,embedded=false,onComplete,completionLabel="Дальше",onMistake,compact=false }: { words: readonly VocabularyWord[];title?:string;embedded?:boolean;onComplete?:()=>void;completionLabel?:string;onMistake?:(id:string)=>void;compact?:boolean }) {
   const eligible = searchWords(words);
   const [batch, setBatch] = useState(0);
-  const [board, setBoard] = useState(() => makeSearchBoard(eligible.slice(0, 10), 731));
+  const [board, setBoard] = useState(() => makeSearchBoard(eligible.slice(0, 10), 731,compact?6:10));
   const [selection, setSelection] = useState<readonly number[]>([]);
   const [found, setFound] = useState<Record<string, readonly number[]>>({});
   const [focus, setFocus] = useState(0);
@@ -18,7 +19,7 @@ export function WordSearch({ words,title,embedded=false }: { words: readonly Voc
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [celebration,setCelebration]=useState<{word:VocabularyWord;sequence:number}|null>(null);
-  const sequence=useRef(0);
+  const sequence=useRef(0),helped=useRef(new Set<string>());
   const dragPath = useRef<readonly number[]>([]);
   const dragMoved = useRef(false);
   const dragging = useRef(false);
@@ -107,8 +108,9 @@ export function WordSearch({ words,title,embedded=false }: { words: readonly Voc
   }
 
   function next(nextBatch: number, seed: number) {
+    helped.current.clear();
     setBatch(nextBatch);
-    setBoard(makeSearchBoard(eligible.slice(nextBatch * 10, nextBatch * 10 + 10), seed));
+    setBoard(makeSearchBoard(eligible.slice(nextBatch * 10, nextBatch * 10 + 10), seed,compact?6:10));
     setFound({});
     setSelection([]);
     setHint(null);
@@ -120,7 +122,7 @@ export function WordSearch({ words,title,embedded=false }: { words: readonly Voc
 
   return (
     <section
-      className="house-activity word-search"
+      className={`house-activity word-search ${compact?styles.sourceSearch:""}`}
       style={{position:"relative"}}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -134,7 +136,7 @@ export function WordSearch({ words,title,embedded=false }: { words: readonly Voc
     >
       {celebration&&<WordCelebration key={celebration.sequence} word={celebration.word} onFinish={()=>setCelebration(null)}/>}
       <div className="house-heading">{embedded?<h4>Поиск слов</h4>:<h1>Поиск слов</h1>}<span>{Object.keys(found).length} / {board.words.length}</span></div>
-      <p>Собирай слово по буквам или проведи по нему пальцем. Слова идут по прямой вправо, вниз или по диагонали. Артикли и дефисы в сетку не входят; ç и ударения сохранены.</p>
+      <p>{compact?"Найди слова по прямой: нажимай буквы или веди пальцем. Ç и ударения сохранены.":"Собирай слово по буквам или проведи по нему пальцем. Слова идут по прямой вправо, вниз или по диагонали. Артикли и дефисы в сетку не входят; ç и ударения сохранены."}</p>
       <div
         className="word-search-grid"
         role="group"
@@ -181,12 +183,12 @@ export function WordSearch({ words,title,embedded=false }: { words: readonly Voc
           <div className={`house-word-entry has-info ${found[word.id] ? "is-placed" : ""}`} key={word.id}>
             <span className="word-search-label" lang="pt-PT">{found[word.id] ? "✓ " : ""}{word.label}</span>
             <button type="button" className="house-info" aria-label={`Перевод: ${word.label}`} aria-expanded={hint === word.id} onClick={() => setHint(hint === word.id ? null : word.id)}>ⓘ</button>
-            {hint === word.id && <div className="house-hint" role="status">{word.translation}</div>}
+            {hint === word.id && <div className="house-hint" role="status">{word.translation}{onMistake&&!found[word.id]&&<button type="button" onClick={()=>{if(!helped.current.has(word.id)){onMistake(word.id);helped.current.add(word.id);}setSelection(board.placements[word.id]);setMessage("Слово подсвечено. Найди его по буквам; оно добавлено в повторение.");}}>Показать на поле</button>}</div>}
           </div>
         ))}
       </div>
-      {completed && <ActivityCompletion id={wordActivityId("search",board.words.map(word=>word.id))} title={`${title??"Поиск слов"} · поиск, набор ${batch+1}`} group="Слова и игры" correct={board.words.length} total={board.words.length} scoreLabel="Найдено"><div className="house-feedback"><h2>Все слова найдены!</h2>{(batch + 1) * 10 < eligible.length ? <button type="button" className="house-primary" onClick={() => next(batch + 1, Math.floor(Math.random() * 2 ** 32))}>Следующие слова →</button> : <p>Тема пройдена. Можно попробовать другой способ изучения.</p>}</div></ActivityCompletion>}
-      <div className="house-tools"><span>Набор {batch + 1} из {Math.ceil(eligible.length / 10)}</span><button type="button" onClick={() => setConfirm(true)}>Новое поле</button></div>
+      {completed && <ActivityCompletion id={wordActivityId("search",board.words.map(word=>word.id))} title={`${title??"Поиск слов"} · поиск, набор ${batch+1}`} group="Слова и игры" correct={board.words.length} total={board.words.length} scoreLabel="Найдено"><div className="house-feedback"><h2>Все слова найдены!</h2>{(batch + 1) * 10 < eligible.length ? <button type="button" className="house-primary" onClick={() => next(batch + 1, Math.floor(Math.random() * 2 ** 32))}>Следующие слова →</button> : !onComplete&&<p>Тема пройдена. Можно попробовать другой способ изучения.</p>}{onComplete&&<button type="button" onClick={onComplete}>{completionLabel}</button>}</div></ActivityCompletion>}
+      <div className="house-tools">{!onComplete&&<span>Набор {batch + 1} из {Math.ceil(eligible.length / 10)}</span>}<button type="button" onClick={() => setConfirm(true)}>Новое поле</button></div>
       {confirm && <div className="house-reset"><p>Начать этот набор заново с новым расположением букв?</p><button type="button" onClick={() => next(batch, Math.floor(Math.random() * 2 ** 32))}>Да, начать</button><button type="button" onClick={() => setConfirm(false)}>Отмена</button></div>}
     </section>
   );

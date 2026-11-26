@@ -7,7 +7,8 @@ import styles from "./PaperAccordion.module.css";
 
 const phases:[PaperPhase,string][]=[["fold","Сложить лист"],["copy","Записать образец"],["recall","Вспомнить"],["check","Проверить"]];
 /** Paper self-check is temporary practice, not a card grade or lesson completion. */
-export function PaperAccordion({sets,initialSetId,initialPart=0}:{sets:readonly WordLearningSet[];initialSetId?:string;initialPart?:number}){
+export function PaperAccordion({sets,initialSetId,initialPart=0,onMistake,onComplete,completionLabel="Дальше",fixedSource=false}:{sets:readonly WordLearningSet[];initialSetId?:string;initialPart?:number;onMistake?:(id:string)=>void;onComplete?:()=>void;completionLabel?:string;fixedSource?:boolean}){
+  const reported=useRef(new Set<string>());
   const choices=useMemo(()=>sets.filter(set=>set.words.length>0),[sets]);
   const [selected,setSelected]=useState(initialSetId??""),[part,setPart]=useState(()=>{const first=choices.find(set=>set.id===initialSetId);return Number.isInteger(initialPart)&&initialPart>=0&&initialPart<wordRoundRanges(first?.words.length??0).length?initialPart:0;});
   const [sessions,setSessions]=useState<Record<string,PaperSession>>({});
@@ -19,12 +20,12 @@ export function PaperAccordion({sets,initialSetId,initialPart=0}:{sets:readonly 
   const session=sessions[sessionKey]??newPaperSession();
   const rows=paperRows(words,session),pt=paperWritesPortuguese(session),checked=paperChecked(words,session),difficult=paperDifficult(words,session);
   const helped=rows.filter(word=>session.hints[word.id]).length;
-  function change(update:(current:PaperSession)=>PaperSession){setSessions(current=>({...current,[sessionKey]:update(current[sessionKey]??newPaperSession())}));}
+  function change(update:(current:PaperSession)=>PaperSession){if(onMistake){const next=update(session);for(const word of words)if((next.hints[word.id]||next.marks[word.id]==="repeat")&&!reported.current.has(word.id)){reported.current.add(word.id);onMistake(word.id);}}setSessions(current=>({...current,[sessionKey]:update(current[sessionKey]??newPaperSession())}));}
   useEffect(()=>{heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView?.({block:"start"});},[selected,part,session.phase,session.column,session.retry]);
   function advance(){change(current=>current.phase==="fold"?{...current,phase:"copy"}:current.phase==="copy"?{...current,phase:"recall"}:current.phase==="recall"?checkPaper(current):nextPaperColumn(current));}
   return <section className={styles.paper} aria-label="Бумажная гармошка">
-    <p className={styles.intro}>Пишите на настоящем листке. Здесь — образец, подсказки и самопроверка. Карточки, расписание повторения и результаты уроков не меняются.</p>
-    <div className={styles.selectors}><label htmlFor={`${id}-set`}>Пачка слов<select id={`${id}-set`} value={pack?.id??""} onChange={event=>{setSelected(event.target.value);setPart(0);}}><option value="">Выберите готовую пачку</option>{choices.map(set=><option key={set.id} value={set.id}>{set.title} · {set.words.length}</option>)}</select></label>{pack&&ranges.length>1&&<label htmlFor={`${id}-part`}>На этот лист<select id={`${id}-part`} value={part} onChange={event=>setPart(Number(event.target.value))}>{ranges.map((item,index)=><option key={item.start} value={index}>{item.start+1}–{item.end} из {pack.words.length}</option>)}</select></label>}</div>
+    <p className={styles.intro}>Пишите на настоящем листке. Здесь — образец, подсказки и самопроверка. {onMistake?"Слова с подсказками и отметкой «Повторить» попадут в вашу колоду. Оценки карточек не меняются.":"Карточки, расписание повторения и результаты уроков не меняются."}</p>
+    {!fixedSource&&<div className={styles.selectors}><label htmlFor={`${id}-set`}>Пачка слов<select id={`${id}-set`} value={pack?.id??""} onChange={event=>{setSelected(event.target.value);setPart(0);}}><option value="">Выберите готовую пачку</option>{choices.map(set=><option key={set.id} value={set.id}>{set.title} · {set.words.length}</option>)}</select></label>{pack&&ranges.length>1&&<label htmlFor={`${id}-part`}>На этот лист<select id={`${id}-part`} value={part} onChange={event=>setPart(Number(event.target.value))}>{ranges.map((item,index)=><option key={item.start} value={index}>{item.start+1}–{item.end} из {pack.words.length}</option>)}</select></label>}</div>}
     {!pack?<p role="status">Выберите пачку — на одном листе будет не больше шести строк.</p>:<>
       <h2 ref={heading} tabIndex={-1}>{pack.title} · {range.start+1}–{range.end}</h2>
       <nav className={styles.steps} aria-label="Шаги бумажной гармошки">{phases.map(([phase,label],index)=><button type="button" key={phase} aria-current={session.phase===phase?"step":undefined} onClick={()=>change(current=>phase==="check"?checkPaper(current):{...current,phase})}>{index+1} · {label}</button>)}</nav>
@@ -44,7 +45,8 @@ export function PaperAccordion({sets,initialSetId,initialPart=0}:{sets:readonly 
         <p role="status">Отмечено: {rows.filter(word=>session.marks[word.id]).length} из {rows.length}. Трудных строк: {difficult.length}.</p>
       </>}
       <div className={styles.actions}><button type="button" className={styles.primary} disabled={session.phase==="check"&&!checked} onClick={advance}>{session.phase==="fold"?"Лист готов →":session.phase==="copy"?"Записано · скрыть образец →":session.phase==="recall"?"Написал(а) · проверить →":session.column===6?"Новый лист · весь список →":`К колонке ${session.column+1} · ${pt?"PT → RU":"RU → PT"} →`}</button>{session.phase==="check"&&difficult.length>0&&<button type="button" onClick={()=>change(current=>repeatPaper(words,current))}>Повторить трудные · {difficult.length}</button>}</div>
-      <p className={styles.note}>Отметки хранятся только пока открыта гармошка. После выхода или перезагрузки можно начать новый лист; прежние сохранения Tempo остаются на месте.</p>
+      {onComplete&&session.column===6&&session.phase==="check"&&checked&&<button type="button" onClick={onComplete}>{completionLabel}</button>}
+      <p className={styles.note}>{onMistake?"Трудные слова сохраняются в колоде. Отметки на этом листе временные.":"Отметки хранятся только пока открыта гармошка."} После выхода или перезагрузки можно начать новый лист; прежние сохранения Tempo остаются на месте.</p>
     </>}
   </section>;
 }
