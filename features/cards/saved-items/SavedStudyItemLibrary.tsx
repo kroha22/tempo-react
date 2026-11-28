@@ -8,6 +8,7 @@ import { gramaticaVocabulary, vocabularyHref } from "@/features/content/gramatic
 import { LegacyLessonLink } from "@/features/practice/LegacyLessonLink";
 import {readingSourceById} from "@/features/content/reading-sources";
 import {LegacyCardSave} from "./LegacyCardSave";
+import {wordPracticeSource,wordSetHref,wordSetFromContext} from "../../content/word-card-source";
 import {legacySrsIds} from "@/features/content/legacy-srs";
 import {legacyCardsHref} from "@/features/content/legacy-cards";
 import {studyReviewCardById} from "../study-review/catalog";
@@ -53,7 +54,7 @@ function SavedItemList() {
         {open&&studyReviewCardById.get(item.id)?.usageNote&&<p>{studyReviewCardById.get(item.id)?.usageNote}</p>}
         {(legacySrsIds as readonly string[]).includes(item.id)&&<LegacyCardSave studyItemId={item.id}/>}
         <small>{itemSources.length ? `Источников: ${itemSources.length}` : "Из маршрута"}</small>
-        {itemSources.flatMap(source=>{const lesson=readingSourceById.get(source.sourceId);return lesson?[<LegacyLessonLink key={`reading:${source.sourceId}`} href={lesson.href}>{source.sourceId.startsWith("lesson:time-day:")||source.sourceId.startsWith("lesson:family:")||source.sourceId.startsWith("lesson:food:")||source.sourceId.startsWith("lesson:body:")||source.sourceId.startsWith("lesson:home:")?"К словам":"К объяснению"}: {lesson.title} →</LegacyLessonLink>]:[];})}
+        {itemSources.flatMap(source=>{const lesson=readingSourceById.get(source.sourceId);if(source.sourceId===wordPracticeSource.id&&wordSetFromContext(source.sourceContextId))return [<LegacyLessonLink key={`word-set:${source.sourceContextId}`} href={wordSetHref(wordSetFromContext(source.sourceContextId)!)}>К набору слов →</LegacyLessonLink>];return lesson?[<LegacyLessonLink key={`reading:${source.sourceId}`} href={lesson.href}>{source.sourceId.startsWith("lesson:time-day:")||source.sourceId.startsWith("lesson:family:")||source.sourceId.startsWith("lesson:food:")||source.sourceId.startsWith("lesson:body:")||source.sourceId.startsWith("lesson:home:")?"К словам":"К объяснению"}: {lesson.title} →</LegacyLessonLink>]:[];})}
         {dictionaryEntry && <LegacyLessonLink href={vocabularyHref()}>Gramática Ativa 1 · уроки {dictionaryEntry.units.join(", ")} →</LegacyLessonLink>}
         {itemSources.flatMap((source) => { const match = source.sourceContextId?.match(/^unit:ga1:u(\d{2})$/); return match ? [<LegacyLessonLink key={`${source.sourceId}:${source.sourceContextId}`} href={vocabularyHref(Number(match[1]))}>К словарю урока {Number(match[1])} →</LegacyLessonLink>] : []; })}
       </article>;

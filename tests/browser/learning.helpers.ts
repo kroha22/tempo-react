@@ -55,3 +55,17 @@ export async function rateOla(page:Page){
 export async function expectNoOverflow(page:Page){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 }
+
+/** Navigate actual rounds so card-save cases exercise the same controls as learners. */
+export async function openQuickWordCard(page:Page,setId:string,index:number){
+  await page.goto(`#/learning/quick-words?set=${encodeURIComponent(setId)}`);
+  const dialog=page.getByRole("dialog",{name:"Учить слова",exact:true});
+  await dialog.getByRole("button",{name:"Карточки слов",exact:true}).click();
+  for(let i=0;i<index;i++){
+    await dialog.getByRole("button",{name:"Перевернуть карточку",exact:true}).click();
+    const next=dialog.getByRole("button",{name:"Следующая карточка",exact:true});
+    if(await next.count())await next.click();
+    else{await dialog.getByRole("button",{name:"Завершить карточки",exact:true}).click();await dialog.getByRole("button",{name:"Следующие слова →",exact:true}).click();await dialog.getByRole("button",{name:"Карточки слов",exact:true}).click();}
+  }
+  return dialog;
+}

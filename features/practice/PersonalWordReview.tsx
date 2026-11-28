@@ -3,7 +3,8 @@ import {useRef,useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {EnsureQueryScope,useQueryScope} from "../../shared/query/SessionQueryBoundary";
 import {useProfileLearning} from "./profile-learning";
-import {enrollPersonalWord,ratePersonalWord,type PersonalWord,type PersonalWordSeed} from "./personal-word-deck";
+import {enrollPersonalWord,type PersonalWord,type PersonalWordSeed} from "./personal-word-deck";
+import {existingPersonalWordSeed,personalWordIdentity,projectPersonalWords,ratePersonalWordIdentity} from "./personal-word-identity";
 import type {WordLearningSet} from "../content/word-learning-library";
 import type {VocabularyWord} from "../content/vocabulary-model";
 import {wordSetSaveTargets} from "./SaveWordSet";
@@ -19,6 +20,7 @@ import {CardSpeechButton} from "../cards/components/CardSpeechButton";
 import {UnifiedWordReview} from "./UnifiedWordReview";
 import styles from "./QuickWords.module.css";
 import {HttpError} from "../../shared/http/request-json";
+import {wordCardMeaningChoices} from "../content/reviewed-word-card-meanings";
 
 export function personalWordSeed(word:VocabularyWord,set?:WordLearningSet):PersonalWordSeed{
   const verb=verbCards.find(card=>card.id===word.id);
@@ -30,14 +32,15 @@ export function personalWordSeed(word:VocabularyWord,set?:WordLearningSet):Perso
 export function usePersonalWords(){
   const learner=useProfileLearning();
   return {rows:learner?.learning.wordDeck??[],enabled:!!learner,addSet:(set:WordLearningSet)=>{
-    const now=currentReviewTimestamp(),eventId=crypto.randomUUID();return learner?.update(current=>({...current,wordDeck:set.words.reduce((rows,word)=>enrollPersonalWord(rows,personalWordSeed(word,set),set.id,eventId,now),current.wordDeck??[])}))??false;
+    const now=currentReviewTimestamp(),eventId=crypto.randomUUID();return learner?.update(current=>({...current,wordDeck:set.words.filter(word=>wordCardMeaningChoices(word.id).length===0).reduce((rows,word)=>enrollPersonalWord(rows,existingPersonalWordSeed(rows,personalWordSeed(word,set)),set.id,eventId,now),current.wordDeck??[])}))??false;
   },add:(word:VocabularyWord,set:WordLearningSet,mistake=false,seed?:PersonalWordSeed)=>{
+    if(wordCardMeaningChoices(word.id).length)return false;
     const now=Date.now(),eventId=crypto.randomUUID();
-    return learner?.update(current=>({...current,wordDeck:enrollPersonalWord(current.wordDeck??[],seed??personalWordSeed(word,set),set.id,eventId,now,mistake)}))??false;
+    return learner?.update(current=>({...current,wordDeck:enrollPersonalWord(current.wordDeck??[],existingPersonalWordSeed(current.wordDeck??[],seed??personalWordSeed(word,set)),set.id,eventId,now,mistake)}))??false;
   }};
 }
 export function PersonalWordReview(){return <EnsureQueryScope><Review/></EnsureQueryScope>;}
-export function TopicWordRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void}){return <EnsureQueryScope><TopicRating key={word.id} word={word} set={set} onRated={onRated}/></EnsureQueryScope>;}
+export function TopicWordRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void}){return wordCardMeaningChoices(word.id).length?<p>Выбери значение ниже, чтобы добавить карточку. Оценить его можно в своей колоде.</p>:<EnsureQueryScope><TopicRating key={word.id} word={word} set={set} onRated={onRated}/></EnsureQueryScope>;}
 function TopicRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void}){
   const learner=useProfileLearning(),scope=useQueryScope(),local=useLocalCardProgress(),saveLegacy=useSaveReviewMutation();
   const [status,setStatus]=useState<"ready"|"saving"|"saved"|"error"|"conflict">("ready");
@@ -45,7 +48,7 @@ function TopicRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet
   async function execute(){if(lock.current||!job.current)return;lock.current=true;setStatus("saving");try{await job.current();if(scope.isActive())setStatus("saved");}catch(error){if(scope.isActive())setStatus(error instanceof HttpError&&error.status===409?"conflict":"error");}finally{lock.current=false;}}
   function choose(grade:ReviewGrade){
     if(!learner||status!=="ready")return;
-    const seed=personalWordSeed(word,set),at=currentReviewTimestamp(),eventId=crypto.randomUUID(),saveId=`card:${crypto.randomUUID()}`,reviewId=`review:${crypto.randomUUID()}`;
+    const seed=existingPersonalWordSeed(learner.learning.wordDeck??[],personalWordSeed(word,set)),at=currentReviewTimestamp(),eventId=crypto.randomUUID(),saveId=`card:${crypto.randomUUID()}`,reviewId=`review:${crypto.randomUUID()}`;
     let prepared:ReviewProgress|undefined,command:Parameters<typeof gradeStudyReview>[0]|undefined;
     job.current=async()=>{
       if(!scope.isActive())throw new Error("Inactive profile");
@@ -60,7 +63,7 @@ function TopicRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet
         await gradeStudyReview(command,scope.controller.signal);
         await scope.client.invalidateQueries({queryKey:["cards",scope.scopeKey,"study-reviews"]});
       }else prepared??=scheduleReviewProgress(`word:${seed.targetId}`,learner.learning.wordDeck?.find(row=>row.id===`word:${seed.targetId}`)?.progress??undefined,grade,at);
-      if(!scope.isActive()||!learner.update(current=>({...current,wordDeck:ratePersonalWord(current.wordDeck??[],`${seed.owner}:${seed.targetId}`,grade,at,prepared)})))throw new Error("Save failed");
+      if(!scope.isActive()||!learner.update(current=>({...current,wordDeck:ratePersonalWordIdentity(current.wordDeck??[],`${seed.owner}:${seed.targetId}`,grade,at,prepared,reviewId)})))throw new Error("Save failed");
       onRated?.(grade);
     };void execute();
   }
@@ -74,10 +77,14 @@ function Review(){
   const retry=useRef<(()=>Promise<void>)|null>(null),lock=useRef(false);
   const [conflict,setConflict]=useState(false);
   const stored=learner?.learning.wordDeck??[];
-  const rows=[...stored];
+  let rows=[...stored];
   const addExisting=(seed:PersonalWordSeed)=>{const id=`${seed.owner}:${seed.targetId}`;if(!rows.some(row=>row.id===id))rows.push(enrollPersonalWord([],seed,"existing","existing",0)[0]);};
   for(const progress of legacy.data??[]){const card=verbCards.find(card=>card.id===progress.cardId);if(card)addExisting({wordId:card.id,owner:"legacy",targetId:card.id,front:card.pt,back:card.ru});}
   for(const row of study.data?.cards??[]){const card=studyReviewCardById.get(row.studyItemId);if(card)addExisting({wordId:row.studyItemId,owner:"study",targetId:row.studyItemId,front:card.front,back:card.back});}
+  rows=projectPersonalWords(rows).map(row=>{
+    const identity=personalWordIdentity(row),card=identity.startsWith("study:")?studyReviewCardById.get(identity.slice("study:".length)):undefined;
+    return card?{...row,front:card.front,back:card.back}:row;
+  });
   function progress(row:PersonalWord){return row.owner==="word"?row.progress:row.owner==="legacy"?legacy.data?.find(item=>item.cardId===row.targetId):study.data?.cards.find(item=>item.studyItemId===row.targetId)?.progress;}
   function predicted(row:PersonalWord,grade:ReviewGrade){const previous=progress(row)??undefined,verb=row.owner==="legacy"?verbCards.find(card=>card.id===row.targetId):undefined;return verb?scheduleReview(verb,previous,grade,now):scheduleReviewProgress(row.id,previous,grade,now,row.owner==="study"&&(studyReviewCardById.get(row.targetId)?.lowerPriority??false));}
   const due=rows.filter(row=>row.needsPractice||!progress(row)||progress(row)!.due<=now).sort((a,b)=>(a.needsPractice?-1:0)-(b.needsPractice?-1:0)||(progress(a)?.due??0)-(progress(b)?.due??0));
@@ -103,7 +110,7 @@ function Review(){
         await gradeStudyReview(command,scope.controller.signal);
         await study.refetch();
       }else prepared??=scheduleReviewProgress(row.id,row.progress??undefined,grade,at);
-      if(!scope.isActive()||!learner.update(current=>({...current,wordDeck:ratePersonalWord(current.wordDeck?.some(item=>item.id===row.id)?current.wordDeck:enrollPersonalWord(current.wordDeck??[],row,"existing",reviewId,at),row.id,grade,at,prepared)})))throw new Error("Save failed");
+      if(!scope.isActive()||!learner.update(current=>({...current,wordDeck:ratePersonalWordIdentity(current.wordDeck?.some(item=>item.id===row.id)?current.wordDeck:enrollPersonalWord(current.wordDeck??[],row,"existing",reviewId,at),row.id,grade,at,prepared,reviewId)})))throw new Error("Save failed");
     });
   }
   if(!learner)return <UnifiedWordReview/>;

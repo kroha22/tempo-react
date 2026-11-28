@@ -1,3 +1,5 @@
+import {politenessCardWords,politenessCardId} from "../../content/politeness-card-content.ts";
+import {greetingCardWords,greetingCardId} from "../../content/greeting-card-content.ts";
 import {legacySrsWords} from "../../content/legacy-srs.ts";
 import { gramaticaVocabulary, vocabularyFront, vocabularyHref } from "../../content/gramatica-vocabulary.ts";
 import { gramaticaLessons,allGramaticaLessons } from "../../content/gramatica-ativa.ts";
@@ -10,6 +12,8 @@ import {familyCardWords} from "../../content/family-cards.ts";
 import {foodProductWords} from "../../content/food-cards.ts";
 import {bodyCardWords} from "../../content/body-cards.ts";
 import {homeCardWords} from "../../content/home-cards.ts";
+import {supplementaryWordMeanings,supplementaryWordCardId} from "../../content/supplementary-word-card-content.ts";
+import {reviewedNounMorphology,nounMorphologyCardId,nounMorphologyFront} from "../../content/noun-card-morphology.ts";
 
 export type StudyReviewCard = {
   studyItemId: string; front: string; back: string; examples: { pt: string; ru: string }[]; units: number[]; lowerPriority: boolean; usageNote?:string;
@@ -61,6 +65,28 @@ for(const word of legacySrsWords){
   if(cards.has(word.studyItemId))continue;
   const frequency=word.infinitive?frequencyByInfinitive.get(word.infinitive):undefined;
   cards.set(word.studyItemId,{studyItemId:word.studyItemId,front:word.pt,back:word.ru,examples:[word.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false});
+}
+for(const row of supplementaryWordMeanings){
+  const studyItemId=supplementaryWordCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate supplementary word: ${studyItemId}`);
+  const front=row.noun?`${row.noun.article} ${row.lemma} — ${row.noun.pluralArticle} ${row.noun.plural}`:row.forms??row.lemma;
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front,back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of reviewedNounMorphology){
+  const studyItemId=nounMorphologyCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate noun morphology: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:nounMorphologyFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of greetingCardWords){
+  const studyItemId=greetingCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate greeting: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of politenessCardWords){
+  const studyItemId=politenessCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate politeness: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
 }
 export const studyReviewCards = [...cards.values()];
 export const studyReviewCardById = new Map(cards);

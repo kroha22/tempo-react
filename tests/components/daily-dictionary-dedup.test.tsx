@@ -63,7 +63,8 @@ it("round-trips a legacy backup without merging hidden card identities or changi
   const duplicates=old.words.filter(word=>word.label==="ter"&&word.translation.toLowerCase()==="иметь");
   expect(duplicates).toHaveLength(2);
   const file=legacyBackup();
-  let deck=duplicates.reduce((rows,word,index)=>enrollPersonalWord(rows,personalWordSeed(word,old),old.id,`old-error-${index}`,100+index,true),file.browser.learning.wordDeck??[]);
+  // Historical fallback precedes the explicit TER mapping; do not manufacture it via today's resolver.
+  let deck=duplicates.reduce((rows,word,index)=>enrollPersonalWord(rows,word.id.startsWith("general-vocabulary:")?{wordId:word.id,owner:"word",targetId:word.id,front:word.label,back:word.translation}:personalWordSeed(word,old),old.id,`old-error-${index}`,100+index,true),file.browser.learning.wordDeck??[]);
   const local=deck.find(row=>row.owner==="word")!;expect(local).toBeDefined();
   deck=ratePersonalWord(deck,local.id,2,200);
   expect(deck).toHaveLength(2);

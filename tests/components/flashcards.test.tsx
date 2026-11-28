@@ -141,7 +141,7 @@ describe("card review through the HTTP boundary", () => {
   });
 
   it("offers the separate basic-word deck without loading verb progress", async () => {
-    const fetchMock = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(json({items:[],sources:[]}));
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<Flashcards />);
@@ -154,6 +154,8 @@ describe("card review through the HTTP boundary", () => {
     expect(screen.getByText(/^1 \/ [1-6]$/)).toBeVisible();
     await user.click(screen.getByRole("button",{name:"Перевернуть карточку"}));
     expect(screen.getByRole("button",{name:"Следующая карточка"})).toBeEnabled();
-    expect(fetchMock).not.toHaveBeenCalled();
+    // TER now supports Save: reading saved membership must not load the verb deck's progress.
+    await waitFor(()=>expect(fetchMock).toHaveBeenCalled());
+    expect([...new Set(fetchMock.mock.calls.map(call=>String(call[0])))]).toEqual(["/api/study-items"]);
   });
 });

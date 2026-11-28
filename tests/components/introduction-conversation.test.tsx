@@ -32,6 +32,15 @@ it("never promotes repaired meaning or assisted work into independent evidence",
   expect(conversationIndependent({...fixed,help:1})).toBe(false);
 });
 
+it("counts a visit to word practice during an unfinished reply as assistance",()=>{
+  render(<IntroductionConversation active wordPracticeHref="/learning/quick-words?lesson=b01"/>);
+  fireEvent.click(button("Самостоятельно"));
+  fireEvent.click(screen.getByRole("link",{name:"Потренировать слова «Кто и откуда» →"}));
+  for(const [i,turn] of introductionConversations[0].turns.entries())answer(turn.answer,i===7);
+  expect(screen.getByText("Поздороваться: с помощью")).toBeVisible();
+  expect(screen.queryByText("Смысл всех восьми реплик передан самостоятельно.")).toBeNull();
+});
+
 it("finishes eight independent turns, accepts optional thanks, and starts the other role without exposing answers",()=>{
   render(<IntroductionConversation active/>);fireEvent.click(button("Самостоятельно"));
   for(const [i,turn] of introductionConversations[0].turns.entries())answer(i===6?"Estou bem.":turn.answer,i===7);

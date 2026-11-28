@@ -1,4 +1,8 @@
+import {politenessChunks,politenessExamples,politenessStudyItems,politenessRu} from "./politeness-card-content.ts";
+import {greetingChunks,greetingExamples,greetingStudyItems,greetingRu} from "./greeting-card-content.ts";
 import {legacyExamples,legacyExampleRu} from "./legacy-example-repairs.ts";
+import {supplementaryWordExamples,supplementaryWordStudyItems,supplementaryWordRu} from "./supplementary-word-card-content.ts";
+import {nounMorphologyExamples,nounMorphologyStudyItems,nounMorphologyRu} from "./noun-card-morphology.ts";
 import { ru } from "./locale/ru.ts";
 import {foodExamples,foodStudyItems,foodCardRu} from "./food-cards.ts";
 import {bodyExamples,bodyStudyItems,bodyCardRu} from "./body-cards.ts";
@@ -53,6 +57,8 @@ const fullUnits = units.map((unit) => ({ ...unit, lessonIds: fullLessons.filter(
 const fullLevels = levels.map((level) => ({ ...level, completionCanDoIds: fullCanDos.map((canDo) => canDo.id) }));
 
 const canonicalEntities: CanonicalEntity[] = [
+  ...nounMorphologyExamples,...nounMorphologyStudyItems,
+  ...supplementaryWordExamples,...supplementaryWordStudyItems,
   ...legacyExamples,
   ...foodExamples,...foodStudyItems,...bodyExamples,...bodyStudyItems,...homeExamples,...homeStudyItems,
   ...familyChunks,...familyExamples,...familyStudyItems,
@@ -73,6 +79,8 @@ const canonicalEntities: CanonicalEntity[] = [
   ...exerciseDefinitions,
   ...fullExerciseItems,
   ...fullLessons,
+  ...greetingChunks,...greetingExamples,...greetingStudyItems,
+  ...politenessChunks,...politenessExamples,...politenessStudyItems,
 ];
 
 const revisionedEntities = [...canonicalEntities, ...fullFlows, ...grammarFlows];
@@ -87,15 +95,15 @@ export const firstVerticalSliceContentPack: ContentPack = {
     ),
   },
   publishedPresentationProfileIds: ["adult"],
-  locales: { ru: { ...ru, ...routeExtensionRu, ...grammarRu, ...vocabularyRu,...readingRu,...timeDayRu,...familyCardRu,...foodCardRu,...bodyCardRu,...homeCardRu,...legacyExampleRu } },
+  locales: { ru: { ...ru, ...routeExtensionRu, ...grammarRu, ...vocabularyRu,...readingRu,...timeDayRu,...familyCardRu,...foodCardRu,...bodyCardRu,...homeCardRu,...legacyExampleRu,...supplementaryWordRu,...nounMorphologyRu,...greetingRu,...politenessRu } },
   courses: [...courses, ...grammarCourses],
   levels: [...fullLevels, ...grammarLevels],
   units: [...fullUnits, ...grammarUnits],
   canDos: [...fullCanDos, ...grammarCanDos],
   knowledgeTargets: [...fullKnowledgeTargets, ...grammarTargets],
-  chunks: [...fullChunks, ...grammarChunks, ...vocabularyChunks,...readingChunks,...timeDayChunks,...familyChunks],
-  examples: [...fullExamples, ...grammarExamples, ...vocabularyExamples,...readingExamples,...timeDayExamples,...familyExamples,...foodExamples,...bodyExamples,...homeExamples,...legacyExamples],
-  studyItems: [...fullStudyItems, ...grammarStudyItems, ...vocabularyStudyItems,...readingStudyItems,...timeDayStudyItems,...familyStudyItems,...foodStudyItems,...bodyStudyItems,...homeStudyItems],
+  chunks: [...fullChunks, ...grammarChunks, ...vocabularyChunks,...readingChunks,...timeDayChunks,...familyChunks,...greetingChunks,...politenessChunks],
+  examples: [...fullExamples, ...grammarExamples, ...vocabularyExamples,...readingExamples,...timeDayExamples,...familyExamples,...foodExamples,...bodyExamples,...homeExamples,...legacyExamples,...supplementaryWordExamples,...nounMorphologyExamples,...greetingExamples,...politenessExamples],
+  studyItems: [...fullStudyItems, ...grammarStudyItems, ...vocabularyStudyItems,...readingStudyItems,...timeDayStudyItems,...familyStudyItems,...foodStudyItems,...bodyStudyItems,...homeStudyItems,...supplementaryWordStudyItems,...nounMorphologyStudyItems,...greetingStudyItems,...politenessStudyItems],
   contentBlocks: [...fullContentBlocks, ...grammarBlocks],
   exerciseDefinitions: [...exerciseDefinitions, ...grammarDefinitions],
   exerciseItems: [...fullExerciseItems, ...grammarItems],

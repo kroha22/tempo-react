@@ -22,7 +22,7 @@ function ReviewEntry({onOpen}:{onOpen:()=>void}){
   const known=!!words.data&&!!verbs.data&&!words.isError&&!verbs.isError&&!scope.blocked;
   const now=words.data?.serverNow??clientNow;
   const due=known?words.data!.cards.filter(row=>!row.progress||row.progress.due<=now).length+verbs.data!.filter(row=>row.due<=clientNow).length:null;
-  const total=new Set([...(learner?.learning.wordDeck??[]).map(row=>row.id),...(verbs.data??[]).map(row=>`legacy:${row.cardId}`),...(words.data?.cards??[]).map(row=>`study:${row.studyItemId}`)]).size;
+  const total=personalReviewCounts(learner?.learning.wordDeck??[],verbs.data??[],words.data?.cards??[],now).total;
   const counts=known?personalReviewCounts(learner?.learning.wordDeck??[],verbs.data??[],words.data?.cards??[],now):null;
   return <button type="button" className={styles.reviewEntry} onClick={onOpen}><strong>{learner?`Моя колода · ${total}`:`Повторить сегодня${due!==null?` · ${due}`:""}`}</strong>{learner&&<small>{counts?`Пора повторить: ${counts.due} · С ошибками: ${counts.errors}`:known?"":"Количество повторений загружается…"}</small>}</button>;
 }

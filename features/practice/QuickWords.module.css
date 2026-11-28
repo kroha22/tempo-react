@@ -169,6 +169,14 @@
 .letterTiles button:disabled {opacity:.3;box-shadow:none;}
 .reviewCard {display:flex;width:100%;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;border:1px solid #9abdc955;border-radius:24px;background:linear-gradient(140deg,#284d59,#3d2d5d);color:#fff;font:inherit;}
 .reviewCard strong {font-size:30px;overflow-wrap:anywhere;}
+.review .modes button {white-space:normal;overflow-wrap:anywhere;min-height:44px;}
+.meaningChoices {min-width:0;margin:12px 0;padding:12px;border:1px solid #b9e3dc66;border-radius:16px;color:#f4f3fc;}
+.meaningChoices legend {font-weight:800;}
+.meaningChoices p {margin:6px 0;font-size:14px;line-height:1.4;}
+.meaningChoices>div {margin-top:12px;padding-top:10px;border-top:1px solid #ffffff26;}
+.nounParadigm {margin:10px 0;color:#f4f3fc;line-height:1.4;}
+.nounParadigm p {margin:0 0 4px;font-weight:800;font-size:15px;}
+.nounParadigm small {display:block;font-size:13px;}
 .grades {display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0;}
 .grades button {padding:12px;border:1px solid #9bb3b955;border-radius:14px;background:#c8efdf;color:#15332c;font:inherit;font-weight:800;}
 .grades small {display:block;font-size:12px;font-weight:500;margin-top:4px;}
@@ -181,3 +189,12 @@
 @media(min-width:650px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .root { padding-top:16px; } }
 .roundSummary{padding:24px 16px;border:1px solid #ffffff1a;border-radius:24px;background:linear-gradient(145deg,#675a9d44,#233a5344);color:#f4f3fc;display:grid;gap:12px;max-width:620px;margin:12px auto;box-sizing:border-box;backdrop-filter:blur(12px)}.roundSummary h2,.roundSummary p{margin:0}.roundSummary button{padding:12px;border:1px solid #d4c6ff40;border-radius:16px;background:#ffffff10;color:#fff;font:inherit}.roundSummary button:first-of-type{background:#53b9b42b;border-color:#7be4dd55}.reviewEntry small{display:block;font-size:13px;font-weight:500;margin-top:6px}
 .headerTools{display:flex;gap:4px;flex-shrink:0}.iconButton{display:grid;place-items:center;width:44px;height:44px;padding:10px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0d;color:#e9e4ff}.iconButton svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.iconButton[aria-expanded=true]{background:#a58de533;border-color:#d3c1ff66}.header h1{min-width:0;overflow-wrap:anywhere}
+.lessonActions {display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;}
+.lessonActions button {min-height:44px;padding:8px 12px;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;font:inherit;}
+.lessonActions button:focus-visible {outline:3px solid currentColor;outline-offset:3px;}
+.lessonReview {background:#fffffa;color:#203c2d;border-radius:20px;padding:8px;color-scheme:light;}
+.screen .lessonReview :is(h1,h2,h3,p,a,button) {color:#203c2d;}
+.screen .lessonReview :global(.tempo-kicker) {color:#47723c;}
+.screen .lessonReview button {background:#edf5e2;border:1px solid #90aa80;}
+.screen .saveSet button,.screen .saveSet button:disabled {background:#edf5e2;color:#203c2d;border:1px solid #90aa80;opacity:1;}
+.screen .saveSet button:focus-visible {outline:3px solid #aed6ff;outline-offset:3px;}

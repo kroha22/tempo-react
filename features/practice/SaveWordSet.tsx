@@ -1,5 +1,5 @@
 "use client";
-import {useRef,useState} from "react";
+import {useId,useRef,useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {EnsureQueryScope,useQueryScope} from "../../shared/query/SessionQueryBoundary";
 import {saveStudyItem} from "../learning/progress/api";
@@ -7,31 +7,46 @@ import {loadSavedItems} from "../cards/api/saved-items";
 import {cardsKeys,useSavedItemsQuery} from "../cards/query/queries";
 import type {SaveStudyItemInput} from "../learning/progress/contracts";
 import type {WordLearningSet} from "../content/word-learning-library";
-import {familyCardWords} from "../content/family-cards";
-import {foodProductWords} from "../content/food-cards";
-import {bodyCardWords} from "../content/body-cards";
-import {homeCardWords} from "../content/home-cards";
-import {timeDayWords} from "../content/time-day";
+import {wordSetSaveTargets} from "../content/word-save-targets";
+export {wordSetSaveTargets} from "../content/word-save-targets";
 import styles from "./QuickWords.module.css";
+import type {ReadingSource} from "../content/reading-sources";
+import {wordCardMeaningChoices} from "../content/reviewed-word-card-meanings";
+import {studyReviewCardById} from "../cards/study-review/catalog";
+import {wordPracticeSource,wordSetSourceContext} from "../content/word-card-source";
+import {useProfileLearning} from "./profile-learning";
+import {bindPersonalWordMeaning,personalWordIdentity} from "./personal-word-identity";
+import type {PersonalWordSeed} from "./personal-word-deck";
+import {nounMorphologyCardTarget} from "../content/noun-card-morphology";
 
-export function wordSetSaveTargets(set:WordLearningSet):Omit<SaveStudyItemInput,"clientEventId">[]{
-  if(set.unit)return set.words.map(word=>({studyItemId:word.id,sourceType:"topic",sourceId:"course:ga1:pt-pt",sourceContextId:`unit:ga1:u${String(set.unit).padStart(2,"0")}`}));
-  const bridges=[...familyCardWords.map(word=>({...word,sourceId:`lesson:family:${word.topic}`})),...foodProductWords.map(word=>({...word,sourceId:`lesson:food:${word.topic}`})),...bodyCardWords.map(word=>({...word,sourceId:`lesson:body:${word.topic}`})),...homeCardWords.map(word=>({...word,sourceId:`lesson:home:${word.topic}`})),...timeDayWords.map(word=>({...word,sourceId:`lesson:time-day:${word.topic}`}))];
-  return set.words.flatMap(word=>{
-    const bridge=bridges.find(row=>row.wordId===word.id||row.studyItemId===word.id);
-    return bridge?[{studyItemId:bridge.studyItemId,sourceType:"lesson" as const,sourceId:bridge.sourceId}]:[];
-  });
+export function SaveWordSet({set,additionalSource}:{set:WordLearningSet;additionalSource?:ReadingSource}){
+  const original=wordSetSaveTargets(set);
+  const targets=additionalSource?[...original,...original.map(target=>({studyItemId:target.studyItemId,sourceType:"lesson" as const,sourceId:additionalSource.id}))]:original;
+  const ambiguous=set.words.flatMap(word=>wordCardMeaningChoices(word.id).length?[word]:[]);
+  const nounId=set.words.length===1&&!set.words[0].noun?nounMorphologyCardTarget(set.words[0].id):undefined;
+  const nounCard=nounId?studyReviewCardById.get(nounId):undefined;
+  if(!targets.length&&!ambiguous.length)return null;
+  return <EnsureQueryScope>{nounCard&&<div className={styles.nounParadigm}><p lang="pt-PT">{nounCard.front}</p>{nounCard.usageNote&&<small>{nounCard.usageNote}</small>}</div>}{!!targets.length&&<Save key={set.id} targets={targets} total={set.words.length-ambiguous.length}/>} {ambiguous.map(word=><fieldset className={styles.meaningChoices} key={word.id}><legend><span lang="pt-PT">{word.label}</span> · выбери значение</legend><p>Каждое значение повторяется отдельно. Первое выбранное продолжит прежнее общее расписание, если оно есть.</p>{wordCardMeaningChoices(word.id).map(choice=>{
+    const card=studyReviewCardById.get(choice.studyItemId)!;
+    const seed:PersonalWordSeed={wordId:word.id,owner:"study",targetId:choice.studyItemId,front:card.front,back:card.back};
+    const source={studyItemId:choice.studyItemId,sourceType:"topic" as const,sourceId:wordPracticeSource.id,sourceContextId:wordSetSourceContext(set.id)};
+    const jobs=additionalSource?[source,{studyItemId:choice.studyItemId,sourceType:"lesson" as const,sourceId:additionalSource.id}]:[source];
+    return <div key={choice.studyItemId}><strong>{choice.label}</strong><p lang="pt-PT">{card.examples[0]?.pt}</p><Save key={`${set.id}:${word.id}:${choice.studyItemId}`} targets={jobs} total={1} meaning={{seed,source:set.id}}/></div>;
+  })}</fieldset>)}</EnsureQueryScope>;
 }
-export function SaveWordSet({set}:{set:WordLearningSet}){
-  const targets=wordSetSaveTargets(set);
-  return targets.length?<EnsureQueryScope><Save key={set.id} targets={targets} total={set.words.length}/></EnsureQueryScope>:null;
-}
-function Save({targets,total}:{targets:Omit<SaveStudyItemInput,"clientEventId">[];total:number}){
+function Save({targets,total,meaning}:{targets:Omit<SaveStudyItemInput,"clientEventId">[];total:number;meaning?:{seed:PersonalWordSeed;source:string}}){
   const scope=useQueryScope(),query=useSavedItemsQuery(),lock=useRef(false);
+  const descriptionId=useId();
+  const learner=useProfileLearning();
   const [jobs]=useState(()=>targets.map(target=>({...target,clientEventId:`card:${crypto.randomUUID()}`})));
   const [saved,setSaved]=useState(false);
+  const membershipReady=!meaning||!learner||learner.learning.wordDeck?.some(row=>(row.wordId===meaning.seed.wordId||row.targetId===meaning.seed.wordId)&&personalWordIdentity(row)===`study:${meaning.seed.targetId}`);
+  const alreadySaved=!!membershipReady&&!!query.data&&jobs.every(job=>query.data.sources.some(row=>row.studyItemId===job.studyItemId&&row.sourceType===job.sourceType&&row.sourceId===job.sourceId&&row.sourceContextId===job.sourceContextId));
   const mutation=useMutation({mutationFn:async()=>{
     await scope.client.cancelQueries({queryKey:cardsKeys.savedItems(scope.scopeKey)});
+    if(meaning&&learner){
+      if(!scope.isActive()||!learner.update(data=>({...data,wordDeck:bindPersonalWordMeaning(data.wordDeck??[],meaning.seed,meaning.source,jobs[0].clientEventId,Date.now())})))throw new Error("Save failed");
+    }
     for(const job of jobs){
       const result=await saveStudyItem(job,scope.controller.signal);
       if(!scope.isActive())return;
@@ -39,5 +54,6 @@ function Save({targets,total}:{targets:Omit<SaveStudyItemInput,"clientEventId">[
     }
     if(scope.isActive()){setSaved(true);await scope.client.invalidateQueries({queryKey:["cards",scope.scopeKey,"study-reviews"]});}
   },onSettled:()=>{lock.current=false;}});
-  return <div className={styles.saveSet}><button type="button" disabled={saved||scope.blocked||query.isPending||query.isError||mutation.isPending} onClick={()=>{if(lock.current)return;lock.current=true;mutation.mutate();}}>{saved?"В повторении ✓":mutation.isPending?"Сохраняем…":mutation.isError?"Повторить сохранение":jobs.length===total?"Добавить в повторение":`Добавить ${jobs.length} из ${total} в повторение`}</button>{(query.isError||scope.blocked)&&<button type="button" onClick={()=>scope.blocked?scope.retryAccess():void query.refetch()}>Проверить сохранения</button>}{mutation.isError&&<span role="alert">Сохранилась только часть набора. Повторите сохранение.</span>}</div>;
+  const count=new Set(jobs.map(job=>job.studyItemId)).size;
+  return <div className={styles.saveSet}>{meaning&&<span hidden id={descriptionId}>{meaning.seed.back}</span>}<button type="button" aria-describedby={meaning?descriptionId:undefined} disabled={saved||alreadySaved||scope.blocked||query.isPending||query.isError||mutation.isPending} onClick={()=>{if(lock.current)return;lock.current=true;mutation.mutate();}}>{saved||alreadySaved?"В повторении ✓":mutation.isPending?"Сохраняем…":mutation.isError?"Повторить сохранение":count===total?"Добавить в повторение":`Добавить ${count} из ${total} в повторение`}</button>{(query.isError||scope.blocked)&&<button type="button" onClick={()=>scope.blocked?scope.retryAccess():void query.refetch()}>Проверить сохранения</button>}{mutation.isError&&<span role="alert">Не удалось сохранить карточки. Повторите сохранение.</span>}</div>;
 }

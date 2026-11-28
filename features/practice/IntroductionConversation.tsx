@@ -5,7 +5,7 @@ import {LegacyLessonLink} from "./LegacyLessonLink";
 import {introductionFamilyHref} from "../content/introduction-flow";
 import styles from "./IntroductionConversation.module.css";
 
-export function IntroductionConversation({active}:{active:boolean}){
+export function IntroductionConversation({active,wordPracticeHref}:{active:boolean;wordPracticeHref?:string}){
   const [variant,setVariant]=useState(0),[mode,setMode]=useState<"guided"|"independent"|null>(null),[index,setIndex]=useState(0),[answer,setAnswer]=useState(""),[feedback,setFeedback]=useState<ConversationCheck|null>(null),[rows,setRows]=useState<ConversationEvidence[]>(()=>Array.from({length:8},emptyConversationEvidence)),[retry,setRetry]=useState<number[]|null>(null),[finished,setFinished]=useState(false),[russian,setRussian]=useState(false);
   const heading=useRef<HTMLHeadingElement>(null),input=useRef<HTMLInputElement>(null),scenario=introductionConversations[variant];
   const [hintLevel,setHintLevel]=useState(0);
@@ -19,6 +19,8 @@ export function IntroductionConversation({active}:{active:boolean}){
   return <section className={styles.conversation} aria-label="Итоговый разговор знакомства">
     <h3 ref={heading} tabIndex={-1}>{finished?"Разговор завершён":mode?`${retry?"Повтор":"Реплика"} ${index+1} из ${retry?.length??8} · ${turn.title}`:"Знакомство перед занятием"}</h3>
     <p className={styles.note}>Попытка временная: после перезагрузки начнётся новый разговор. Карточки, повторение и прежние результаты не меняются.</p>
+    {wordPracticeHref&&<p><LegacyLessonLink href={wordPracticeHref} onFollow={()=>{if(mode&&!finished&&!evidence.done)setRows(current=>current.map((row,i)=>i===position?{...row,help:Math.max(1,row.help)}:row));}}>Потренировать слова «Кто и откуда» →</LegacyLessonLink></p>}
+    {wordPracticeHref&&mode==="independent"&&!finished&&!evidence.done&&<p className={styles.note}>Открытие слов во время ответа отмечается как помощь.</p>}
     {!mode?<><p lang={russian?"ru":"pt-PT"}>{russian?"Короткий разговор: познакомиться и немного рассказать о себе.":"Uma conversa curta: conhecer outra pessoa e falar um pouco de mim."}</p><button type="button" onClick={()=>setRussian(value=>!value)}>{russian?"Показать описание по-португальски":"Показать описание по-русски"}</button><p>{scenario.role}</p><div className={styles.actions}><button type="button" onClick={()=>setMode("guided")}>С подсказками</button><button type="button" onClick={()=>setMode("independent")}>Самостоятельно</button></div></>:finished?<>
       <p>{retry?"Тренировочный повтор завершён. Он не заменяет самостоятельную попытку.":mode==="independent"&&rows.every(conversationIndependent)?"Смысл всех восьми реплик передан самостоятельно.":"Разговор пройден с помощью или исправлениями. Повторите трудные реплики."}</p>
       <ul>{scenario.turns.map((item,i)=><li key={item.title}>{item.title}: {rows[i].help?"с помощью":rows[i].corrected?"исправлено":mode==="guided"?"тренировка":"самостоятельно"}{rows[i].writing?" · исправляли написание":""}{rows[i].courtesy?" · замечание к благодарности":""}</li>)}</ul>

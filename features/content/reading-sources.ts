@@ -7,8 +7,12 @@ import {foodCardSources,foodPreferenceSource} from "./food-cards.ts";
 import {bodyCardSources} from "./body-cards.ts";
 import {bodyFlowHref} from "./body-flow.ts";
 import {homeCardSources} from "./home-cards.ts";
+import {introductionWordPractice} from "./lesson-word-practice.ts";
+import {wordPracticeSource} from "./word-card-source.ts";
 export type ReadingSource={id:string;title:string;href:string;unit?:number};
 const sources:ReadingSource[]=[
+  introductionWordPractice.source,
+  wordPracticeSource,
   ...legacyRouteSources,
   ...foodCardSources,
   ...homeCardSources,

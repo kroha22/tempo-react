@@ -5,27 +5,59 @@ import { HttpError } from "@/shared/http/request-json";
 import { useQueryScope } from "@/shared/query/SessionQueryBoundary";
 import { gradeStudyReview, loadStudyReviews } from "./api";
 import type { StudyReviewCommand,StudyReviewRow } from "./contracts";
-import type { ReviewGrade } from "../scheduler";
+import type { ReviewGrade,ReviewProgress } from "../scheduler";
 import { initialStudySession, studySessionReducer } from "./session";
 import { studyReviewCardById } from "./catalog";
+import {useProfileLearning} from "../../practice/profile-learning";
+import {personalWordIdentity,personalWordRepresentative,projectPersonalWords,markPersonalWordPractice,ratePersonalWordIdentity} from "../../practice/personal-word-identity";
+import {currentReviewTimestamp,scheduleReviewProgress} from "../scheduler";
 
 export function useStudyReview(unit?: number,studyItemIds?:readonly string[]) {
   const scope = useQueryScope();
+  const learner=useProfileLearning(),learnerRef=useRef(learner);
+  useEffect(()=>{learnerRef.current=learner;},[learner]);
+  const fallback=(id:string)=>{
+    const row=personalWordRepresentative(learnerRef.current?.learning.wordDeck??[],`study:${id}`);
+    return row?.owner==="word"&&row.progress?row:undefined;
+  };
   const key = ["cards", scope.scopeKey, "study-reviews"] as const;
   const query = useQuery({ queryKey: key, enabled: !scope.blocked, queryFn: ({ signal }) => loadStudyReviews(signal), staleTime: 0 });
-  const selectedRows=useCallback((rows:StudyReviewRow[])=>studyItemIds?rows.filter(row=>studyItemIds.includes(row.studyItemId)):rows,[studyItemIds]);
+  const selectedRows=useCallback((rows:StudyReviewRow[])=>{
+    const groups=new Map(projectPersonalWords(learnerRef.current?.learning.wordDeck??[]).map(row=>[personalWordIdentity(row),row]));
+    return rows.filter(row=>!studyItemIds||studyItemIds.includes(row.studyItemId)).map(row=>{
+    const old=groups.get(`study:${row.studyItemId}`);
+    // View only: do not write fallback progress or synthetic versions to IndexedDB/API.
+    const progress=old?.owner==="word"&&old.progress&&old.progress.lastGrade!==null?{...old.progress,lastGrade:old.progress.lastGrade,cardId:row.reviewItemId}:row.progress;
+    return {...row,progress:progress&&old?.needsPractice?{...progress,due:0}:progress};
+  });},[studyItemIds]);
   const [state, dispatch] = useReducer(studySessionReducer, initialStudySession);
   const busy = useRef(false);
+  const localIntent=useRef<{eventId:string;ownerId:string;updatedAt:number;at:number;progress:ReviewProgress}|null>(null);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const mutation = useMutation({
     mutationKey: ["cards", scope.scopeKey, "grade-study-item"],
-    mutationFn: (command: StudyReviewCommand) => gradeStudyReview(command, scope.controller.signal),
+    mutationFn: async (command: StudyReviewCommand) => {
+      const old=fallback(command.studyItemId);
+      if(!old)return {...await gradeStudyReview(command,scope.controller.signal),local:false};
+      const current=learnerRef.current,row=query.data?.cards.find(row=>row.studyItemId===command.studyItemId);
+      if(!current||!row||!scope.isActive())throw new Error("Inactive profile");
+      if(localIntent.current?.eventId!==command.clientEventId){const at=currentReviewTimestamp();localIntent.current={eventId:command.clientEventId,ownerId:old.id,updatedAt:old.updatedAt,at,progress:scheduleReviewProgress(old.id,old.progress??undefined,command.grade,at)};}
+      const intent=localIntent.current;
+      if(!old.receipts.includes(command.clientEventId)&&(old.id!==intent.ownerId||old.updatedAt!==intent.updatedAt))throw new HttpError(409);
+      const at=intent.at,prepared=old.receipts.includes(command.clientEventId)?old.progress:intent.progress;
+      if(!prepared||prepared.lastGrade===null||!current.update(data=>({...data,wordDeck:ratePersonalWordIdentity(data.wordDeck??[],old.id,command.grade,at,prepared,command.clientEventId)})))throw new Error("Save failed");
+      const card:StudyReviewRow={...row,progress:{...prepared,lastGrade:prepared.lastGrade as ReviewGrade,cardId:row.reviewItemId},reviewedAt:at};
+      return {card,clientEventId:command.clientEventId,duplicate:false,local:true};
+    },
     onMutate: async () => { await scope.client.cancelQueries({ queryKey: key }); },
-    onSuccess: async (result) => {
+    onSuccess: async (result,command) => {
+      if(result.local)return;
       await scope.client.cancelQueries({ queryKey: key });
       if (!scope.isActive()) return;
       scope.client.setQueryData<Awaited<ReturnType<typeof loadStudyReviews>>>(key, (data) => data ? { ...data, serverNow: Math.max(data.serverNow, result.card.reviewedAt ?? 0), cards: data.cards.map((row) => row.studyItemId === result.card.studyItemId && result.card.version >= row.version ? result.card : row) } : undefined);
+      const current=learnerRef.current,identity=`study:${command.studyItemId}`;
+      if(current?.learning.wordDeck?.some(row=>personalWordIdentity(row)===identity&&row.needsPractice!==(command.grade===0))&&!current.update(data=>({...data,wordDeck:markPersonalWordPractice(data.wordDeck??[],identity,command.grade,result.card.reviewedAt??currentReviewTimestamp())})))throw new Error("Save failed");
     },
   });
   const empty = state.active === null;
@@ -65,6 +97,7 @@ export function useStudyReview(unit?: number,studyItemIds?:readonly string[]) {
     dispatch({ type: "reload" }); void query.refetch();
   }, [scope, query]);
   return { ...state, rate, flip: () => dispatch({ type: "flip" }), reload,
+    localOwner:!!(state.active&&personalWordRepresentative(learner?.learning.wordDeck??[],`study:${state.active.studyItemId}`)?.progress),
     eligibleCount: state.rows.filter((row) => !unit || studyReviewCardById.get(row.studyItemId)?.units.includes(unit)).length,
     retry: () => { if (scope.blocked) scope.retryAccess(); else if (state.pending && state.status === "save-error") void persist(state.pending); else reload(); },
     accessBlocked: scope.blocked, refreshing: query.isFetching, refreshError: query.isError && state.status === "ready" };
