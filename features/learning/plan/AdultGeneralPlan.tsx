@@ -13,6 +13,7 @@ import {adultLessonGroups} from "../../content/adult-lesson-groups";
 import {readAdultProgress,type AdultMaterialResult} from "./adult-progress";
 import styles from "./GeneralPlan.module.css";
 import {localTransport} from "@/shared/http/local-transport";
+import {WorkshopBlockLinks} from "../../practice/WorkshopPathLinks";
 
 const labels:Record<AdultMaterialResult["state"],string>={new:"Не начато",active:"В процессе",done:"Пройдено",review:"Стоит повторить",unknown:"Статус недоступен",untracked:"Дополнительный материал"};
 const wordHref=(id:string)=>`/learning/quick-words?set=${encodeURIComponent(id)}`;
@@ -55,6 +56,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
     return materials.length>0&&<details className={styles.block}><summary><strong>{title}</strong><span>{materials.length}</span></summary><ul className={styles.materials}>{materials.map(source=>material(source))}</ul></details>;
   }
   return <section className={`${styles.plan} ${styles.adult}`} aria-label="Общий план обучения">
+    <p><LegacyLessonLink href="/learning/workshop">Понимаем слова и строим фразы →</LegacyLessonLink></p>
     <header className={styles.intro} data-ui-surface><h1 tabIndex={-1}>Общий план</h1>{progress.status!=="unavailable"&&<small>Базовые занятия · {completed}/{total}</small>}</header>
     {next&&nextSource&&continueHref&&<article className={styles.continue} data-route-block={nextBlock?.key}><span>{next.kind==="words"?"Продолжить слова":next.state==="active"?"Продолжить начатое":next.state==="review"?"Повторить занятие":"Следующее занятие"}</span><h2>{nextSource.title}</h2><LegacyLessonLink className={styles.primary} href={continueHref}>{next.kind==="words"?"Продолжить слова →":next.state==="active"?"Продолжить урок →":"Начать занятие →"}</LegacyLessonLink>{next.kind!=="words"&&nextSource.explanationHref&&<LegacyLessonLink className={styles.secondary} href={nextSource.explanationHref}>Сначала прочитать объяснение →</LegacyLessonLink>}</article>}
     {progress.status==="complete"&&<p role="status">Базовые занятия пройдены. Можно повторить материал или перейти к дополнительным занятиям.</p>}
@@ -68,6 +70,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
         <div className={styles.content}><p>{block.goal}</p>{adultLessonGroups(block.key).map(group=><section className={styles.lessonGroup} key={group.title} aria-label={group.title} data-lesson-group>
           <h3>{group.title}</h3><ol className={styles.materials}>{group.lessons.map(key=>material(byKey.get(key)!,true))}</ol>
         </section>)}
+          <WorkshopBlockLinks block={block.key}/>
           {extra(block.key,"Слова темы",source=>source.kind==="word-set")}
           {extra(block.key,"Ещё объяснения и практика",source=>source.kind!=="word-set"&&adultMaterialRole(adultMaterialKey(source))!=="extension")}
           {extra(block.key,"Дальнейшие занятия",source=>adultMaterialRole(adultMaterialKey(source))==="extension")}

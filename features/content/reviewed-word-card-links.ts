@@ -1,3 +1,25 @@
+import {pastFormCardTarget} from "./past-form-card-content.ts";
+import {presentFormCardTarget} from "./present-form-card-content.ts";
+import {schoolFriendCardTarget} from "./school-friend-card-content.ts";
+import {schoolActionCardTarget} from "./school-action-card-content.ts";
+import {schoolRequestCardTarget} from "./school-request-card-content.ts";
+import {readingContrastCardTarget} from "./reading-contrast-card-content.ts";
+import {shoppingServiceCardTarget} from "./shopping-service-card-content.ts";
+import {actionChangeCardTarget} from "./action-change-card-content.ts";
+import {studyDecisionCardTarget} from "./study-decision-card-content.ts";
+import {relationsCardTarget} from "./relations-card-content.ts";
+import {cooperationCardTarget} from "./cooperation-card-content.ts";
+import {movementTravelCardTarget} from "./movement-travel-card-content.ts";
+import {homeTechCardTarget} from "./home-tech-card-content.ts";
+import {healthBodyCardTarget} from "./health-body-card-content.ts";
+import {foodExpansionCardTarget} from "./food-expansion-card-content.ts";
+import {spatialCardTarget} from "./spatial-card-content.ts";
+import {calendarOrderCardTarget} from "./calendar-order-card-content.ts";
+import {colorCardTarget} from "./color-card-content.ts";
+import {shopCafeCardTarget} from "./shop-cafe-card-content.ts";
+import {meetingCardTarget} from "./meeting-card-content.ts";
+import {smallTalkCardTarget} from "./small-talk-card-content.ts";
+import {everydayRequestCardTarget} from "./everyday-request-card-content.ts";
 import {politenessCardTarget} from "./politeness-card-content.ts";
 import {greetingCardTarget} from "./greeting-card-content.ts";
 import {resolvedSingleWordMeaning} from "./reviewed-word-card-meanings.ts";
@@ -88,4 +110,4 @@ export const reviewedWordCardLinks = [
   {"wordId": "prep-keyword:timeline:1", "studyItemId": "study:ga1:adverb:antes:entry", "decision": "link", "reason": "Совпадают учебное значение и подготовленная карточка; используются её формы и примеры."},
  ] as const;
 const approved = new Map<string,string>(reviewedWordCardLinks.filter(row=>row.decision==="link").map(row=>[row.wordId,row.studyItemId]));
-export function reviewedWordCardTarget(wordId:string):string|undefined{return politenessCardTarget(wordId)??greetingCardTarget(wordId)??resolvedSingleWordMeaning(wordId)??nounMorphologyCardTarget(wordId)??approved.get(wordId);}
+export function reviewedWordCardTarget(wordId:string):string|undefined{return pastFormCardTarget(wordId)??presentFormCardTarget(wordId)??schoolFriendCardTarget(wordId)??schoolActionCardTarget(wordId)??schoolRequestCardTarget(wordId)??readingContrastCardTarget(wordId)??shoppingServiceCardTarget(wordId)??actionChangeCardTarget(wordId)??studyDecisionCardTarget(wordId)??relationsCardTarget(wordId)??cooperationCardTarget(wordId)??movementTravelCardTarget(wordId)??homeTechCardTarget(wordId)??healthBodyCardTarget(wordId)??foodExpansionCardTarget(wordId)??spatialCardTarget(wordId)??calendarOrderCardTarget(wordId)??colorCardTarget(wordId)??shopCafeCardTarget(wordId)??meetingCardTarget(wordId)??smallTalkCardTarget(wordId)??everydayRequestCardTarget(wordId)??politenessCardTarget(wordId)??greetingCardTarget(wordId)??resolvedSingleWordMeaning(wordId)??nounMorphologyCardTarget(wordId)??approved.get(wordId);}

@@ -1,3 +1,4 @@
+import {saberForms} from "./saber.ts";
 export type PersonKey = "eu" | "tu" | "ele" | "nos" | "voces" | "eles";
 export type Tense = "present" | "past";
 export type VerbGroup = "ar" | "er" | "ir" | "irregular";
@@ -125,6 +126,7 @@ export const verbs = {
     present: { eu: "estou", tu: "estás", ele: "está", nos: "estamos", voces: "estão", eles: "estão" },
     past: { eu: "estive", tu: "estiveste", ele: "esteve", nos: "estivemos", voces: "estiveram", eles: "estiveram" },
   }),
+  saber: irregularVerb("saber", "знать факт; уметь", "#b884d6", saberForms),
 } satisfies Record<string, ConjugationVerb>;
 
 export type VerbKey = keyof typeof verbs;

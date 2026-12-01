@@ -22,7 +22,8 @@ export const timeDayWords=timeDayTopics.flatMap(topic=>wordsByTopic[topic].map(w
   const breakfast=word.label==="tomar"?myDayEvents.find(event=>event.verb==="tomar"):undefined;
   const identity=word.id.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9:-]+/g,"-");
   return {topic,wordId:word.id,studyItemId:reuse??`study:time-day:${identity}`,pt:entry?.lemma??breakfast?.phrase??word.label,ru:entry?.translation??breakfast?.ru??word.translation,reused:!!reuse,
-    example:word.example??(breakfast?{pt:breakfast.phrase,ru:breakfast.ru}:{pt:word.label,ru:word.translation})};
+    // A known infinitive keeps its old card ID and gains the routine's sentence example.
+    example:word.id==="v0522"?{pt:"Descanso às nove da noite.",ru:"Я отдыхаю в девять вечера."}:word.example??(breakfast?{pt:breakfast.phrase,ru:breakfast.ru}:{pt:word.label,ru:word.translation})};
 }));
 if(new Set(timeDayWords.map(word=>word.studyItemId)).size!==timeDayWords.length)throw new Error("Duplicate time-day card identity");
 export const timeDayStudyItemIds=timeDayWords.map(word=>word.studyItemId);
@@ -34,7 +35,9 @@ for(const word of timeDayWords.filter(word=>!word.reused)){
   timeDayRu[translationKey]=word.ru;timeDayRu[exampleKey]=word.example.ru;
   // Quotes from existing lessons; do not infer noun morphology or turn forms into verbs.
   timeDayChunks.push({...base,id:chunkId,kind:"chunk",text:word.pt,normalizedText:word.pt.toLocaleLowerCase("pt-PT"),glossKey:translationKey,register:"neutral",exampleIds:[exampleId]});
-  timeDayExamples.push({...base,id:exampleId,kind:"example",locale:"pt-PT",text:word.example.pt,normalizedText:word.example.pt.toLocaleLowerCase("pt-PT"),translationKey:exampleKey,targetIds:[word.studyItemId],difficulty:"entry",presentationProfileIds:["adult"],quality:{ptPtReviewed:true,translationReviewedLocales:["ru"],naturalness:"acceptable",synthetic:true}});
-  timeDayStudyItems.push({...base,id:word.studyItemId,kind:"study-item",target:{type:"chunk",chunkId},display:{type:"chunk",text:word.pt,translationKey},defaultExampleId:exampleId,cardEligible:true});
+  timeDayExamples.push({...base,contentRevision:word.wordId==="v0522"?2:1,id:exampleId,kind:"example",locale:"pt-PT",text:word.example.pt,normalizedText:word.example.pt.toLocaleLowerCase("pt-PT"),translationKey:exampleKey,targetIds:[word.studyItemId],difficulty:"entry",presentationProfileIds:["adult"],quality:{ptPtReviewed:true,translationReviewedLocales:["ru"],naturalness:"acceptable",synthetic:true}});
+  timeDayStudyItems.push(word.wordId==="v0522"
+    ? {...base,contentRevision:2,id:word.studyItemId,kind:"study-item",target:{type:"lexeme-sense",senseId:"sense:time-day:descansar-rest",partOfSpeech:"verb"},display:{type:"verb",infinitive:"descansar",translationKey},defaultExampleId:exampleId,cardEligible:true}
+    : {...base,id:word.studyItemId,kind:"study-item",target:{type:"chunk",chunkId},display:{type:"chunk",text:word.pt,translationKey},defaultExampleId:exampleId,cardEligible:true});
 }
 export const timeDayActivityIds=["prep:hours","clock:read","clock:set","prep:months","prep:months:order","prep:months:days","usage:calendar:months-first","usage:calendar:months-last","usage:my-day"];

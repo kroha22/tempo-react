@@ -5,6 +5,8 @@
 .popup {position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(90vw,540px);box-sizing:border-box;z-index:20;display:flex;gap:10px;align-items:center;padding:12px;background:#fffbea;border:2px solid #9eb9a4;border-radius:18px;box-shadow:0 8px 30px #294b3940;}
 .popup p {flex:1;margin:0;}
 .popup {max-height:calc(100dvh - 36px);overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;}
+/* Floating text help needs an opaque surface above the lesson underneath. */
+:global(.tempo-appearance) .popup[role="dialog"] {background:var(--color-surface,#fffbea)!important;}
 .popup>div:first-child {grid-column:1;min-width:0;}
 .popupCopy {grid-column:1;grid-row:2;}
 .popup>button {grid-column:2;grid-row:1;}

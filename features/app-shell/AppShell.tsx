@@ -1,16 +1,17 @@
 import {SpeechHelpButton} from "../cards/components/SpeechHelpButton";
 import Link from "next/link";
 import "../../shared/ui/tempo-appearance.css";
+import {learningAreas} from "../learning/navigation";
+import {Suspense} from "react";
+import {NativeSourceReturn} from "../learning/components/NativeSourceReturn";
+import "../../shared/ui/learning-navigation.css";
 
 type AppShellProps = {
-  current: "learning" | "cards";
+  current: "learning" | "words" | "cards";
   children: React.ReactNode;
 };
 
-const areas = [
-  { id: "learning", href: "/learning", label: "Обучение" },
-  { id: "cards", href: "/cards", label: "Карточки" },
-] as const;
+const areas = learningAreas;
 
 export function AppShell({ current, children }: AppShellProps) {
   return (
@@ -26,7 +27,7 @@ export function AppShell({ current, children }: AppShellProps) {
             <Link
               key={area.id}
               href={area.href}
-              aria-current={current === area.id ? "page" : undefined}
+              aria-current={(current==="learning"?"lessons":current) === area.id ? "page" : undefined}
             >
               {area.label}
             </Link>
@@ -34,7 +35,7 @@ export function AppShell({ current, children }: AppShellProps) {
           <SpeechHelpButton/>
         </nav>
       </header>
-      <main className="tempo-shell__main" id="main-content" tabIndex={-1}>{children}</main>
+      <main className="tempo-shell__main" id="main-content" tabIndex={-1}><Suspense fallback={null}><NativeSourceReturn/></Suspense>{children}</main>
     </div>
   );
 }

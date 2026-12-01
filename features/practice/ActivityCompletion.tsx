@@ -30,13 +30,13 @@ export function ActivityCompletion({ id, title, group, correct, total, children,
   if (!isChild) return <>{children}</>;
   const saved = !!learner?.learning.activities?.[id];
   return <section className={styles.result} aria-label="Результат занятия" data-tone={correct === total ? "sky" : "berry"}>
-    <div className={styles.characterResult}><TempoCharacter pose={correct===total?"celebrate":"encourage"}/></div>
+    <div className={styles.characterResult} data-activity-character><TempoCharacter pose={correct===total?"celebrate":"encourage"}/></div>
     <span className={styles.kicker}>{group} · ещё один шаг</span>
     <h2 ref={heading} tabIndex={-1}>{correct === total ? "Вот это получилось!" : "Занятие пройдено!"}</h2>
     <p className={styles.resultTitle}>{title}</p>
-    <div className={styles.score}><span>{scoreLabel}</span><strong>{correct}<small> / {total}</small></strong></div>
+    <div className={styles.score} data-activity-score><span>{scoreLabel}</span><strong>{correct}<small> / {total}</small></strong></div>
     <p>{correct === total ? "Все задания этого круга получились. Можно продолжить или повторить любимое." : "Ты дошёл до конца. Сложные места можно повторить — уже полученные награды останутся."}</p>
-    <p className={styles.note} role="status">{!learner ? "Пробное занятие: для постоянного альбома нужен локальный профиль." : learner.savingError || !saved ? "Результат ещё не сохранён. Нажми «Сохранить результаты ещё раз» выше." : "Значок в твоём альбоме! Повторное прохождение улучшает результат, а не добавляет копию."}</p>
+    <p className={styles.note} data-activity-note role="status">{!learner ? "Пробное занятие: для постоянного альбома нужен локальный профиль." : learner.savingError || !saved ? "Результат ещё не сохранён. Нажми «Сохранить результаты ещё раз» выше." : "Значок в твоём альбоме! Повторное прохождение улучшает результат, а не добавляет копию."}</p>
     {learner?.openAlbum && <div className={styles.actions}><button type="button" onClick={learner.openAlbum}>В альбом наград →</button></div>}
     <div className={styles.legacyActions}>{children}</div>
   </section>;

@@ -49,10 +49,10 @@ it("isolates rewards and presentation, resumes the theme and preserves rewards t
   expect(stores.learning.load().feelings.viewed).toHaveLength(6);
   view.unmount();render(<Demo/>);
   expect(screen.getByLabelText("Знакомство: получено")).toBeVisible();
-  fireEvent.click(screen.getByRole("link",{name:"Учить слова"}));
+  fireEvent.click(within(document.querySelector<HTMLElement>(".learning-navigation")!).getByRole("link",{name:"Слова"}));
   expect(screen.getByRole("dialog",{name:"Учить слова"})).toBeVisible();
-  fireEvent.click(screen.getByRole("link",{name:"Все темы"}));
-  expect(screen.getByRole("heading",{name:"Aulas — Уроки"})).toBeVisible();
+  fireEvent.click(within(screen.getByRole("dialog",{name:"Учить слова"})).getByRole("button",{name:"Вернуться к источнику"}));
+  expect(screen.getByRole("region",{name:"Как я себя чувствую: слова и ESTAR"})).toBeVisible();
   expect(stores.plan.load().completed["practice:grammar:ser"]).toEqual({revision:1,needsReview:false});
   expect(stores.learning.load().feelings.viewed).toHaveLength(6);
   fireEvent.click(screen.getByRole("button",{name:"Сменить профиль или настройки"}));

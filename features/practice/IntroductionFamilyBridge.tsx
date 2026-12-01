@@ -6,6 +6,8 @@ import {vocabularyForUnit,vocabularyFront} from "../content/gramatica-vocabulary
 import {normalizeConversation} from "../content/introduction-conversation";
 import {wordBatchHref} from "../learning/gramatica/first-units";
 import {DescriptionParagraph,DescriptionReading} from "./DescriptionReading";
+import {introductionFamilySource} from "../content/introduction-flow";
+import {FamilyCardHint} from "../cards/saved-items/FamilyCardHint";
 import {LegacyLessonLink} from "./LegacyLessonLink";
 import styles from "./IntroductionConversation.module.css";
 import flowStyles from "./IntroductionFlow.module.css";
@@ -43,7 +45,7 @@ export function IntroductionFamilyBridge({active}:{active:boolean}){
   return <section aria-label="Представить близкого">
     <h3 ref={heading} tabIndex={-1}>{headings[step]}</h3>
     {step==="article"&&<>
-      <DescriptionReading glossary={familyGlossary}>
+      <DescriptionReading glossary={familyGlossary} source={introductionFamilySource} wordAction={pt=><FamilyCardHint pt={pt} source={introductionFamilySource} bridge/>}>
         <DescriptionParagraph pt="«Sou a Rita. Sou estudante.» Uso a antes do nome Rita. Para dizer o que faço, basta «Sou estudante»."
           ru="«Я Рита. Я студентка». Здесь перед именем Rita стоит артикль a. Когда Рита говорит о своём занятии, достаточно Sou estudante."/>
         <DescriptionParagraph pt="Na minha família, digo «o meu irmão» e «a minha irmã». O artigo acompanha o nome."
@@ -64,7 +66,7 @@ export function IntroductionFamilyBridge({active}:{active:boolean}){
       </details>
     </>}
     {step==="question"&&<>
-      <DescriptionReading glossary={familyGlossary}>
+      <DescriptionReading glossary={familyGlossary} source={introductionFamilySource} wordAction={pt=><FamilyCardHint pt={pt} source={introductionFamilySource} bridge/>}>
         <DescriptionParagraph pt={`Para saber quem está na fotografia, pergunto «Quem é?». A Rita responde «É ${father.example}».`}
           ru={`Чтобы узнать, кто на фотографии, я спрашиваю Quem é? — «Кто это?». Рита отвечает É ${father.example}. — «Это ${father.translation}».`}/>
       </DescriptionReading>

@@ -1,4 +1,5 @@
 import {quickSetsFor} from "./quick-word-sets";
+import {recognisableSets} from "./recognisable-words";
 import type {QuickWordSet,QuickSetKind} from "./quick-word-expansion";
 import {catalogGroups,catalogWords} from "./learning-catalog-view";
 import {learningCatalog} from "./learning-catalog";
@@ -76,7 +77,7 @@ export function wordLibraryFor(child:boolean):WordLearningSet[]{
     if(old){old.aliases=[...new Set([...old.aliases,...set.aliases,set.id])];continue;}
     seen.set(key,{...set,words:[...new Map(set.words.map(word=>[word.id,word])).values()]});
   }
-  const result=combineRelated([...seen.values()]);libraryCache.set(child,result);return result;
+  const result=[...combineRelated([...seen.values()]),...recognisableSets];libraryCache.set(child,result);return result;
 }
 export function setsForSource(source:string,child:boolean){return wordLibraryFor(child).filter(set=>set.id===source||set.aliases.includes(source));}
 export type {QuickSetKind};

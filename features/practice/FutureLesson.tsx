@@ -1,4 +1,5 @@
 "use client";
+import {WorkshopTopicLinks} from "./WorkshopPathLinks";
 
 import {ActivityCompletion} from "./ActivityCompletion";
 import { useState } from "react";
@@ -49,5 +50,6 @@ export function FutureLesson() {
       <TenseExamples tense="future" />
     </> : stage === "done" ? <ActivityCompletion id="future:ir-infinitivo" title="Планы: IR + infinitivo" group="Время и планы" correct={tasks.length-helped.length} total={tasks.length}><div className="house-feedback"><h2>Muito bem!</h2><p>Теперь ты можешь составлять предложения о будущем.</p><div className="house-tools">{!!helped.length && <button type="button" className="house-primary" onClick={() => restart(true)}>Повторить сложное: {helped.length}</button>}<button type="button" onClick={() => restart(false)}>Все предложения ещё раз</button><button type="button" onClick={() => { setTasks(futureTasks); setIndex(0); setHelped([]); setStage("learn"); }}>Вернуться к правилу</button></div><details><summary>Готовые предложения для тетради</summary><ol>{futureTasks.map(task => <li key={task.id}><p lang="pt-PT">{futureSentence(task)}</p><small>{task.translation}</small></li>)}</ol></details></div></ActivityCompletion>
     : <FutureRound key={tasks[index].id} task={tasks[index]} number={index + 1} total={tasks.length} onNext={usedHelp => { if (usedHelp) setHelped(previous => [...previous, tasks[index].id]); if (index + 1 === tasks.length) setStage("done"); else setIndex(index + 1); }} />}
+    {stage!=="exercise"&&<WorkshopTopicLinks block="B09"/>}
   </section>;
 }

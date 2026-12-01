@@ -86,6 +86,10 @@ export function validateAdultRoute(
   const sharedKeys = new Set([
     "word-set/browse:essentials", "word-set/basic-irregular",
     "word-set/browse:deck:verbs", "word-set/browse:deck:basic",
+    "word-set/recognisable:cao", "word-set/recognisable:ivo",
+    "word-set/recognisable:idade", "word-set/recognisable:al",
+    "word-set/recognisable:ico", "word-set/recognisable:oso",
+    "word-set/recognisable:ista", "word-set/recognisable:mento",
     "activity//learning/conjugation",
   ]);
   const sourceKeys = new Set<string>();

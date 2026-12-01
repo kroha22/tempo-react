@@ -1,0 +1,10 @@
+"use client";
+import type {PhraseChainStep} from "../content/phrase-chain-types";
+import type {PhraseEvidence} from "./phrase-chain-progress";
+import {CardSpeechButton} from "../cards/components/CardSpeechButton";
+export function PhraseChainStimulus({step,row,blocked,onSupport,onHeard}:{step:PhraseChainStep;row:PhraseEvidence;blocked:boolean;onSupport:()=>boolean;onHeard:()=>void}){
+ const stimulus=step.stimulus;if(!stimulus)return null;const sourceVisible=row.help.includes("source")&&!blocked;
+ if(stimulus.kind==="scene")return <section className="workshop-stimulus" aria-label="Схема расположения"><p>Вид сверху · слева направо</p><div className="workshop-scene" role="img" aria-label={stimulus.objects.map(object=>`${object.label}: столбец ${object.column+1}`).join("; ")}>{stimulus.objects.map(object=><span key={object.label} style={{gridColumn:object.column+1,gridRow:object.row+1}} lang="pt-PT">{object.label}</span>)}</div><details><summary>Текстовое описание схемы</summary><ol>{[...stimulus.objects].sort((a,b)=>a.column-b.column).map(object=><li key={object.label}>{["Слева","В центре","Справа"][object.column]}: <span lang="pt-PT">{object.label}</span></li>)}</ol></details></section>;
+ if(stimulus.kind==="text"){const show=step.mode==="guided"||stimulus.requiredContext||row.done||sourceVisible;return <section className="workshop-stimulus" aria-label="Текст задания">{show?<p lang="pt-PT">{stimulus.pt}</p>:<button type="button" disabled={blocked} onClick={onSupport}>Перечитать текст · с помощью</button>}</section>;}
+ return <section className="workshop-stimulus" aria-label="Аудиозадание"><p>Синтез речи устройства · pt-PT. Сначала прослушай, затем запиши.</p><CardSpeechButton text={stimulus.pt} label="Прослушать задание" announceText={false} requiredLocale="pt-PT" disabled={blocked} onPlaybackStart={onHeard}/>{sourceVisible?<div><strong>Чтение с помощью · без самостоятельного зачёта слушания</strong><p lang="pt-PT">{stimulus.pt}</p></div>:<button type="button" disabled={blocked} onClick={onSupport}>Открыть текстовый режим · с помощью</button>}</section>;
+}

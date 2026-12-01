@@ -9,7 +9,7 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/tempo-react/");
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 });
-test("both catalog card actions open the deck picker and return to the top",()=>{
+test("both catalog card actions open the shared Cards home and return to the top",()=>{
   render(<Demo/>);
   fireEvent.click(screen.getByRole("button",{name:"Уроки"}));
   expect(screen.queryByRole("button",{name:"Слова"})).toBeNull();
@@ -17,9 +17,9 @@ test("both catalog card actions open the deck picker and return to the top",()=>
   for(const name of ["Перейти к карточкам","Мои карточки и повторение"]){
     vi.mocked(window.scrollTo).mockClear();
     fireEvent.click(screen.getByRole("button",{name}));
-    expect(screen.getByRole("dialog",{name:"Учить слова"})).toBeVisible();
+    expect(screen.getByRole("region",{name:"Личные карточки"})).toBeVisible();
     expect(window.scrollTo).toHaveBeenCalledWith(0,0);
-    fireEvent.click(screen.getByRole("button",{name:"К урокам"}));
+    fireEvent.click(screen.getByRole("button",{name:"Уроки"}));
   }
 });
 test("all previous grammar lessons are addressable and a selected lesson opens from the catalog",()=>{

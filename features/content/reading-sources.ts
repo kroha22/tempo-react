@@ -1,4 +1,5 @@
 import {legacyRouteSources} from "./legacy-srs.ts";
+import {introductionFamilySource} from "./introduction-flow.ts";
 import {allGramaticaLessons} from "./gramatica-ativa.ts";
 import {shortGrammarLessons} from "./short-grammar-lessons.ts";
 import {timeDaySources} from "./time-day.ts";
@@ -9,8 +10,19 @@ import {bodyFlowHref} from "./body-flow.ts";
 import {homeCardSources} from "./home-cards.ts";
 import {introductionWordPractice} from "./lesson-word-practice.ts";
 import {wordPracticeSource} from "./word-card-source.ts";
+import {familyPhraseChainSource} from "./family-phrase-source.ts";
+import {directionsPhraseChainSource} from "./directions-phrase-source.ts";
+import {explainDirectionsSource} from "./explain-directions-source.ts";
+import {routeDialogueSource} from "./route-dialogue-source.ts";
+import {workshopSources} from "./workshop-sources.ts";
 export type ReadingSource={id:string;title:string;href:string;unit?:number};
 const sources:ReadingSource[]=[
+  familyPhraseChainSource,
+  directionsPhraseChainSource,
+  explainDirectionsSource,
+  routeDialogueSource,
+  ...workshopSources,
+  introductionFamilySource,
   introductionWordPractice.source,
   wordPracticeSource,
   ...legacyRouteSources,

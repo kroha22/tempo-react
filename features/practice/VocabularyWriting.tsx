@@ -9,7 +9,7 @@ import { SpeechHelpButton } from "../cards/components/SpeechHelpButton";
 import styles from "./VocabularyWriting.module.css";
 import { usePracticePlan } from "./plan/PracticePlanContext";
 
-export function VocabularyWriting({ words, active = true, title,onMistake,onComplete,completionLabel="Дальше",trackHints=false,compact=false,standalone=false, phrases = false }: { words: readonly VocabularyWord[]; active?: boolean; title?:string;onMistake?:(id:string)=>void; phrases?:boolean;onComplete?:()=>void;completionLabel?:string;trackHints?:boolean;compact?:boolean;standalone?:boolean }) {
+export function VocabularyWriting({ words, active = true, title,onMistake,onComplete,completionLabel="Дальше",scoreLabel,trackHints=false,compact=false,standalone=false, phrases = false }: { words: readonly VocabularyWord[]; active?: boolean; title?:string;onMistake?:(id:string)=>void; phrases?:boolean;onComplete?:()=>void;completionLabel?:string;scoreLabel?:string;trackHints?:boolean;compact?:boolean;standalone?:boolean }) {
   const plan=usePracticePlan();
   const answerId=useId(),feedbackId=useId();
   const [index, setIndex] = useState(0);
@@ -37,7 +37,7 @@ export function VocabularyWriting({ words, active = true, title,onMistake,onComp
     field.focus();
     requestAnimationFrame(() => field.setSelectionRange(start + letter.length, start + letter.length));
   }
-  if (finished) return <ActivityCompletion id={wordActivityId("writing",words.map(word=>word.id))} title={title?`${title} · письмо`:`Напиши слова · ${words.length} слов`} group="Слова и игры" correct={score} total={words.length}><section className={`${styles.panel} ${compact?styles.compact:""}`}><h2>Набор пройден!</h2><p>Вспомнилось: {score} из {words.length}</p><button type="button" onClick={() => { setIndex(0); setAnswer(""); setResult(null); setHint(false); setScore(0); setHadMistake(false); setFinished(false); }}>Повторить набор</button>{onComplete&&<button type="button" onClick={onComplete}>{completionLabel}</button>}</section></ActivityCompletion>;
+  if (finished) return <ActivityCompletion id={wordActivityId("writing",words.map(word=>word.id))} title={title?`${title} · письмо`:`Напиши слова · ${words.length} слов`} group="Слова и игры" scoreLabel={scoreLabel} correct={score} total={words.length}><section className={`${styles.panel} ${compact?styles.compact:""}`}><h2>Набор пройден!</h2><p>Вспомнилось: {score} из {words.length}</p><button type="button" onClick={() => { setIndex(0); setAnswer(""); setResult(null); setHint(false); setScore(0); setHadMistake(false); setFinished(false); }}>Повторить набор</button>{onComplete&&<button type="button" onClick={onComplete}>{completionLabel}</button>}</section></ActivityCompletion>;
   return <section className={`${styles.panel} ${compact?styles.compact:""}`} aria-label={phrases ? "Напиши фразу" : "Напиши слово"}>
     <header><span>{index + 1} / {words.length}</span><SpeechHelpButton /></header>
     <p className={styles.prompt}>Как это по-португальски?</p>

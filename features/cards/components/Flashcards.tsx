@@ -1,5 +1,5 @@
 "use client";
-import {WordLearningRoute} from "../../practice/WordLearningEntry";
+import {CardsHome} from "./CardsHome";
 import { basicWordCards } from "../data/basic-word-cards";
 import { LegacyLessonLink } from "@/features/practice/LegacyLessonLink";
 
@@ -27,7 +27,7 @@ const gradeLabels: Array<{ grade: ReviewGrade; label: string; className: string 
   { grade: 3, label: "Легко", className: "easy" },
 ];
 
-export default function Flashcards(){return <WordLearningRoute/>;}
+export default function Flashcards({view,onViewChange}:{view?:string;onViewChange?:(view:string)=>void}={}){return <CardsHome view={view} onViewChange={onViewChange} renderDecks={()=><LegacyFlashcards/>}/>;}
 export function LegacyFlashcards() {
   const [deck, setDeck] = useState<string | null>(null);
   const [category, setCategory] = useState<"main" | "phrases" | "forms">("main");

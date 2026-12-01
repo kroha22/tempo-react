@@ -14,13 +14,15 @@ it.each([false,true])("hides exact daily dictionary duplicates while retaining a
   const library=wordLibraryFor(child),before=JSON.stringify(library);
   const shown=wordBrowseSets(child).find(set=>set.id==="browse:deck:basic")!;
   const old=legacyWordBrowseSet(shown.id,child)!;
+  // Membership is invariant during this read-only audit; build the lookups once, retaining object identity.
+  const libraryWords=new Set(library.flatMap(set=>set.words)),shownMeanings=new Set(shown.words.map(wordMeaningKey));
   expect(old.words).toHaveLength(737);expect(shown.words).toHaveLength(698);
   expect(shown.id).toBe(old.id);expect(shown.aliases).toEqual(old.aliases);
   expect(shown.pairId).not.toBe(old.pairId??`quick:${old.id}`);
-  expect(new Set(shown.words.map(wordMeaningKey)).size).toBe(shown.words.length);
+  expect(shownMeanings.size).toBe(shown.words.length);
   for(const word of old.words){
-    expect(library.some(set=>set.words.includes(word))).toBe(true);
-    expect(shown.words.some(item=>wordMeaningKey(item)===wordMeaningKey(word))).toBe(true);
+    expect(libraryWords.has(word)).toBe(true);
+    expect(shownMeanings.has(wordMeaningKey(word))).toBe(true);
     // Every old position, including hidden IDs, projects to the same meaning.
     const position=displayWordPosition(shown,{index:old.words.indexOf(word),viewed:[word.id]},old);
     expect(wordMeaningKey(shown.words[position.index])).toBe(wordMeaningKey(word));

@@ -1,4 +1,5 @@
 "use client";
+import {pastFormExample} from "../content/past-form-card-content";
 import {useId,useRef,useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {EnsureQueryScope,useQueryScope} from "../../shared/query/SessionQueryBoundary";
@@ -25,13 +26,14 @@ export function SaveWordSet({set,additionalSource}:{set:WordLearningSet;addition
   const ambiguous=set.words.flatMap(word=>wordCardMeaningChoices(word.id).length?[word]:[]);
   const nounId=set.words.length===1&&!set.words[0].noun?nounMorphologyCardTarget(set.words[0].id):undefined;
   const nounCard=nounId?studyReviewCardById.get(nounId):undefined;
+  const contextual=set.words.length===1&&original[0]?pastFormExample(set.words[0].id,original[0].studyItemId):undefined;
   if(!targets.length&&!ambiguous.length)return null;
-  return <EnsureQueryScope>{nounCard&&<div className={styles.nounParadigm}><p lang="pt-PT">{nounCard.front}</p>{nounCard.usageNote&&<small>{nounCard.usageNote}</small>}</div>}{!!targets.length&&<Save key={set.id} targets={targets} total={set.words.length-ambiguous.length}/>} {ambiguous.map(word=><fieldset className={styles.meaningChoices} key={word.id}><legend><span lang="pt-PT">{word.label}</span> · выбери значение</legend><p>Каждое значение повторяется отдельно. Первое выбранное продолжит прежнее общее расписание, если оно есть.</p>{wordCardMeaningChoices(word.id).map(choice=>{
+  return <EnsureQueryScope>{contextual&&<div role="group" aria-label="Пример прошедшего времени" className={styles.nounParadigm}><p lang="pt-PT">{contextual.pt}</p><small lang="ru">{contextual.ru}</small></div>}{nounCard&&<div className={styles.nounParadigm}><p lang="pt-PT">{nounCard.front}</p>{nounCard.usageNote&&<small>{nounCard.usageNote}</small>}</div>}{!!targets.length&&<Save key={set.id} targets={targets} total={set.words.length-ambiguous.length}/>} {ambiguous.map(word=><fieldset className={styles.meaningChoices} key={word.id}><legend><span lang="pt-PT">{word.label}</span> · выбери значение</legend><p>Каждое значение повторяется отдельно. Первое выбранное продолжит прежнее общее расписание, если оно есть.</p>{wordCardMeaningChoices(word.id).map(choice=>{
     const card=studyReviewCardById.get(choice.studyItemId)!;
     const seed:PersonalWordSeed={wordId:word.id,owner:"study",targetId:choice.studyItemId,front:card.front,back:card.back};
     const source={studyItemId:choice.studyItemId,sourceType:"topic" as const,sourceId:wordPracticeSource.id,sourceContextId:wordSetSourceContext(set.id)};
     const jobs=additionalSource?[source,{studyItemId:choice.studyItemId,sourceType:"lesson" as const,sourceId:additionalSource.id}]:[source];
-    return <div key={choice.studyItemId}><strong>{choice.label}</strong><p lang="pt-PT">{card.examples[0]?.pt}</p><Save key={`${set.id}:${word.id}:${choice.studyItemId}`} targets={jobs} total={1} meaning={{seed,source:set.id}}/></div>;
+    return <div key={choice.studyItemId}><strong>{choice.label}</strong><p lang="pt-PT">{(pastFormExample(word.id,choice.studyItemId)??card.examples[0])?.pt}</p><Save key={`${set.id}:${word.id}:${choice.studyItemId}`} targets={jobs} total={1} meaning={{seed,source:set.id}}/></div>;
   })}</fieldset>)}</EnsureQueryScope>;
 }
 function Save({targets,total,meaning}:{targets:Omit<SaveStudyItemInput,"clientEventId">[];total:number;meaning?:{seed:PersonalWordSeed;source:string}}){

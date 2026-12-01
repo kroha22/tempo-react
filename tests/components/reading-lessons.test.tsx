@@ -15,10 +15,10 @@ it("opens all ten language lessons and keeps the full preparation available",()=
   expect(screen.getByText("10 тем · 10 всего")).toBeVisible();
   expect(screen.queryByRole("navigation",{name:"Предмет подготовки"})).not.toBeInTheDocument();
   for(const {title:[title]} of preparationUnits.filter(unit=>unit.subject==="portuguese")){
-    fireEvent.click(screen.getByRole("button",{name:new RegExp(title.replace(/[?]/g,"\\?"))}));
+    const lesson=screen.getByRole("button",{name:new RegExp(title.replace(/[?]/g,"\\?")),hidden:true});expect(lesson).toBeVisible();fireEvent.click(lesson);
     expect(screen.getByRole("heading",{level:2,name:title})).toBeVisible();
     expect(screen.queryByText(/на памятке/)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button",{name:"← К буквам и чтению"}));
+    const back=screen.getByRole("button",{name:"← К буквам и чтению",hidden:true});expect(back).toBeVisible();fireEvent.click(back);
   }
   fireEvent.click(screen.getByRole("button",{name:"← Ко всем темам"}));
   expect(screen.queryByRole("button",{name:/Подготовка к тесту/})).not.toBeInTheDocument();
@@ -63,12 +63,13 @@ it.each([false,true])("shares spelling results with preparation (previous best: 
   const view=render(<Session/>);
   await user.click(screen.getByRole("button",{name:/Буквы и чтение/}));
   await user.click(screen.getByRole("button",{name:/R ou RR/}));
-  await user.click(screen.getByRole("button",{name:"Praticar"}));
+  await user.click(within(screen.getByRole("navigation",{name:"Теория и практика"})).getByRole("button",{name:"Praticar"}));
   const words=preparationPhonics["r-rr"];
   for(let offset=0;offset<12;offset+=4){
-    for(const [i,word] of words.slice(offset,offset+4).entries())fireEvent.click(screen.getByRole("button",{name:`${word.meaning}: ${offset===0&&i===0?"rr":word.group}`}));
-    fireEvent.click(screen.getByRole("button",{name:"Verificar"}));
-    fireEvent.click(screen.getByRole("button",{name:offset===8?"Concluir":"Seguinte →"}));
+    const round=within(screen.getByRole("region",{name:"Вставь сочетания букв"}));
+    for(const [i,word] of words.slice(offset,offset+4).entries())fireEvent.click(round.getByRole("button",{name:`${word.meaning}: ${offset===0&&i===0?"rr":word.group}`}));
+    fireEvent.click(round.getByRole("button",{name:"Verificar"}));
+    fireEvent.click(round.getByRole("button",{name:offset===8?"Concluir":"Seguinte →"}));
   }
   expect(screen.getByText("11 / 12")).toBeVisible();
   expect(JSON.parse(screen.getByLabelText("Saved results").textContent!)["prep:phonics:r-rr"].correct).toBe(previousBest?12:11);
@@ -78,7 +79,7 @@ it.each([false,true])("shares spelling results with preparation (previous best: 
   view.unmount();render(<Session legacy/>);
   await user.click(screen.getByRole("button",{name:/Буквы и чтение/}));
   await user.click(screen.getByRole("button",{name:/R ou RR/}));
-  await user.click(screen.getByRole("button",{name:"Praticar"}));
+  await user.click(within(screen.getByRole("navigation",{name:"Теория и практика"})).getByRole("button",{name:"Praticar"}));
   expect(screen.getByText("Ronda 1 / 3 · 4 palavras")).toBeVisible();
   expect(Object.keys(JSON.parse(screen.getByLabelText("Saved results").textContent!))).toEqual(["prep:phonics:r-rr"]);
 });
@@ -94,15 +95,17 @@ it.each(["letters","s-ss"])("persists %s under the original activity key and kee
   const user=userEvent.setup(),view=render(<Session/>);
   await user.click(screen.getByRole("button",{name:/Буквы и чтение/}));
   await user.click(screen.getByRole("button",{name:id==="letters"?/O alfabeto/:/S ou SS/}));
-  await user.click(screen.getByRole("button",{name:"Praticar"}));
+  await user.click(within(screen.getByRole("navigation",{name:"Теория и практика"})).getByRole("button",{name:"Praticar"}));
   if(id==="letters"){
-    for(const letter of "AEIOU")await user.click(screen.getByRole("button",{name:`${letter} ${letter.toLowerCase()}`}));
-    await user.click(screen.getByRole("button",{name:"Verificar"}));
+    const alphabet=within(screen.getByRole("region",{name:"Практика алфавита"}));
+    for(const letter of "AEIOU")await user.click(alphabet.getByRole("button",{name:`${letter} ${letter.toLowerCase()}`}));
+    await user.click(alphabet.getByRole("button",{name:"Verificar"}));
   }else{
     for(let offset=0;offset<8;offset+=4){
-      for(const word of preparationPhonics[id].slice(offset,offset+4))await user.click(screen.getByRole("button",{name:`${word.meaning}: ${word.group}`}));
-      await user.click(screen.getByRole("button",{name:"Verificar"}));
-      await user.click(screen.getByRole("button",{name:offset===4?"Concluir":"Seguinte →"}));
+      const round=within(screen.getByRole("region",{name:"Вставь сочетания букв"}));
+      for(const word of preparationPhonics[id].slice(offset,offset+4))await user.click(round.getByRole("button",{name:`${word.meaning}: ${word.group}`}));
+      await user.click(round.getByRole("button",{name:"Verificar"}));
+      await user.click(round.getByRole("button",{name:offset===4?"Concluir":"Seguinte →"}));
     }
   }
   const key=id==="letters"?"prep:phonics:letters:vowels":"prep:phonics:s-ss";

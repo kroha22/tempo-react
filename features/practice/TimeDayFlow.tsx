@@ -11,6 +11,7 @@ import {CalendarLesson} from "./CalendarLesson";
 import {MyDayOverview} from "./MyDayOverview";
 import {UsagePractice} from "./UsagePractice";
 import {LegacyLessonLink} from "./LegacyLessonLink";
+import {WorkshopTopicLinks} from "./WorkshopPathLinks";
 import {RelatedLearningNavigation} from "./RelatedLearningNavigation";
 import {useProfileLearning} from "./profile-learning";
 import styles from "./TimeDayFlow.module.css";
@@ -37,6 +38,7 @@ function Flow({topic,phase,onBack,related,renderRelated}:{topic:TimeDayTopic;pha
     <div hidden={!!related}>
     {onBack?<button type="button" onClick={onBack}>← Назад</button>:<LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>}
     <h1>Время и мой день</h1><p>Назовите время, месяц и действия своего дня. Готовые объяснения и задания собраны по порядку; к любому шагу можно вернуться.</p>
+      <WorkshopTopicLinks block="B04"/>
     <nav className={styles.nav} aria-label="Разделы темы">{timeDayTopics.map(id=><LegacyLessonLink key={id} current={topic===id} href={timeDayHref(id)}>{timeDayTitles[id]}</LegacyLessonLink>)}</nav>
     <nav className={styles.nav} aria-label="Шаги урока">{timeDayPhases.map((id,i)=><LegacyLessonLink key={id} current={phase===id} href={timeDayHref(topic,id)}>{i+1} · {phaseTitles[id]}</LegacyLessonLink>)}</nav>
     <h2 ref={heading} tabIndex={-1}>{timeDayTitles[topic]} · {phaseTitles[phase]}</h2>

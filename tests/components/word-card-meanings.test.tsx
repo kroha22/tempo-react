@@ -37,8 +37,8 @@ function oldDeck(due:number){return ratePersonalWord(enrollPersonalWord([],{word
 async function saveMeaning(label:string){const group=within(screen.getByRole("group",{name:/ficar · выбери значение/}));
   const title=group.getByText(label,{exact:true});const parent=title.closest("div")!;const button=within(parent).getByRole("button",{name:"Добавить в повторение"});await waitFor(()=>expect(button).toBeEnabled());fireEvent.click(button);await within(parent).findByRole("button",{name:"В повторении ✓"});}
 
-it("resolves all 19 IDs explicitly, with four authored meaning choices shared by both presentations",()=>{
-  expect(reviewedWordMeaningResolutions).toHaveLength(19);expect(new Set(reviewedWordMeaningResolutions.map(row=>row.wordId)).size).toBe(19);expect(reviewedWordMeaningResolutions.filter(row=>row.choices.length>1)).toHaveLength(4);
+it("resolves all 80 IDs explicitly, with sixty-five authored meaning choices shared by both presentations",()=>{
+  expect(reviewedWordMeaningResolutions).toHaveLength(80);expect(new Set(reviewedWordMeaningResolutions.map(row=>row.wordId)).size).toBe(80);expect(reviewedWordMeaningResolutions.filter(row=>row.choices.length>1)).toHaveLength(65);
   expect(supplementaryWordMeanings).toHaveLength(15);expect(supplementaryWordStudyItems).toHaveLength(15);
   expect(reviewedWordMeaningResolutions.find(row=>row.wordId==="general-vocabulary:verb:ter")?.choices.map(choice=>choice.studyItemId)).toEqual(["study:ga1:verb:ter:entry"]);
   for(const row of reviewedWordMeaningResolutions){

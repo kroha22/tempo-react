@@ -13,6 +13,7 @@ import {FeelingsLesson} from "./FeelingsLesson";
 import {UsagePractice} from "./UsagePractice";
 import {VocabularyWriting} from "./VocabularyWriting";
 import {LegacyLessonLink} from "./LegacyLessonLink";
+import {WorkshopTopicLinks} from "./WorkshopPathLinks";
 import {RelatedLearningNavigation} from "./RelatedLearningNavigation";
 import {useProfileLearning} from "./profile-learning";
 import {usePracticePlan} from "./plan/PracticePlanContext";
@@ -40,6 +41,7 @@ function Flow({topic,phase,related,renderRelated,onBack}:{topic:BodyCardTopic;ph
     <div hidden={!!related}>
       {onBack?<button type="button" onClick={onBack}>← Назад</button>:<LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>}
       <h1>Тело и самочувствие</h1><p>Назовите части тела, расскажите о состоянии и повторите выбранные карточки.</p>
+      <WorkshopTopicLinks block="B07"/>
       <nav className={styles.nav} aria-label="Разделы тела и самочувствия">{bodyCardTopics.map(id=><LegacyLessonLink key={id} current={topic===id} href={bodyFlowHref(id)}>{bodyCardTitles[id]}</LegacyLessonLink>)}</nav>
       <nav className={styles.nav} aria-label="Шаги флоу тела">{bodyFlowPhases.map((id,i)=><LegacyLessonLink key={id} current={phase===id} href={bodyFlowHref(topic,id)}>{i+1} · {titles[id]}</LegacyLessonLink>)}</nav>
       <h2 ref={heading} tabIndex={-1}>{bodyCardTitles[topic]} · {titles[phase]}</h2>

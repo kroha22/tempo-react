@@ -1,6 +1,8 @@
 import {grammarGlossaryRows,grammarReadingGlossary} from "./grammar-reading.ts";
 import {gramaticaVocabulary} from "./gramatica-vocabulary.ts";
 import type {Chunk,Example,StudyItem} from "./types.ts";
+import {lessonHintStudyItems,lessonHintMeanings,lessonHintFront,lessonHintRu} from "./lesson-hint-card-content.ts";
+import {recognisableEnrichedStudyItems,recognisableEntries,recognisableFront,recognisableRu} from "./recognisable-words.ts";
 
 export type ReadingCardChoice={studyItemId:string;pt:string;ru:string};
 const normalize=(text:string)=>text.normalize("NFC").toLocaleLowerCase("pt-PT");
@@ -30,11 +32,16 @@ for(const [forms,ru] of grammarGlossaryRows){
     // A quoted reading fragment, not an inferred noun paradigm or conjugated verb lexeme.
     readingChunks.push({...base,id:chunkId,kind:"chunk",text:pt,normalizedText:normalize(pt),glossKey:translationKey,register:"neutral",exampleIds:[exampleId]});
     readingExamples.push({...base,id:exampleId,kind:"example",locale:"pt-PT",text:pt,normalizedText:normalize(pt),translationKey,targetIds:[studyItemId],difficulty:"entry",presentationProfileIds:["adult"],quality:{ptPtReviewed:true,translationReviewedLocales:["ru"],naturalness:"acceptable",synthetic:true}});
-    readingStudyItems.push({...base,id:studyItemId,kind:"study-item",target:{type:"chunk",chunkId},display:{type:"chunk",text:pt,translationKey},defaultExampleId:exampleId,cardEligible:true});
-    rows=[{studyItemId,pt,ru}];
+    const prepared=lessonHintStudyItems.find(item=>item.id===studyItemId)??recognisableEnrichedStudyItems.find(item=>item.id===studyItemId);
+    readingStudyItems.push(prepared??{...base,id:studyItemId,kind:"study-item",target:{type:"chunk",chunkId},display:{type:"chunk",text:pt,translationKey},defaultExampleId:exampleId,cardEligible:true});
+    const meaning=lessonHintMeanings.find(row=>row.id===studyItemId);
+    const enriched=recognisableEntries.find(row=>row.reuseId===studyItemId);
+    rows=[{studyItemId,pt:meaning?lessonHintFront(meaning):enriched?recognisableFront(enriched):pt,ru:meaning?.ru??enriched?.ru??ru}];
   }
   for(const form of aliases)choices.set(normalize(form),rows);
 }
+Object.assign(readingRu,lessonHintRu);
+Object.assign(readingRu,recognisableRu);
 /** Ambiguous vocabulary keeps separate meanings; the learner chooses explicitly. */
 export function readingCardChoices(pt:string):readonly ReadingCardChoice[]{
   const key=normalize(pt);

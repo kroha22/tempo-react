@@ -15,6 +15,7 @@ import {VocabularyCards} from "./VocabularyCards";
 import {VocabularyWriting} from "./VocabularyWriting";
 import {wordActivityId} from "./learning-rewards";
 import {LegacyLessonLink} from "./LegacyLessonLink";
+import {WorkshopTopicLinks} from "./WorkshopPathLinks";
 import {RelatedLearningNavigation} from "./RelatedLearningNavigation";
 import {useProfileLearning} from "./profile-learning";
 import styles from "./TimeDayFlow.module.css";
@@ -39,6 +40,7 @@ function Flow({topic,phase,related,renderRelated,onBack,legacyWords}:{topic:Home
     <div hidden={!!related}>
       {onBack?<button type="button" onClick={onBack}>← Назад</button>:<LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>}
       <h1>Дом и расположение</h1><p>Назовите комнаты и предметы, объясните, где они находятся. Результаты заданий и повторение карточек сохраняются отдельно.</p>
+      <WorkshopTopicLinks block="B03"/>
       <nav className={styles.nav} aria-label="Разделы дома">{homeCardTopics.map(id=><LegacyLessonLink key={id} current={topic===id} href={homeFlowHref(id)}>{homeCardTitles[id]}</LegacyLessonLink>)}</nav>
       <nav className={styles.nav} aria-label="Шаги флоу дома">{homeFlowPhases.map((id,i)=><LegacyLessonLink key={id} current={phase===id} href={homeFlowHref(topic,id)}>{i+1} · {phaseTitles[id]}</LegacyLessonLink>)}</nav>
       <h2 ref={heading} tabIndex={-1}>{homeCardTitles[topic]} · {phaseTitles[phase]}</h2>

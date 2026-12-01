@@ -1,4 +1,9 @@
 import {lessonWordPracticeFor} from "../features/content/lesson-word-practice";
+import {LearningWorkshop} from "../features/practice/LearningWorkshop";
+import {sharedWordPracticeFor} from "../features/content/shared-word-practice";
+import {SharedWordPracticeEntry} from "../features/practice/SharedWordPracticeEntry";
+import {PhraseChainPractice} from "../features/practice/PhraseChainPractice";
+import {phraseChainFor} from "../features/content/phrase-chains";
 import {ActivityCompletion} from "@/features/practice/ActivityCompletion";
 import {ReadingLessons} from "@/features/practice/ReadingLessons";
 import {ClothingTopic} from "@/features/practice/ClothingTopic";
@@ -63,6 +68,7 @@ export function RelatedLearning({ href, onBack }: { href: string; onBack: () => 
   const [checked, setChecked] = useState(false);
   if(href==="/learning/plan/words")return <PlanWords/>;
   if(href.split("?")[0]==="/learning/plan/school"){const params=new URLSearchParams(href.split("?")[1]);return <PlanSchoolLesson key={href} unitId={params.get("unit")??undefined} wordsOnly={params.get("words")==="1"}/>;}
+  if(href==="/learning/workshop")return <LearningWorkshop onBack={onBack}/>;
   if(href==="/learning/reading")return <ReadingLessons onBack={onBack}/>;
   if(href==="/learning/clothing")return <ClothingTopic onBack={onBack}/>;
   if(href.split("?")[0]==="/learning/introduction"){
@@ -77,7 +83,7 @@ export function RelatedLearning({ href, onBack }: { href: string; onBack: () => 
   }
   if(href==="/learning/city")return <CityTopic onBack={onBack}/>;
   if(href==="/learning/work-study")return <WorkStudyTopic onBack={onBack}/>;
-  if(href.split("?")[0]==="/learning/quick-words"){const params=new URLSearchParams(href.split("?")[1]);const lesson=lessonWordPracticeFor(params.get("lesson"));return <QuickWords onBack={onBack} lessonPractice={lesson} sourceIds={lesson?[lesson.setId]:undefined} topicId={lesson?undefined:params.get("topic")??undefined} initialSetId={lesson?.setId??params.get("set")??undefined} resumeInitial={params.get("resume")==="1"}/>;}
+  if(href.split("?")[0]==="/learning/quick-words"){const params=new URLSearchParams(href.split("?")[1]);const chain=phraseChainFor(params.get("chain"));if(chain)return <PhraseChainPractice chain={chain} onBack={onBack}/>;const practice=sharedWordPracticeFor(params.get("practice"));if(practice)return <SharedWordPracticeEntry practice={practice} onBack={onBack}/>;const lesson=lessonWordPracticeFor(params.get("lesson"));return <QuickWords onBack={onBack} lessonPractice={lesson} sourceIds={lesson?[lesson.setId]:undefined} topicId={lesson?undefined:params.get("topic")??undefined} initialSetId={lesson?.setId??params.get("set")??undefined} resumeInitial={params.get("resume")==="1"}/>;}
   if(href.split("?")[0]==="/learning/legacy-cards"){const params=new URLSearchParams(href.split("?")[1]);return <LegacyCards group={params.get("group")??undefined} mode={params.get("mode")??undefined} onBack={onBack}/>;}
   if(["/learning/home","/learning/house","/cards/house"].includes(href.split("?")[0])){const params=new URLSearchParams(href.split("?")[1]);return <HomeFlow legacyWords={href==="/cards/house"} topic={params.get("topic")??undefined} phase={href==="/cards/house"?"words":params.get("phase")??undefined} related={params.get("related")??undefined} renderRelated={(href,back)=><RelatedLearning key={href} href={href} onBack={back}/>} onBack={onBack}/>;}
   if(href.split("?")[0]==="/learning/home/cards"){const params=new URLSearchParams(href.split("?")[1]);return <HomeCards topic={params.get("topic")??undefined} mode={params.get("mode")??undefined} source={params.get("source")??undefined} onBack={onBack}/>;}
@@ -88,7 +94,7 @@ export function RelatedLearning({ href, onBack }: { href: string; onBack: () => 
   if(href.split("?")[0]==="/learning/family"){const params=new URLSearchParams(href.split("?")[1]);return <FamilyFlow topic={params.get("topic")??undefined} phase={params.get("phase")??undefined} related={params.get("related")??undefined} onBack={onBack} renderRelated={(target,back)=><RelatedLearning key={beingDestinationForHref(target)?"being-lesson":target} href={target} onBack={back}/>}/>;}
   if(href.split("?")[0]==="/learning/family/cards"){const params=new URLSearchParams(href.split("?")[1]);return <FamilyCards topic={params.get("topic")??undefined} mode={params.get("mode")??undefined} onBack={onBack}/>;}
   if(href.split("?")[0]==="/learning/time-day"){const params=new URLSearchParams(href.split("?")[1]);return <TimeDayFlow topic={params.get("topic")??undefined} phase={params.get("phase")??undefined} related={params.get("related")??undefined} onBack={onBack} renderRelated={(target,back)=><RelatedLearning key={beingDestinationForHref(target)?"being-lesson":target} href={target} onBack={back}/>}/>;}
-  if(href==="/learning/plan"||href==="/learning/gramatica-ativa")return <GeneralPlan practiceOnly={!localTransport()}/>;
+  if(href.split("?")[0]==="/learning/plan"||href==="/learning/gramatica-ativa")return <GeneralPlan practiceOnly={!localTransport()} initialBlock={new URLSearchParams(href.split("?")[1]).get("block")??undefined}/>;
   if(href.startsWith("/learning/plan/step/")){let id="";try{id=decodeURIComponent(href.slice("/learning/plan/step/".length));}catch{}return <PlanActivity id={id}/>;}
   if (href.startsWith("/learning/gramatica-ativa/")) return <WordLearningReturn value={onBack}><GrammarCourse key={href} slug={href.slice("/learning/gramatica-ativa/".length)} practiceOnly={!localTransport()} /></WordLearningReturn>;
   const practiceParams = href.startsWith("/learning/practice?") ? new URLSearchParams(href.split("?")[1]) : null;

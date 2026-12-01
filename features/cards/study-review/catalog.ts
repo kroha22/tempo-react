@@ -1,3 +1,26 @@
+import {lessonHintMeanings,lessonHintFront} from "../../content/lesson-hint-card-content.ts";
+import {recognisableEntries,recognisableId,recognisableFront} from "../../content/recognisable-words.ts";
+import {presentFormMeanings,presentFormCardId} from "../../content/present-form-card-content.ts";
+import {schoolFriendCardWords,schoolFriendCardId} from "../../content/school-friend-card-content.ts";
+import {schoolActionCardWords,schoolActionCardId} from "../../content/school-action-card-content.ts";
+import {schoolRequestCardWords,schoolRequestCardId} from "../../content/school-request-card-content.ts";
+import {readingContrastMeanings,readingContrastCardId,readingContrastFront} from "../../content/reading-contrast-card-content.ts";
+import {shoppingServiceMeanings,shoppingServiceCardId,shoppingServiceFront} from "../../content/shopping-service-card-content.ts";
+import {actionChangeMeanings,actionChangeCardId,actionChangeFront} from "../../content/action-change-card-content.ts";
+import {studyDecisionMeanings,studyDecisionCardId,studyDecisionFront} from "../../content/study-decision-card-content.ts";
+import {relationsMeanings,relationsCardId,relationsFront} from "../../content/relations-card-content.ts";
+import {cooperationMeanings,cooperationCardId,cooperationFront} from "../../content/cooperation-card-content.ts";
+import {movementTravelMeanings,movementTravelCardId,movementTravelFront} from "../../content/movement-travel-card-content.ts";
+import {homeTechMeanings,homeTechCardId,homeTechFront} from "../../content/home-tech-card-content.ts";
+import {healthBodyMeanings,healthBodyCardId,healthBodyFront} from "../../content/health-body-card-content.ts";
+import {foodExpansionMeanings,foodExpansionCardId,foodExpansionFront} from "../../content/food-expansion-card-content.ts";
+import {spatialCardWords,spatialCardId} from "../../content/spatial-card-content.ts";
+import {calendarOrderCardWords,calendarOrderCardId,calendarOrderCardFront} from "../../content/calendar-order-card-content.ts";
+import {colorCardWords,colorCardId,colorCardFront} from "../../content/color-card-content.ts";
+import {shopCafeCardWords,shopCafeCardId} from "../../content/shop-cafe-card-content.ts";
+import {meetingCardWords,meetingCardId} from "../../content/meeting-card-content.ts";
+import {smallTalkCardWords,smallTalkCardId} from "../../content/small-talk-card-content.ts";
+import {everydayRequestCardWords,everydayRequestCardId} from "../../content/everyday-request-card-content.ts";
 import {politenessCardWords,politenessCardId} from "../../content/politeness-card-content.ts";
 import {greetingCardWords,greetingCardId} from "../../content/greeting-card-content.ts";
 import {legacySrsWords} from "../../content/legacy-srs.ts";
@@ -88,6 +111,128 @@ for(const row of politenessCardWords){
   if(cards.has(studyItemId))throw new Error(`Duplicate politeness: ${studyItemId}`);
   cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
 }
+for(const row of everydayRequestCardWords){
+  const studyItemId=everydayRequestCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate everyday request: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of smallTalkCardWords){
+  const studyItemId=smallTalkCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate small talk: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of meetingCardWords){
+  const studyItemId=meetingCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate meeting: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of shopCafeCardWords){
+  const studyItemId=shopCafeCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate shop/cafe: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of colorCardWords){
+  const studyItemId=colorCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate colour: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:colorCardFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of calendarOrderCardWords){
+  const studyItemId=calendarOrderCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate calendar/order: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:calendarOrderCardFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of spatialCardWords){
+  const studyItemId=spatialCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate spatial expression: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of foodExpansionMeanings){
+  const studyItemId=foodExpansionCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate food expansion: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:foodExpansionFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of healthBodyMeanings){
+  const studyItemId=healthBodyCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate health/body: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:healthBodyFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of homeTechMeanings){
+  const studyItemId=homeTechCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate home/tech: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:homeTechFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of movementTravelMeanings){
+  const studyItemId=movementTravelCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate movement/travel: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:movementTravelFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of cooperationMeanings){
+  const studyItemId=cooperationCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate cooperation: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:cooperationFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of relationsMeanings){
+  const studyItemId=relationsCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate relations: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:relationsFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of studyDecisionMeanings){
+  const studyItemId=studyDecisionCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate study/decision: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:studyDecisionFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of actionChangeMeanings){
+  const studyItemId=actionChangeCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate action/change: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:actionChangeFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of shoppingServiceMeanings){
+  const studyItemId=shoppingServiceCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate shopping/service: ${studyItemId}`);
+  const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+  cards.set(studyItemId,{studyItemId,front:shoppingServiceFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+for(const row of readingContrastMeanings){
+  const studyItemId=readingContrastCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate reading contrast: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:readingContrastFront(row),back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of schoolRequestCardWords){
+  const studyItemId=schoolRequestCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate school request: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of schoolActionCardWords){
+  const studyItemId=schoolActionCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate school action: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of schoolFriendCardWords){
+  const studyItemId=schoolFriendCardId(row.key);
+  if(cards.has(studyItemId))throw new Error(`Duplicate school friend: ${studyItemId}`);
+  cards.set(studyItemId,{studyItemId,front:row.pt,back:row.ru,examples:[row.example],units:[],lowerPriority:false,usageNote:row.note});
+}
+for(const row of presentFormMeanings){
+ const studyItemId=presentFormCardId(row.key);
+ if(cards.has(studyItemId))throw new Error(`Duplicate present-form sense: ${studyItemId}`);
+ const frequency=frequencyByInfinitive.get(row.lemma);
+ cards.set(studyItemId,{studyItemId,front:row.lemma,back:row.ru,examples:[row.example],units:[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,usageNote:row.note});
+}
+// Enrich saved reading identities in place; a typed paradigm must never create a second review.
+for(const row of lessonHintMeanings){
+ const old=cards.get(row.id);
+ if(old&&!row.id.startsWith("study:reading:"))throw new Error(`Duplicate lesson-hint identity: ${row.id}`);
+ const frequency=row.partOfSpeech==="verb"?frequencyByInfinitive.get(row.lemma):undefined;
+ cards.set(row.id,{studyItemId:row.id,front:lessonHintFront(row),back:row.ru,examples:[row.example],units:old?.units??[],lowerPriority:frequency?hasLowerPresentationPriority(frequency):false,...(row.note?{usageNote:row.note}:{})});
+}
+for(const row of recognisableEntries){if(row.reuseId&&!row.reuseId.startsWith("study:reading:"))continue;const studyItemId=recognisableId(row),old=cards.get(studyItemId);if(old&&!row.reuseId)throw new Error(`Duplicate recognisable target: ${studyItemId}`);cards.set(studyItemId,{studyItemId,front:recognisableFront(row),back:row.ru,examples:[row.example],units:old?.units??[],lowerPriority:old?.lowerPriority??false,usageNote:row.group==="ista"?"О человеке: o/a; множественное число -istas. Артикль выбираем по человеку.":"Английское сходство помогает узнать слово, но значение проверяется в контексте."});}
 export const studyReviewCards = [...cards.values()];
 export const studyReviewCardById = new Map(cards);
 export const reviewHref = (unit?: number) => `/learning/gramatica-ativa/review${unit ? `/u${String(unit).padStart(2, "0")}` : ""}`;

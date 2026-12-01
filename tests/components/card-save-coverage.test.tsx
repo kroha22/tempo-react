@@ -13,6 +13,8 @@ import {personalWordSeed} from "../../features/practice/PersonalWordReview";
 import {readingSource} from "../../features/content/reading-sources";
 import {FamilyExplanation} from "../../features/practice/FamilyExplanation";
 import {FoodExplanation} from "../../features/practice/FoodExplanation";
+import {BodyExplanation} from "../../features/practice/BodyExplanation";
+import {HomeExplanation} from "../../features/practice/HomeExplanation";
 import {StudyReview} from "../../features/cards/study-review/StudyReview";
 import {parseSaveStudyItemInput} from "../../features/learning/progress/contracts";
 import {wordBrowseSets} from "../../features/content/word-browse-sets";
@@ -85,4 +87,40 @@ it("saves escrever from family and food hints into one existing card and keeps i
   fireEvent.click(await popup.findByRole("button",{name:"В карточки"}));await popup.findByRole("button",{name:"Уже в карточках ✓"});
   expect(data.items).toHaveLength(1);expect(data.items[0].studyItemId).toBe(word);expect(data.reviews).toEqual(rated);
   expect(data.sources.map(row=>row.sourceId)).toEqual(["lesson:family:relatives","lesson:food:fruit"]);
+});
+
+it("enriches the old singular reading card without losing its rated history across owners",async()=>{
+  const studyItemId="study:reading:singular",reviewItemId=`saved:${studyItemId}`;
+  data.items=[{studyItemId,savedAt:123}];
+  data.sources=[{studyItemId,sourceType:"lesson",sourceId:"course:ga1:pt-pt",sourceContextId:"unit:ga1:u01"}];
+  data.reviews=[{studyItemId,reviewItemId,version:4,reviewedAt:1000,progress:{cardId:reviewItemId,due:9999999999999,interval:30,ease:2.4,repetitions:8,lapses:2,lastGrade:2}}];
+  const old=structuredClone(data);
+  for(const lesson of [<FamilyExplanation key="family" topic="close"/>,<FoodExplanation key="food" topic="meals"/>]){
+    render(<Learner>{lesson}</Learner>);
+    fireEvent.click(screen.getAllByRole("button",{name:"Перевод: singular"})[0]);
+    const popup=within(screen.getByRole("dialog",{name:"Перевод слова"}));
+    expect(popup.getByText("o singular — os singulares")).toBeVisible();
+    fireEvent.click(await popup.findByRole("button",{name:"В карточки"}));
+    expect(await popup.findByRole("button",{name:"Уже в карточках ✓"})).toBeDisabled();cleanup();
+  }
+  expect(data.items).toEqual(old.items);expect(data.reviews).toEqual(old.reviews);expect(data.reviewReceipts).toEqual(old.reviewReceipts);
+  expect(data.sources).toEqual([...old.sources,{studyItemId,sourceType:"lesson",sourceId:"lesson:family:close"},{studyItemId,sourceType:"lesson",sourceId:"lesson:food:meals"}]);
+});
+
+it("requires an explicit noun sense choice and shares artigo between body and home hints",async()=>{
+  render(<Learner><FoodExplanation topic="fruit"/></Learner>);
+  fireEvent.click(screen.getAllByRole("button",{name:"Перевод: nomes"})[0]);
+  let popup=within(screen.getByRole("dialog",{name:"Перевод слова"}));
+  const selected=within(popup.getByRole("group",{name:"Карточка: Название; имя"}));
+  fireEvent.click(await selected.findByRole("button",{name:"В карточки"}));await selected.findByRole("button",{name:"Уже в карточках ✓"});
+  expect(data.items.map(row=>row.studyItemId)).toEqual(["study:lesson-hint:nome-label"]);cleanup();
+  for(const lesson of [<BodyExplanation key="body" topic="face"/>,<HomeExplanation key="home" topic="objects"/>]){
+    render(<Learner>{lesson}</Learner>);fireEvent.click(screen.getAllByRole("button",{name:"Перевод: artigo"})[0]);
+    popup=within(screen.getByRole("dialog",{name:"Перевод слова"}));
+    fireEvent.click(await popup.findByRole("button",{name:"В карточки"}));await popup.findByRole("button",{name:"Уже в карточках ✓"});cleanup();
+  }
+  expect(data.items.map(row=>row.studyItemId)).toEqual(["study:lesson-hint:nome-label","study:lesson-hint:artigo"]);
+  expect(data.reviews).toHaveLength(2);
+  for(const row of data.reviews)expect(row).toMatchObject({version:0,reviewedAt:null,progress:null});
+  expect(learning.activities).toBeUndefined();
 });

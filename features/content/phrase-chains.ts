@@ -1,0 +1,11 @@
+import {grammarAnswerCorrect} from "./gramatica-ativa";
+import {familyPhraseChain} from "./family-phrase-chain";
+import {directionsPhraseChain} from "./directions-phrase-chain";
+import {explainDirectionsChain} from "./explain-directions-chain";
+import {routeDialogueChain} from "./route-dialogue-chain";
+import {workshopChains} from "./workshop-chains";
+import type {PhraseChainDefinition} from "./phrase-chain-types";
+export const phraseChains=[familyPhraseChain,directionsPhraseChain,explainDirectionsChain,routeDialogueChain,...workshopChains] as const;
+export const phraseChainFor=(key:string|null)=>phraseChains.find(chain=>chain.key===key);
+export const phraseChainById=(id:string)=>phraseChains.find(chain=>chain.id===id);
+export const checkPhrase=(chain:PhraseChainDefinition,index:number,answer:string)=>!!chain.steps[index]&&grammarAnswerCorrect(chain.steps[index].task,answer);

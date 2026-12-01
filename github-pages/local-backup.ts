@@ -1,4 +1,5 @@
 import {mergeWordSessions} from "../features/practice/word-learning-session";
+import {mergePhraseChains} from "../features/practice/phrase-chain-progress";
 import {mergePersonalDeck} from "../features/practice/personal-word-deck";
 import { z } from "zod";
 import { localLearningSchema, mergeLocalLearning, type LearningStore } from "./local-learning-store";
@@ -34,7 +35,8 @@ export function mergeBrowserData(a:ReturnType<typeof parseProfileData>,b:ReturnT
   }
   const wordSession=!a.learning.wordSession?b.learning.wordSession:!b.learning.wordSession||a.learning.wordSession.updatedAt>=b.learning.wordSession.updatedAt?a.learning.wordSession:b.learning.wordSession;
   const wordSessions=mergeWordSessions(a.learning.wordSessions,b.learning.wordSessions,a.learning.wordSession?[a.learning.wordSession]:[],b.learning.wordSession?[b.learning.wordSession]:[]);
-  const learning={...a.learning,...(a.learning.viewedWordIds||b.learning.viewedWordIds?{viewedWordIds:[...new Set([...(a.learning.viewedWordIds??[]),...(b.learning.viewedWordIds??[])])]}:{}),...(wordSessions.length?{wordSessions}:{}),...(a.learning.wordDeck||b.learning.wordDeck?{wordDeck:mergePersonalDeck(a.learning.wordDeck,b.learning.wordDeck)}:{}),...(wordSession?{wordSession}:{}),activities,lastTopicId:a.learning.lastTopicId??b.learning.lastTopicId,feelings:{...a.learning.feelings,viewed:[...new Set([...a.learning.feelings.viewed,...b.learning.feelings.viewed])],practised:a.learning.feelings.practised||b.learning.feelings.practised,repeated:a.learning.feelings.repeated||b.learning.feelings.repeated}};
+  const phraseChains=a.learning.phraseChains||b.learning.phraseChains?mergePhraseChains(a.learning.phraseChains,b.learning.phraseChains):undefined;
+  const learning={...a.learning,...(phraseChains?{phraseChains}:{}),...(a.learning.viewedWordIds||b.learning.viewedWordIds?{viewedWordIds:[...new Set([...(a.learning.viewedWordIds??[]),...(b.learning.viewedWordIds??[])])]}:{}),...(wordSessions.length?{wordSessions}:{}),...(a.learning.wordDeck||b.learning.wordDeck?{wordDeck:mergePersonalDeck(a.learning.wordDeck,b.learning.wordDeck)}:{}),...(wordSession?{wordSession}:{}),activities,lastTopicId:a.learning.lastTopicId??b.learning.lastTopicId,feelings:{...a.learning.feelings,viewed:[...new Set([...a.learning.feelings.viewed,...b.learning.feelings.viewed])],practised:a.learning.feelings.practised||b.learning.feelings.practised,repeated:a.learning.feelings.repeated||b.learning.feelings.repeated}};
   return parseProfileData({version:1,plan:mergePracticePlanProgress(a.plan,b.plan),cards:[...cards.values()],learning});
 }
 const pendingKey=(id:string)=>`tempo-react:pending-import:${id}:v1`;

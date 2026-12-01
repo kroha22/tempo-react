@@ -37,7 +37,7 @@ test("saving an existing word adds lesson provenance without changing its ID or 
   expect(after.sources).toHaveLength(2);expect(after.sources[1]).toMatchObject({studyItemId:id,sourceType:"lesson",sourceId:"lesson:ga1:identity-and-origin",sourceContextId:"unit:ga1:u01"});
   cleanup();open();expect(await screen.findByRole("button",{name:"Уже в карточках ✓"})).toBeDisabled();expect((await data.read()).items).toHaveLength(1);
 });
-test("new reading fragments persist with translation and appear in the shared library and SRS",async()=>{
+test("an enriched reading identity keeps JSON and SRS and shows its noun forms and example",async()=>{
   const data=store();deactivate=activateLocalTransport(createLocalLearningApi(data));
   open("característica");fireEvent.click(await screen.findByRole("button",{name:"В карточки"}));
   await screen.findByRole("button",{name:"Уже в карточках ✓"});
@@ -48,8 +48,9 @@ test("new reading fragments persist with translation and appear in the shared li
   expect(studyReviewCardById.get(saved.items[0].studyItemId)?.units).toContain(1);
   cleanup();render(<GrammarCourse slug="saved"/>);
   expect(screen.getByRole("heading",{name:"Мои карточки из уроков"})).toBeInTheDocument();
-  fireEvent.click(await screen.findByRole("button",{name:/Показать перевод: característica/}));
-  expect(screen.getAllByText("характеристика; признак").length).toBeGreaterThan(0);
+  fireEvent.click(await screen.findByRole("button",{name:"Показать перевод: a característica — as características"}));
+  expect(screen.getAllByText("Черта; характеристика").length).toBeGreaterThan(0);
+  expect(screen.getByText("Esta é uma característica da pessoa.")).toBeVisible();
   expect(screen.getByRole("link",{name:/К объяснению:/})).toHaveAttribute("href","/learning/gramatica-ativa/identity-and-origin/explanation");
 });
 test("failure retries the exact intent and rapid clicks produce one write",async()=>{

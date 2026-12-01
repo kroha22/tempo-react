@@ -5,12 +5,13 @@ import { cardSpeechLocales, chooseSpeechVoice, defaultSpeechSettings, speechLang
 import styles from "./card-speech.module.css";
 import { finishCardSpeech, startCardSpeech, stopCardSpeech } from "../speech-playback";
 
-export function CardSpeechButton({ text, label = "Послушать", disabled = false, children,announceText=true }: { text: string; label?: string; disabled?: boolean; children?:ReactNode;announceText?:boolean }) {
+export function CardSpeechButton({ text, label = "Послушать", disabled = false, children,announceText=true,requiredLocale,onPlaybackStart }: { text: string; label?: string; disabled?: boolean; children?:ReactNode;announceText?:boolean;requiredLocale?:"pt-PT";onPlaybackStart?:()=>void }) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "ready" | "unsupported">("loading");
   const storedSettings = JSON.parse(useSyncExternalStore(subscribeSpeechSettings, speechSettingsSnapshot, () => defaultSpeechSettings)) as { language: string; voice: string };
   const settings = cardSpeechLocales.some((locale) => speechLanguage(locale) === speechLanguage(storedSettings.language)) ? storedSettings : JSON.parse(defaultSpeechSettings) as { language: string; voice: string };
-  const voice = chooseSpeechVoice(voices, settings.language, settings.voice);
+  const eligible=(rows:SpeechSynthesisVoice[])=>requiredLocale?rows.filter(row=>row.lang.replace("_","-").toLowerCase()===requiredLocale.toLowerCase()):rows;
+  const voice = chooseSpeechVoice(eligible(voices), requiredLocale??settings.language, requiredLocale?"":settings.voice);
   const language = speechLanguage(settings.language);
   const voiceKey = voice ? speechVoiceKey(voice) : "";
   const playbackKey = `${text}|${language}|${voiceKey}`;
@@ -60,7 +61,7 @@ export function CardSpeechButton({ text, label = "Послушать", disabled 
 
   function speak(spokenText = text) {
     const synth = window.speechSynthesis;
-    const currentVoice = chooseSpeechVoice(synth.getVoices(), settings.language, settings.voice);
+    const currentVoice = chooseSpeechVoice(eligible(synth.getVoices()), requiredLocale??settings.language, requiredLocale?"":settings.voice);
     if (!currentVoice) {
       setMessage("Выбранный голос недоступен. Выберите другой голос или язык.");
       return;
@@ -75,6 +76,9 @@ export function CardSpeechButton({ text, label = "Послушать", disabled 
     utterance.current = next;
     setMessage("");
     setSpeaking(playbackKey);
+    next.onstart = () => {
+      if (utterance.current === next) onPlaybackStart?.();
+    };
     next.onend = () => {
       finishCardSpeech(next);
       if (utterance.current !== next) return;
@@ -100,6 +104,6 @@ export function CardSpeechButton({ text, label = "Послушать", disabled 
     <button type="button" className={`${styles.button} ${styles.icon}`} disabled={disabled || catalogueStatus !== "ready" || !voice} aria-busy={speaking === playbackKey} title="Послушать" onClick={() => speak()} aria-label={announceText?`${label}: ${text}`:label}>
       {children??<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4 6 8H3v8h3l5 4V4Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>}
     </button>
-    <span className={styles.message} role="status">{message || (catalogueStatus === "loading" ? "Загружаем голоса устройства…" : !voice && "Голос недоступен. Нажмите значок помощи с озвучкой.")}</span>
+    <span className={styles.message} role="status">{message || (catalogueStatus === "loading" ? "Загружаем голоса устройства…" : !voice && (requiredLocale?"Для этого задания нужен голос pt-PT. Доступен текстовый режим с помощью.":"Голос недоступен. Нажмите значок помощи с озвучкой."))}</span>
   </div>;
 }

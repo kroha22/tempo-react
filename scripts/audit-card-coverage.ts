@@ -17,7 +17,7 @@ import {foodProductWords,foodPreferenceCard} from "../features/content/food-card
 import {bodyCardWords} from "../features/content/body-cards.ts";
 import {homeCardWords} from "../features/content/home-cards.ts";
 import {professionWords} from "../features/content/identity.ts";
-import {supplementaryLessonHint} from "../features/content/lesson-hint-card-links.ts";
+import {supplementaryLessonHintChoices} from "../features/content/lesson-hint-card-links.ts";
 
 // Static authored data only: never opens profiles, IndexedDB, progress or backups.
 const rows=([false,true] as const).flatMap(child=>(["library","browse"] as const).flatMap(catalog=>
@@ -36,8 +36,8 @@ const hints=Object.entries({grammar:grammarReadingGlossary,introduction:introduc
     :owner==="food"?(["gostar","gostar de","gosto de","gostas de","gosta de"].includes(form)?foodPreferenceCard:foodProductWords.find(word=>[word.noun.lemma,word.noun.plural].includes(form)))
     :owner==="body"?bodyCardWords.find(word=>word.noun?[word.noun.lemma,word.noun.plural].includes(form):word.forms.split(" / ").includes(form))
     :owner==="home"?homeCardWords.find(word=>word.display.type==="noun"?[word.display.lemma,word.display.plural].includes(form):word.key==="onde-esta"?form==="onde está":word.pt.toLocaleLowerCase("pt-PT")===form):undefined;
-  const extra=owner==="family"||owner==="food"?supplementaryLessonHint(owner,pt):undefined;
-  const choices=["family","food","body","home"].includes(owner)?choice?[choice]:extra?[extra]:[]:readingCardChoices(pt);
+  const extra=owner!=="grammar"?supplementaryLessonHintChoices(owner as "introduction"|"family"|"food"|"body"|"home",pt):[];
+  const choices=owner==="grammar"?readingCardChoices(pt):choice?[choice]:extra;
   const ready=choices.filter(choice=>studyReviewCardById.has(choice.studyItemId));
   return {owner,pt,ru,status:ready.length===choices.length&&ready.length>0?"available":"missing-save",targetIds:choices.map(choice=>choice.studyItemId)};
 }));

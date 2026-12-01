@@ -107,7 +107,7 @@ for(const [index,batch] of Array.from({length:Math.ceil(topics.length/topicBatch
     const visibleSets=await dialog.locator("button[data-word-set-id]").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("data-word-set-id"))).then(ids=>ids.sort());
     expect(expectedSets.length).toBeGreaterThan(0);expect(visibleSets).toEqual(expectedSets);
     await expect(dialog.locator("[data-collection-id]")).toHaveCount(0);
-    await expect(page.locator('nav[aria-label="Разделы Tempo"] a[aria-current="page"]')).toHaveText("Учить слова");
+    await expect(dialog.getByRole("navigation",{name:"Разделы Tempo",exact:true}).locator('a[aria-current="page"]')).toHaveText("Слова");
     await expectNoOverflow(page);await page.goto("#/learning/topics");
   }
   const after=await exportBackup(page);expect(after.learning).toEqual(before.learning);expect(after.browser).toEqual(before.browser);

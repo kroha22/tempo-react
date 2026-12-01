@@ -16,9 +16,11 @@ import {WordLearningReturn} from "../features/practice/WordLearningEntry";
 import {LearningReturnOrigin} from "../features/practice/LearningReturnOrigin";
 import Flashcards from "../features/cards/components/Flashcards";
 import "../shared/ui/tempo-appearance.css";
+import "../shared/ui/learning-navigation.css";
+import {LearningNavigation} from "./LearningNavigation";
 
 export function Demo() {
-  return <div className="tempo-appearance"><ProfileManager>{profile=><ProfileDemo profile={profile}/>}</ProfileManager></div>;
+  return <div className="tempo-appearance"><ProfileManager>{profile=><LearningNavigation profile={profile}/>}</ProfileManager></div>;
 }
 
 // Existing unprofiled entry is retained only for focused legacy integration tests.

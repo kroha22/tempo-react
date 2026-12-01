@@ -1,4 +1,5 @@
 "use client";
+import {PersonalCardSources} from "../cards/saved-items/PersonalCardSources";
 import {useRef,useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {EnsureQueryScope,useQueryScope} from "../../shared/query/SessionQueryBoundary";
@@ -122,6 +123,7 @@ function Review(){
     {!loading&&!loadError&&(filter==="all"?<div className={styles.grid}>{rows.map(row=><button type="button" className={styles.pack} key={row.id} onClick={()=>{setPinned(row);setFlipped(false);setFilter("due");}}><strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button>)}</div>:active?<>
       <button type="button" className={styles.reviewCard} aria-label="Показать ответ" aria-expanded={flipped} disabled={busy||error} onClick={()=>{setPinned(active);setFlipped(true);}}><strong lang="pt-PT">{active.front}</strong>{flipped&&<span>{active.back}</span>}</button><CardSpeechButton text={active.front}/>
       {flipped&&<div className={styles.grades} aria-label="Как вспомнилось?">{["Не знаю","Сложно","Помню","Легко"].map((label,index)=><button type="button" key={label} disabled={busy||error} onClick={()=>rate(index as ReviewGrade)}>{label}<small>{intervalLabel(predicted(active,index as ReviewGrade).interval)}</small></button>)}</div>}
+      <PersonalCardSources word={active}/>
       {busy&&<p role="status">Сохраняем…</p>}
     </>:<p role="status">{filter==="errors"?"Трудные слова разобраны":rows.length?"На сегодня всё":"Добавляй слова из тем или игр"}</p>)}
     {!loading&&!loadError&&!active&&filter!=="all"&&reviewed>0&&<p>Повторено карточек: {reviewed}</p>}

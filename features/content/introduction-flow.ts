@@ -9,6 +9,7 @@ export type IntroductionPhase=typeof introductionPhases[number];
 export const introductionHref=(phase:IntroductionPhase="explanation",related?:string)=>`/learning/introduction?phase=${phase}${related?`&related=${encodeURIComponent(related)}`:""}`;
 export const introductionFamilyHref=(related?:string)=>`${introductionHref("practice",related)}&activity=family`;
 export const introductionCards=legacyCardGroups.find(group=>group.id==="intro")!;
+export const introductionFamilySource={id:"lesson:introduction:family-bridge",title:"Представить близкого",href:introductionFamilyHref()};
 export const introductionExplanation=[
   {pt:"Posso cumprimentar outra pessoa, dizer o meu nome e perguntar o nome e a origem dela.",ru:"Я могу поздороваться, назвать своё имя и спросить имя и происхождение собеседника."},
   {pt:"Para dizer o nome, uso «Chamo-me…». Para falar da origem ou da profissão, uso SER: «Sou de Portugal. Sou estudante.».",ru:"Чтобы назвать имя, использую готовую формулу Chamo-me… — «Меня зовут…». Для происхождения или профессии использую SER: Sou de Portugal — «Я из Португалии»; Sou estudante — «Я учащийся / учащаяся»."},

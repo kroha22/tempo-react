@@ -12,6 +12,7 @@ import {EverydayLesson} from "./EverydayLesson";
 import {UsagePractice} from "./UsagePractice";
 import {VocabularyWriting} from "./VocabularyWriting";
 import {LegacyLessonLink} from "./LegacyLessonLink";
+import {WorkshopTopicLinks} from "./WorkshopPathLinks";
 import {RelatedLearningNavigation} from "./RelatedLearningNavigation";
 import {useProfileLearning} from "./profile-learning";
 import {usePracticePlan} from "./plan/PracticePlanContext";
@@ -40,6 +41,7 @@ function Flow({topic,phase,related,renderRelated,onBack}:{topic:FoodCardTopic;ph
     <div hidden={!!related}>
       {onBack?<button type="button" onClick={onBack}>← Назад</button>:<LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>}
       <h1>Еда и предпочтения</h1><p>Узнайте продукты, расскажите о предпочтениях и повторите выбранные карточки. Результаты разных заданий сохраняются отдельно.</p>
+      <WorkshopTopicLinks block="B05"/>
       <nav className={styles.nav} aria-label="Разделы еды">{foodFlowTopics.map(id=><LegacyLessonLink key={id} current={topic===id} href={foodFlowHref(id)}>{foodFlowTitles[id]}</LegacyLessonLink>)}</nav>
       <nav className={styles.nav} aria-label="Шаги флоу еды">{foodFlowPhases.map((id,i)=><LegacyLessonLink key={id} current={phase===id} href={foodFlowHref(topic,id)}>{i+1} · {titles[id]}</LegacyLessonLink>)}</nav>
       <h2 ref={heading} tabIndex={-1}>{foodFlowTitles[topic]} · {titles[phase]}</h2>

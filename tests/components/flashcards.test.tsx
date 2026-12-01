@@ -129,15 +129,16 @@ describe("card review through the HTTP boundary", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Показать перевод" })).toBeEnabled());
   });
 
-  it("opens the unified cards page with one h1 and search from its toolbar", async () => {
-    vi.stubGlobal("fetch", vi.fn((url: unknown) => Promise.resolve(String(url).includes("study-items") ? json({ items: [], sources: [] }) : json({ progress: [] }))));
-    render(<CardsPage />);
-    expect(screen.getByRole("dialog",{name:"Учить слова"})).toBeVisible();
+  it("opens personal cards with one h1, sources and the existing decks as separate views", async () => {
+    vi.stubGlobal("fetch", vi.fn((url: unknown) => Promise.resolve(String(url).includes("study-items") ? json({ items: [], sources: [] }) : String(url).includes("study-reviews")?json({cards:[],serverNow:Date.now()}):json({ progress: [] }))));
+    render(await CardsPage());
+    expect(screen.queryByRole("dialog",{name:"Учить слова"})).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.queryByRole("button",{name:"Колоды"})).not.toBeInTheDocument();
-    expect(screen.queryByRole("searchbox",{name:"Найти подборку"})).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button",{name:"Поиск подборок"}));
-    expect(screen.getByRole("searchbox",{name:"Найти подборку"})).toBeVisible();
+    expect(screen.getByRole("link",{name:"Слова"})).toHaveAttribute("href","/learning/quick-words");
+    await userEvent.click(screen.getByRole("button",{name:"Источники"}));
+    expect(screen.getByRole("heading",{name:"Сохранённые из уроков"})).toBeVisible();
+    await userEvent.click(screen.getByRole("button",{name:"Готовые колоды"}));
+    expect(screen.getByRole("button",{name:"Открыть колоду «1 000 глаголов»"})).toBeVisible();
   });
 
   it("offers the separate basic-word deck without loading verb progress", async () => {

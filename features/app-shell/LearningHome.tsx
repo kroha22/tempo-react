@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { presentationModeParam, routeModeHref, type PresentationMode } from "@/features/learning/presentation-mode";
+import {learningAreas} from "../learning/navigation";
 
-const actions = [
+const actions=learningAreas.map(area=>({...area,title:area.label,icon:area.id==="lessons"?"Aa":area.id==="words"?"PT":"↺",copy:area.id==="lessons"?"Мой план, объяснения и общие задания":area.id==="words"?"Наборы слов и разные виды практики":"Личная колода, повторение и источники",primary:area.id==="lessons"}));
+const additionalActions = [
+  { href: "/learning/workshop", icon: "PT", title: "Понимаем слова и строим фразы", copy: "Знакомые слова, формы и практические ситуации", primary: false },
   { href: "/learning/gramatica-ativa", icon: "Aa", title: "Gramática Ativa 1", copy: "Уроки 1–11 и 18–23 · слова в карточки и практика", primary: false },
-  { href: "/learning/route", icon: "→", title: "Продолжить учиться", copy: "Вернуться к разделу «Я и пространство»", primary: true },
   { href: "/learning/topics/ser-estar", icon: "◎", title: "Разобраться в теме", copy: "Понятные объяснения и примеры", primary: false },
   { href: "/learning/errors", icon: "↺", title: "Повторить сложное", copy: "Ещё раз пройти то, что пока не получается", primary: false },
   { href: "/learning/conjugation", icon: "◇", title: "Формы глаголов", copy: "Повторить глаголы, которые встретились в уроках", primary: false },
@@ -34,6 +36,7 @@ export function LearningHome({ mode = "adult" }: { mode?: PresentationMode }) {
           </Link>
         ))}
       </div>
+      <details><summary>Ещё материалы</summary><div className="learning-home__grid">{additionalActions.map(action=><Link className="learning-action" key={action.href} href={`${action.href}${presentationModeParam(mode)}`}><span className="learning-action__icon" aria-hidden="true">{action.icon}</span><span><b>{action.title}</b><small>{action.copy}</small></span></Link>)}</div></details>
       <aside className="unit-preview" aria-label="Текущий раздел">
         <div><span>{isKingdoms ? "Детский маршрут" : "Сейчас изучаем"}</span><h2>Я и пространство</h2></div>
         <p>{isKingdoms ? "6 коротких уроков · в конце — детское задание «Новая комната»" : "6 коротких уроков · в конце — задание «Новая комната»"}</p>
