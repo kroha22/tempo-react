@@ -1,4 +1,5 @@
 "use client";
+import {PhraseContinuationLinks} from "../../practice/PhraseContinuationLinks";
 import {useMemo} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useQueryScope} from "@/shared/query/SessionQueryBoundary";
@@ -59,6 +60,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
     <p><LegacyLessonLink href="/learning/workshop">Понимаем слова и строим фразы →</LegacyLessonLink></p>
     <header className={styles.intro} data-ui-surface><h1 tabIndex={-1}>Общий план</h1>{progress.status!=="unavailable"&&<small>Базовые занятия · {completed}/{total}</small>}</header>
     {next&&nextSource&&continueHref&&<article className={styles.continue} data-route-block={nextBlock?.key}><span>{next.kind==="words"?"Продолжить слова":next.state==="active"?"Продолжить начатое":next.state==="review"?"Повторить занятие":"Следующее занятие"}</span><h2>{nextSource.title}</h2><LegacyLessonLink className={styles.primary} href={continueHref}>{next.kind==="words"?"Продолжить слова →":next.state==="active"?"Продолжить урок →":"Начать занятие →"}</LegacyLessonLink>{next.kind!=="words"&&nextSource.explanationHref&&<LegacyLessonLink className={styles.secondary} href={nextSource.explanationHref}>Сначала прочитать объяснение →</LegacyLessonLink>}</article>}
+    <PhraseContinuationLinks/>
     {progress.status==="complete"&&<p role="status">Базовые занятия пройдены. Можно повторить материал или перейти к дополнительным занятиям.</p>}
     {query.isPending&&!practiceOnly&&!scope.blocked?<p role="status">Загружаем результаты…</p>:progress.status==="unavailable"&&<div role="alert"><p>Не удалось прочитать все результаты. Сохранения не изменены; материалы можно открыть ниже.</p><button type="button" onClick={()=>{if(scope.blocked)scope.retryAccess();else if(!practiceOnly)void query.refetch();practice?.retry();}}>Повторить загрузку результатов</button></div>}
     <LegacyLessonLink className={styles.wordsEntry} href="/learning/quick-words"><strong>Слова и повторение</strong><span aria-hidden="true">→</span></LegacyLessonLink>

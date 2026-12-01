@@ -13,18 +13,18 @@ import {PhraseChainDialogue} from "./PhraseChainDialogue";
 import {PhraseChainStimulus} from "./PhraseChainStimulus";
 import {PhraseChainRemediation} from "./PhraseChainRemediation";
 import {WorkshopPathLinks} from "./WorkshopPathLinks";
+import {phraseAvailability} from "./phrase-continuation";
 
-export function PhraseChainPractice({chain,onBack}:{chain:PhraseChainDefinition;onBack:()=>void}){return <EnsureQueryScope><Chain key={chain.id} chain={chain} onBack={onBack}/></EnsureQueryScope>;}
-function Chain({chain,onBack}:{chain:PhraseChainDefinition;onBack:()=>void}){
+export function PhraseChainPractice({chain,onBack,reviewRequested=false}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested?:boolean}){return <EnsureQueryScope><Chain key={`${chain.id}:${reviewRequested}`} chain={chain} onBack={onBack} reviewRequested={reviewRequested}/></EnsureQueryScope>;}
+function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested:boolean}){
   const learner=useProfileLearning(),visible=useContext(LearningViewVisible);
   const [demo,setDemo]=useState<PhraseRun>(),[pending,setPending]=useState<PhraseRun>();
   const [heard,setHeard]=useState(""),[clock,setClock]=useState(()=>Date.now());
-  const prerequisites=chain.unlockAfter?.chainIds.map(id=>{const progress=learner?.learning.phraseChains?.find(row=>row.chainId===id);const completed=progress?.best??progress?.current;return completed?.phase==="summary"?completed.updatedAt:undefined;})??[];
-  const unlockAt=chain.unlockAfter&&prerequisites.every(value=>value!==undefined)?Math.max(...prerequisites as number[])+chain.unlockAfter.delayMs:undefined;
-  const unlocked=!chain.unlockAfter||unlockAt!==undefined&&clock>=unlockAt;
+  const [reviewBlocked,setReviewBlocked]=useState(false);
+  const {ready:unlocked,at:unlockAt}=phraseAvailability(chain,learner?.learning.phraseChains,clock);
   const saved=learner?.learning.phraseChains?.find(row=>row.chainId===chain.id);
   const unsaved=pending&&JSON.stringify(saved?.current)!==JSON.stringify(pending)?pending:undefined;
-  const run=unsaved??(learner?saved?.current:demo),blocked=!!unsaved||!!learner?.savingError;
+  const run=unsaved??(learner?saved?.current:demo),baseBlocked=!!unsaved||!!learner?.savingError,blocked=baseBlocked||reviewBlocked;
   const input=useRef<HTMLInputElement>(null),heading=useRef<HTMLHeadingElement>(null),id=useId();
   const caret=useRef<number|null>(null);
   const vocabularySets=useMemo(()=>phraseChainWordSets(chain,learner?.profile.child??false),[learner?.profile.child,chain]);
@@ -41,6 +41,7 @@ function Chain({chain,onBack}:{chain:PhraseChainDefinition;onBack:()=>void}){
   function start(){if(!blocked&&unlocked)save(startPhraseRun(`phrase-run:${crypto.randomUUID()}`,Math.max(Date.now(),(run?.updatedAt??-1)+1),chain));}
   function leave(){if(run?.phase==="practice"&&!row?.done&&!act({type:"help",help:"source"}))return;onBack();}
   const vocabulary=<details><summary>Слова для цепочки · {chain.words.length}</summary><ul className="phrase-chain-words">{vocabularySets.map(({word,set})=><li key={word.id}><strong lang="pt-PT">{word.label}{word.noun&&` — ${word.noun.pluralArticle} ${word.noun.plural}`}</strong><span>{word.translation}</span><SaveWordSet set={{...set,words:[word]}} additionalSource={chain.source}/></li>)}</ul></details>;
+  if(reviewRequested)return <section className="shared-word-practice phrase-chain" aria-label={chain.region}><h1 ref={heading} tabIndex={-1}>{chain.title} · повтор</h1><p>Здесь повторяются ошибки и открытая помощь из завершённой попытки. Полный проход сохраняется отдельно.</p><PhraseChainRemediation chain={chain} run={run?.phase==="summary"?run:saved?.best} autoOpen blocked={baseBlocked} onBlockedChange={setReviewBlocked}/><p><LegacyLessonLink href={chain.source.href} onFollow={()=>!blocked}>К полной цепочке →</LegacyLessonLink></p><button type="button" className="learning-source-back" disabled={blocked} onClick={onBack}>Вернуться к источнику</button></section>;
   return <section className="shared-word-practice phrase-chain" aria-label={chain.region}>
     <h1 ref={heading} tabIndex={-1}>{chain.title}</h1>
     {!run&&<><p>{chain.canDo}</p><p>{chain.prerequisites}</p><WorkshopPathLinks chain={chain} blocked={blocked}/>
@@ -73,7 +74,7 @@ function Chain({chain,onBack}:{chain:PhraseChainDefinition;onBack:()=>void}){
     {run?.phase==="summary"&&<div aria-label="Результат цепочки" className="phrase-chain-summary"><h2>{chain.summaryTitle??"Цепочка завершена"}</h2><Counts run={run} chain={chain}/><PhraseChainDialogue chain={chain} run={run}/>
       {saved?.best&&<details><summary>Лучший полный проход</summary><Counts run={saved.best} chain={chain}/></details>}
       <p>Это результат этой цепочки. Он не завершает другие уроки и не меняет повторение карточек.</p><WorkshopPathLinks chain={chain} summary blocked={blocked}/>{vocabulary}
-      {chain.key==="workshop-saber"&&<PhraseChainRemediation key={run.id} chain={chain} run={run}/>}<button type="button" disabled={blocked||!unlocked} onClick={start}>Повторить цепочку</button></div>}
+      <PhraseChainRemediation key={run.id} chain={chain} run={run} blocked={baseBlocked} onBlockedChange={setReviewBlocked}/><button type="button" disabled={blocked||!unlocked} onClick={start}>Повторить цепочку</button></div>}
     {unsaved&&<p role="alert">Попытка ещё не сохранена. Поле и шаг сохранены на экране. <button type="button" onClick={()=>save(unsaved)}>Сохранить попытку ещё раз</button></p>}
     {!learner&&<p>Пробная попытка: постоянное сохранение доступно в локальном профиле.</p>}
     <p><button className="learning-source-back" type="button" onClick={leave} disabled={blocked}>Вернуться к источнику</button></p>

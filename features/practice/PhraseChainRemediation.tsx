@@ -1,15 +1,47 @@
 "use client";
-import {useState,useId} from "react";
+import {useState,useId,useRef,useLayoutEffect,useContext} from "react";
 import type {PhraseChainDefinition} from "../content/phrase-chain-types";
-import {checkPhrase} from "../content/phrase-chains";
-import type {PhraseRun} from "./phrase-chain-progress";
-/** Local warm-up derived from saved evidence. Never rewrites a completed run or SRS. */
-export function PhraseChainRemediation({chain,run}:{chain:PhraseChainDefinition;run:PhraseRun}){
- const indices=run.rows.flatMap((row,i)=>row.wrong||row.help.length?[i]:[]);
- const [opened,setOpened]=useState(false),[at,setAt]=useState(0),[answer,setAnswer]=useState(""),[checked,setChecked]=useState(false),[model,setModel]=useState(false),id=useId();
- if(!indices.length)return null;
- if(!opened)return <button type="button" onClick={()=>setOpened(true)}>Повторить слабые места · {indices.length}</button>;
- const index=indices[at];if(index===undefined)return <p role="status">Слабые места повторены. Это разминка; новый полный проход сохраняется отдельно.</p>;
- const okay=checked&&checkPhrase(chain,index,answer),step=chain.steps[index];
- return <section className="workshop-stimulus" aria-label="Повтор слабых мест"><p>{at+1} / {indices.length} · разминка не меняет сохранённый результат. После перезагрузки список доступен снова, без сохранения шага разминки.</p><p>{step.task.prompt}</p><form onSubmit={event=>{event.preventDefault();if(okay){setAt(at+1);setAnswer("");setChecked(false);setModel(false);}else setChecked(true);}}><label htmlFor={id}>Ответ для повтора</label><input id={id} value={answer} maxLength={300} onChange={event=>{setAnswer(event.target.value);setChecked(false);}}/><button type="submit" disabled={!answer.trim()}>{okay?"Дальше в повторе":"Проверить повтор"}</button></form>{checked&&<p role="status">{okay?"Верно!":step.task.explanation}</p>}<button type="button" onClick={()=>setModel(true)}>Посмотреть ответ для повтора</button>{model&&<p lang="pt-PT">{step.task.answers[0]}</p>}</section>;
+import type {PhraseRun,PhraseAction} from "./phrase-chain-progress";
+import {startPhraseReview,changePhraseReview,mergePhraseReviews,weakPhraseIndices,phraseReviewCounts,type PhraseReview} from "./phrase-review-progress";
+import {useProfileLearning} from "./profile-learning";
+import {LearningViewVisible} from "./LearningViewVisibility";
+import {PhraseChainStimulus} from "./PhraseChainStimulus";
+
+/** A separate saved practice. Original current/best and card schedules are read-only. */
+export function PhraseChainRemediation({chain,run:source,autoOpen=false,blocked:outerBlocked=false,onBlockedChange}:{chain:PhraseChainDefinition;run?:PhraseRun;autoOpen?:boolean;blocked?:boolean;onBlockedChange?:(blocked:boolean)=>void}){
+ const learner=useProfileLearning(),visible=useContext(LearningViewVisible),stored=learner?.learning.phraseReviews?.find(row=>row.chainId===chain.id);
+ const [opened,setOpened]=useState(autoOpen&&!!stored),[demo,setDemo]=useState<PhraseReview>(),[pending,setPending]=useState<PhraseReview>(),[heard,setHeard]=useState("");
+ const unsaved=pending&&JSON.stringify(stored)!==JSON.stringify(pending)?pending:undefined;
+ const hasUnsaved=!!unsaved;
+ const run=unsaved??(learner?stored:demo),blocked=!!unsaved||outerBlocked||!!learner?.savingError;
+ const input=useRef<HTMLInputElement>(null),caret=useRef<number|null>(null),id=useId();
+ useLayoutEffect(()=>{onBlockedChange?.(hasUnsaved);return ()=>onBlockedChange?.(false);},[hasUnsaved,onBlockedChange]);
+ useLayoutEffect(()=>{if(opened&&visible)input.current?.focus({preventScroll:true});},[opened,run?.id,run?.index,visible]);
+ useLayoutEffect(()=>{if(caret.current!==null){const at=caret.current;caret.current=null;input.current?.setSelectionRange(at,at);}},[run?.revision]);
+ const indices=source?.phase==="summary"?weakPhraseIndices(source):[];
+ function save(next:PhraseReview){if(!learner){setDemo(next);return true;}const okay=learner.update(current=>({...current,phraseReviews:mergePhraseReviews(current.phraseReviews,[next])}));setPending(okay?undefined:next);return okay;}
+ function start(){if(blocked||!source)return;const next=startPhraseReview(chain,source,`phrase-review:${crypto.randomUUID()}`,Math.max(Date.now(),(run?.updatedAt??-1)+1));if(next){setOpened(true);save(next);}}
+ function act(action:PhraseAction){if(!run||blocked)return false;return save(changePhraseReview(run,action,Date.now()));}
+ if(!indices.length&&!run)return null;
+ if(!opened)return <button type="button" disabled={blocked} onClick={()=>{if(run?.phase==="practice"||!indices.length)setOpened(true);else start();}}>{run?.phase==="practice"?`Продолжить повтор слабых мест · ${run.index+1}/${run.indices.length}`:indices.length?`Повторить слабые места · ${indices.length}`:"Посмотреть итог повтора"}</button>;
+ if(!run)return null;
+ const row=run.rows[run.index],step=chain.steps[run.indices[run.index]],unheard=step.stimulus?.kind==="audio"&&!row.done&&heard!==`${run.id}:${run.index}`&&!row.help.length,counts=phraseReviewCounts(run);
+ return <section className="workshop-stimulus" aria-label="Повтор слабых мест">
+  <p>Отдельный повтор: полный проход и карточки не меняются. {learner?"Ввод, помощь и шаг сохраняются в этом профиле.":"Пробный повтор без постоянного сохранения."}</p>
+  {run.phase==="summary"?<><p role="status">Слабые места повторены.</p><ul><li>С первой попытки без открытой помощи: {counts.independent} / {counts.total}</li><li>С открытой помощью: {counts.helped}</li><li>Исправлено после ошибки: {counts.corrected}</li></ul>{!!indices.length&&<button type="button" disabled={blocked} onClick={start}>Начать новый повтор слабых мест</button>}</>:<>
+   <p>{run.index+1} / {run.indices.length} · задание {run.indices[run.index]+1} исходной цепочки</p>
+   {step.dialogue&&<div aria-label="Контекст диалога для повтора"><p>{chain.dialogue?.scenes.find(scene=>scene.id===step.dialogue?.sceneId)?.context}</p><p>Твоя роль: {step.dialogue.speaker}</p>{step.dialogue.before?.map((line,i)=><p key={i}><strong>{line.speaker}: </strong><span lang="pt-PT">{line.pt}</span></p>)}</div>}
+   <PhraseChainStimulus step={step} row={row} blocked={blocked||!visible} onSupport={()=>act({type:"help",help:"source"})} onHeard={()=>setHeard(`${run.id}:${run.index}`)}/>
+   <p id={`${id}-prompt`}>{step.task.prompt}</p>
+   <form onSubmit={event=>{event.preventDefault();if(!unheard)act({type:row.done?"next":"check"});}}>
+    <label htmlFor={id}>Ответ для повтора</label><input ref={input} id={id} lang="pt-PT" value={row.answer} maxLength={300} disabled={blocked} readOnly={row.done} aria-describedby={`${id}-prompt ${id}-feedback`} onChange={event=>act({type:"answer",answer:event.target.value})} autoComplete="off" autoCapitalize="none" spellCheck={false}/>
+    <div className="phrase-chain-tools">{chain.accents.map(accent=><button type="button" key={accent} disabled={blocked||row.done} aria-label={`Вставить ${accent} в повтор`} onPointerDown={event=>event.preventDefault()} onClick={()=>{const start=input.current?.selectionStart??row.answer.length,end=input.current?.selectionEnd??start;caret.current=start+accent.length;if(!act({type:"answer",answer:row.answer.slice(0,start)+accent+row.answer.slice(end)}))caret.current=null;input.current?.focus();}}>{accent}</button>)}{!row.done&&<><button type="button" disabled={blocked} onClick={()=>act({type:"help",help:"clue"})}>Подсказка для повтора</button><button type="button" disabled={blocked} onClick={()=>act({type:"help",help:"model"})}>Посмотреть ответ для повтора</button>{step.english&&<button type="button" disabled={blocked} onClick={()=>act({type:"help",help:"source"})}>Английская опора для повтора</button>}</>}</div>
+    <div id={`${id}-feedback`} role="status" aria-label="Проверка повтора">{!blocked&&<>{row.checked&&<p>{row.done?"Верно!":step.task.explanation}</p>}{row.help.includes("clue")&&!row.done&&<p>{step.hint}</p>}{row.help.includes("model")&&!row.done&&<p lang="pt-PT">{step.task.answers[0]}</p>}{row.help.includes("source")&&step.english&&<p lang="en">{step.english}</p>}{row.help.length>0&&<small>Открытая помощь учтена отдельно в этом повторе.</small>}</>}</div>
+    {unheard&&<p>Сначала прослушай задание либо явно открой помощь.</p>}
+    <button type="submit" disabled={blocked||!!unheard||!row.answer.trim()}>{row.done?"Дальше в повторе":"Проверить повтор"}</button>
+   </form>
+  </>}
+  {unsaved&&<p role="alert">Повтор ещё не сохранён. <button type="button" onClick={()=>save(unsaved)}>Сохранить повтор ещё раз</button></p>}
+  {!autoOpen&&<button type="button" disabled={blocked} onClick={()=>setOpened(false)}>К результату цепочки</button>}
+ </section>;
 }
