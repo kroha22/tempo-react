@@ -11,6 +11,8 @@ export const pastFormWordIds=[...definitions.keys()];
 export const pastFormCardTarget=(wordId:string)=>{const choices=definitions.get(wordId);return choices?.length===1?choices[0].studyItemId:undefined;};
 export const pastFormMeaningResolutions=[...definitions].filter(([,choices])=>choices.length>1).map(([wordId,choices])=>({wordId,choices:choices.map(choice=>({studyItemId:choice.studyItemId,label:choice.label!})),reason:"Форма прошедшего времени не определяет значение. Первое явное значение продолжит прежнее расписание этой формы; другие не наследуют оценку."}));
 export const pastFormAuthoredUsages:readonly {studyItemId:string;key:string;example:{pt:string;ru:string}}[]=[
+  {studyItemId:"study:ga1:verb:saber:know-fact",key:"saber-know-fact",example:{pt:"Ontem soube que a escola estava fechada.",ru:"Вчера я узнал, что школа была закрыта."}},
+  {studyItemId:"study:ga1:verb:saber:know-how",key:"saber-know-how",example:{pt:"A Ana soube responder à pergunta.",ru:"Ана сумела ответить на вопрос."}},
   {
     "studyItemId": "study:ga1:verb:abrir:entry",
     "key": "ga1:verb:abrir:entry",

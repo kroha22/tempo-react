@@ -1,9 +1,13 @@
 import type {Example,StudyItem} from "./types.ts";
 type Meaning={key:string;lemma:string;ru:string;example:{pt:string;ru:string};note:string};
 type Target={studyItemId:string;label?:string};
-/** Only the 180 reviewed present-form IDs below are supported. Past and unknown IDs are excluded. */
+/** Only explicitly reviewed lemmas/persons below are supported. Past and unknown IDs are excluded. */
 export const presentFormPersons=["eu","tu","ele","nos","voces","eles"] as const;
 export const presentFormDefinitions:readonly {lemma:string;choices:readonly Target[]}[]=[
+  {lemma:"saber",choices:[
+    {studyItemId:"study:ga1:verb:saber:know-fact",label:"Знать факт"},
+    {studyItemId:"study:ga1:verb:saber:know-how",label:"Уметь · saber + infinitivo"},
+  ]},
   {
     "lemma": "abrir",
     "choices": [

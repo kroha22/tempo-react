@@ -33,12 +33,32 @@ beforeEach(()=>{
   release=activateLocalTransport(createLocalLearningApi(store));
 });
 afterEach(()=>release());
+it("saves both SABER senses explicitly from present and past sources into existing rated cards",async()=>{
+ const fact="study:ga1:verb:saber:know-fact",how="study:ga1:verb:saber:know-how";
+ data.items=[{studyItemId:fact,savedAt:123}];
+ data.reviews=[{studyItemId:fact,reviewItemId:`saved:${fact}`,version:3,reviewedAt:1000,progress:{cardId:`saved:${fact}`,due:9999999999999,interval:30,ease:2.5,repetitions:8,lapses:1,lastGrade:2}}];
+ const rated=structuredClone(data.reviews);
+ for(const tense of ["present","past","past"]){
+  const rawId=`tempo:form:saber:${tense}:eu`;
+  const source=wordLibraryFor(false).find(set=>set.words.some(word=>word.id===rawId))!;
+  render(<Learner><SaveWordSet set={{...source,words:source.words.filter(word=>word.id===rawId)}}/></Learner>);
+  expect(data.items).toHaveLength(tense==="present"?1:2);
+  if(tense==="past")expect(screen.getByText("Ontem soube que a escola estava fechada.")).toBeVisible();
+  await waitFor(()=>{for(const button of screen.getAllByRole("button"))if(button.textContent!=="В повторении ✓")expect(button).toBeEnabled();});
+  for(const button of screen.queryAllByRole("button",{name:"Добавить в повторение"})){fireEvent.click(button);await waitFor(()=>expect(button).toHaveTextContent("В повторении ✓"));}
+  await waitFor(()=>expect(data.items.map(row=>row.studyItemId).sort()).toEqual([fact,how].sort()));
+  cleanup();
+ }
+ expect(data.reviews.find(row=>row.studyItemId===fact)).toEqual(rated[0]);
+ expect(data.reviews.find(row=>row.studyItemId===how)?.progress).toBeNull();
+ expect(data.reviews).toHaveLength(2);
+});
 function oldDeck(due:number){return ratePersonalWord(enrollPersonalWord([],{wordId:raw,owner:"word",targetId:raw,front:"ficar",back:"оставаться, находиться"},pack.id,"old-mistake",1,true),`word:${raw}`,2,2,{cardId:`word:${raw}`,due,interval:30,ease:2.5,repetitions:5,lapses:2,lastGrade:2});}
 async function saveMeaning(label:string){const group=within(screen.getByRole("group",{name:/ficar · выбери значение/}));
   const title=group.getByText(label,{exact:true});const parent=title.closest("div")!;const button=within(parent).getByRole("button",{name:"Добавить в повторение"});await waitFor(()=>expect(button).toBeEnabled());fireEvent.click(button);await within(parent).findByRole("button",{name:"В повторении ✓"});}
 
-it("resolves all 80 IDs explicitly, with sixty-five authored meaning choices shared by both presentations",()=>{
-  expect(reviewedWordMeaningResolutions).toHaveLength(80);expect(new Set(reviewedWordMeaningResolutions.map(row=>row.wordId)).size).toBe(80);expect(reviewedWordMeaningResolutions.filter(row=>row.choices.length>1)).toHaveLength(65);
+it("resolves all 92 IDs explicitly, with seventy-seven authored meaning choices and unchanged audience boundaries",()=>{
+  expect(reviewedWordMeaningResolutions).toHaveLength(92);expect(new Set(reviewedWordMeaningResolutions.map(row=>row.wordId)).size).toBe(92);expect(reviewedWordMeaningResolutions.filter(row=>row.choices.length>1)).toHaveLength(77);
   expect(supplementaryWordMeanings).toHaveLength(15);expect(supplementaryWordStudyItems).toHaveLength(15);
   expect(reviewedWordMeaningResolutions.find(row=>row.wordId==="general-vocabulary:verb:ter")?.choices.map(choice=>choice.studyItemId)).toEqual(["study:ga1:verb:ter:entry"]);
   for(const row of reviewedWordMeaningResolutions){
