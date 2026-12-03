@@ -18,19 +18,21 @@ export const phraseRunSchema=runSchemaFor(familyPhraseChain);
 export type PhraseRun=z.infer<typeof phraseRunSchema>;
 const progressSchemaFor=(chain:PhraseChainDefinition)=>z.strictObject({chainId:z.literal(chain.id),version:z.literal(1),current:runSchemaFor(chain),best:runSchemaFor(chain).optional()}).refine(row=>!row.best||row.best.phase==="summary","Best phrase run must be complete");
 const progressSchemas=[progressSchemaFor(phraseChains[0]),...phraseChains.slice(1).map(progressSchemaFor)] as const;
-export const phraseChainsSchema=z.array(z.discriminatedUnion("chainId",progressSchemas)).max(20).refine(rows=>new Set(rows.map(row=>row.chainId)).size===rows.length);
+export const phraseChainsSchema=z.array(z.discriminatedUnion("chainId",progressSchemas)).max(phraseChains.length).refine(rows=>new Set(rows.map(row=>row.chainId)).size===rows.length);
 export type PhraseProgress=z.infer<typeof phraseChainsSchema>[number];
 export function startPhraseRun(id:string,now:number,chain:PhraseChainDefinition=familyPhraseChain):PhraseRun{return {id,startedAt:now,updatedAt:now,revision:0,phase:"practice",index:0,rows:chain.steps.map(()=>({answer:"",help:[],wrong:0,checked:false,done:false}))};}
 export function phraseCounts(run:PhraseRun,chain:PhraseChainDefinition=familyPhraseChain){
   const independent=(row:PhraseEvidence)=>row.done&&row.wrong===0&&row.help.length===0;
-  return {guided:run.rows.filter((row,i)=>chain.steps[i].mode==="guided"&&row.done).length,practice:run.rows.filter((row,i)=>chain.steps[i].mode==="practice"&&independent(row)).length,transfer:run.rows.filter((row,i)=>chain.steps[i].mode==="transfer"&&independent(row)).length,helped:run.rows.filter(row=>row.help.length>0).length,corrected:run.rows.filter(row=>row.wrong>0&&row.done).length};
+  return {guided:run.rows.filter((row,i)=>chain.steps[i].mode==="guided"&&row.done).length,practice:run.rows.filter((row,i)=>chain.steps[i].mode==="practice"&&!chain.steps[i].task.options&&independent(row)).length,transfer:run.rows.filter((row,i)=>chain.steps[i].mode==="transfer"&&!chain.steps[i].task.options&&independent(row)).length,helped:run.rows.filter(row=>row.help.length>0).length,corrected:run.rows.filter(row=>row.wrong>0&&row.done).length};
 }
 export function bestPhraseRun(a:PhraseRun|undefined,b:PhraseRun|undefined,chain:PhraseChainDefinition=familyPhraseChain):PhraseRun|undefined{
   if(a&&b&&a.id===b.id){const merged=latestRun(a,b);return merged.phase==="summary"?merged:undefined;}
   if(!a||a.phase!=="summary")return b?.phase==="summary"?b:undefined;
   if(!b||b.phase!=="summary")return a;
   const x=phraseCounts(a,chain),y=phraseCounts(b,chain),score=(c:typeof x)=>(c.practice+c.transfer)*100+c.transfer*10-c.helped;
-  return score(y)>score(x)?b:a;
+  // Recognition stays separate from written production, but breaks ties between new mixed runs.
+  const choices=(run:PhraseRun)=>run.rows.filter((row,i)=>chain.steps[i].task.options&&chain.steps[i].mode!=="guided"&&row.done&&row.wrong===0&&row.help.length===0).length;
+  return score(y)>score(x)||score(y)===score(x)&&choices(b)>choices(a)?b:a;
 }
 const latestRun=(a:PhraseRun,b:PhraseRun)=>{
   if(a.id===b.id){

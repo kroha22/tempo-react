@@ -16,7 +16,7 @@ const schemaFor=(chain:PhraseChainDefinition)=>z.strictObject({
   run.rows.forEach((row,i)=>{if(row.done&&(!row.checked||!checkPhrase(chain,run.indices[i],row.answer))||i<run.index&&!row.done||run.phase==="summary"&&!row.done||i>run.index&&(row.answer!==""||row.help.length>0||row.wrong>0||row.checked||row.done))ctx.addIssue({code:"custom",message:"Invalid phrase review evidence"});});
 });
 const schemas=[schemaFor(phraseChains[0]),...phraseChains.slice(1).map(schemaFor)] as const;
-export const phraseReviewsSchema=z.array(z.discriminatedUnion("chainId",schemas)).max(20).refine(rows=>new Set(rows.map(row=>row.chainId)).size===rows.length);
+export const phraseReviewsSchema=z.array(z.discriminatedUnion("chainId",schemas)).max(phraseChains.length).refine(rows=>new Set(rows.map(row=>row.chainId)).size===rows.length);
 export type PhraseReview=z.infer<typeof phraseReviewsSchema>[number];
 export const weakPhraseIndices=(run:PhraseRun)=>run.rows.flatMap((row,index)=>row.wrong>0||row.help.length>0?[index]:[]);
 export function startPhraseReview(chain:PhraseChainDefinition,source:PhraseRun,id:string,now:number):PhraseReview|undefined{

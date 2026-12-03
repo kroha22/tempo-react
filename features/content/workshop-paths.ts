@@ -7,7 +7,7 @@ type WorkshopPath={key:WorkshopKey;block:AdultRouteBlockKey;preparation:Link;nex
 export const workshopPaths:readonly WorkshopPath[]=[
   {key:"cognates-cao",block:"B01",preparation:{href:"/learning/reading",label:"Буквы и чтение"},next:"cognates-ivo",setIds:["recognisable:cao"]},
   {key:"cognates-ivo",block:"B01",preparation:{href:"/learning/practice?lesson=ser",label:"SER: описываем человека"},next:"cognates-recall",setIds:["recognisable:ivo"]},
-  {key:"cognates-recall",block:"B01",preparation:{href:workshopChainHref("cognates-cao"),label:"Вернуться к знакомым словам"},setIds:["recognisable:cao","recognisable:ivo"]},
+  {key:"cognates-recall",block:"B01",preparation:{href:workshopChainHref("cognates-cao"),label:"Вернуться к знакомым словам"},next:"cognates-city",setIds:["recognisable:cao","recognisable:ivo"]},
   {key:"saber",block:"B08",preparation:{href:"/learning/practice?verb=saber",label:"Формы SABER"},next:"study-together"},
   {key:"family-story",block:"B02",preparation:{href:"/learning/family?topic=close&phase=explanation",label:"Моя семья и близкие"},next:"text-recall"},
   {key:"new-room",block:"B03",preparation:{href:"/learning/home?topic=location&phase=explanation",label:"Дом: наличие и расположение"},next:"room-scene"},
@@ -20,6 +20,19 @@ export const workshopPaths:readonly WorkshopPath[]=[
   {key:"text-recall",block:"B08",preparation:{href:"/learning/work-study",label:"Работа и учёба"}},
   {key:"room-scene",block:"B03",preparation:{href:"/learning/home?topic=location&phase=explanation",label:"Расположение предметов"},next:"new-room"},
   {key:"listen-directions",block:"B06",preparation:{href:"/learning/quick-words?chain=city-route-dialogue",label:"Диалог о дороге"}},
+  {key:"cognates-city",block:"B01",preparation:{href:"/learning/quick-words?set=recognisable%3Aidade",label:"Слова на -idade и -al"},next:"cognates-describe",setIds:["recognisable:idade","recognisable:al"]},
+  {key:"cognates-describe",block:"B01",preparation:{href:"/learning/quick-words?set=recognisable%3Aico",label:"Описания на -ico и -oso"},next:"cognates-people",setIds:["recognisable:ico","recognisable:oso"]},
+  {key:"cognates-people",block:"B01",preparation:{href:"/learning/quick-words?set=recognisable%3Aista",label:"Слова на -ista и -mento"},next:"routine-now",setIds:["recognisable:ista","recognisable:mento"]},
+  {key:"routine-now",block:"B04",preparation:{href:"/learning/practice?lesson=reflexive",label:"Возвратные действия и распорядок"},next:"invite-reason"},
+  {key:"invite-reason",block:"B09",preparation:{href:"/learning/future",label:"Планы и знакомые формы"},next:"past-context"},
+  {key:"past-context",block:"B10",preparation:{href:"/learning/practice?lesson=past",label:"Событие и фон"},next:"prepare-class"},
+  {key:"prepare-class",block:"B08",preparation:{href:"/learning/quick-words?set=application%3Aclass-materials",label:"Предметы и просьбы для занятия"},next:"weather-kit",setIds:["application:class-materials","backpack","requests"]},
+  {key:"weather-kit",block:"B05",preparation:{href:"/learning/quick-words?set=application%3Aweather-items",label:"Одежда и вещи по погоде"},setIds:["application:weather-items","clothes-basic","library:collection:scene-set-weather:0","library:collection:scene-set-rain:0"]},
+  {key:"routine-return",block:"B04",preparation:{href:workshopChainHref("routine-now"),label:"Обычно и прямо сейчас"}},
+  {key:"invite-return",block:"B09",preparation:{href:workshopChainHref("invite-reason"),label:"Приглашение и отказ"}},
+  {key:"past-return",block:"B10",preparation:{href:workshopChainHref("past-context"),label:"История: событие и фон"}},
+  {key:"class-return",block:"B08",preparation:{href:workshopChainHref("prepare-class"),label:"Подготовка к занятию"},setIds:["application:class-materials","backpack","requests"]},
+  {key:"weather-return",block:"B05",preparation:{href:workshopChainHref("weather-kit"),label:"Вещи по погоде"},setIds:["application:weather-items","clothes-basic"]},
 ];
 export const workshopPathFor=(chainKey:string)=>workshopPaths.find(path=>`workshop-${path.key}`===chainKey);
 export const workshopBlockHref=(block:AdultRouteBlockKey)=>`/learning/plan?block=${block}`;
@@ -34,4 +47,4 @@ const blockWordAliases:Partial<Record<AdultRouteBlockKey,readonly string[]>>={
   B08:["topic:work","collection:pairs-verbs-study-work","topic:vocabulary-cooperation"],
   B09:["adult-plans"],B10:["book:12","book:13","book:14","book:16","book:17","book:18","book:19","book:21","book:22","book:29"],
 };
-export function workshopWordSetLinks(setId:string,aliases:readonly string[]=[]){const ids=new Set([setId,...aliases]);return workshopPaths.filter(path=>path.key!=="cognates-recall"&&(path.setIds?.includes(setId)||blockWordAliases[path.block]?.some(alias=>ids.has(alias)))).map(path=>({href:workshopChainHref(path.key),label:`Применить слова: ${workshopTitles[path.key]} →`}));}
+export function workshopWordSetLinks(setId:string,aliases:readonly string[]=[]){const ids=new Set([setId,...aliases]);return workshopPaths.filter(path=>path.key!=="cognates-recall"&&(path.setIds?path.setIds.some(id=>ids.has(id)):blockWordAliases[path.block]?.some(alias=>ids.has(alias)))).map(path=>({href:workshopChainHref(path.key),label:`Применить слова: ${workshopTitles[path.key]} →`}));}

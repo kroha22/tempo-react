@@ -4,9 +4,11 @@ import { firstVerticalSliceContentPack } from "../features/content/manifest.ts";
 import { generalVocabulary, validateGeneralVocabulary } from "../features/content/general-vocabulary.ts";
 import { validateVocabularyLessons, vocabularyLessons } from "../features/content/vocabulary-lessons.ts";
 import { validateContentPack, validateLegacyVerbDeck } from "../features/content/validation.ts";
+import {validateWorkshopContent} from "../features/content/validate-workshop-content.ts";
 
 validateContentPack(firstVerticalSliceContentPack);
 validateLegacyVerbDeck(verbCards);
+console.log("Workshop content:",validateWorkshopContent());
 const vocabularyErrors = [
   ...validateGramaticaVocabulary(),
   ...validateGeneralVocabulary(generalVocabulary),

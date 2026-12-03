@@ -11,6 +11,7 @@ export type PhraseChainDefinition={
   source:ReadingSource;accents:readonly string[];
   support:readonly {href:string;intro:string;active:string}[];returnLink:{href:string;label:string};
   sequenceDescription?:string;summaryTitle?:string;
+  shortRepeat?:{href:string;label:string};
   dialogue?:{scenes:readonly {id:string;title:string;context:string}[]};
   reference?:readonly {label:string;value:string}[];
   unlockAfter?:{chainIds:readonly string[];delayMs:number};

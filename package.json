@@ -22,7 +22,7 @@
     "test:integration": "node --test tests/progress-integration.test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test && npm run test:components && npm run test:server && npm run build",
-    "content:validate": "node --experimental-strip-types scripts/validate-content.ts",
+    "content:validate": "node --experimental-strip-types --import ./scripts/content-imports.mjs scripts/validate-content.ts",
     "lint": "eslint . --max-warnings 0",
     "db:generate": "drizzle-kit generate"
   },
