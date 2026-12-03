@@ -1,5 +1,6 @@
 import {phraseChains} from "./phrase-chains.ts";
 import {figjamChains} from "./figjam-chains.ts";
+import {yesterdayRoutineChains} from "./yesterday-routine.ts";
 import {phraseChainWordSets} from "./phrase-chain-word-sets.ts";
 import {readingSourceById} from "./reading-sources.ts";
 import {workshopPaths} from "./workshop-paths.ts";
@@ -38,15 +39,16 @@ export function validateWorkshopContent(){
     for(const id of path.setIds??[])if(!libraries.some(sets=>sets.some(set=>set.id===id||set.aliases.includes(id))))errors.push(`Missing word binding: ${path.key}/${id}`);
   }
   for(const key of workshopKeys)if(!phraseChains.some(chain=>chain.key===`workshop-${key}`))errors.push(`Missing workshop bank: ${key}`);
-  for(const chain of figjamChains){
+  const extensions=[...figjamChains,...yesterdayRoutineChains];
+  for(const chain of extensions){
     if(!chain.canDo||!chain.prerequisites||!chain.steps.length)errors.push(`Incomplete bank: ${chain.key}`);
     if(chain.words.length>14)errors.push(`Lexical load above 14: ${chain.key}`);
     unique(chain.steps.map(step=>step.id),`step ID in ${chain.key}`);
     unique(chain.words.map(word=>word.id),`word ID in ${chain.key}`);
     if(readingSourceById.get(chain.source.id)?.href!==chain.source.href)errors.push(`Missing source: ${chain.key}`);
     if(!workshopPaths.some(path=>`workshop-${path.key}`===chain.key))errors.push(`Missing path: ${chain.key}`);
-    if(chain.shortRepeat&&!figjamChains.some(repeat=>repeat.source.href===chain.shortRepeat!.href))errors.push(`Missing repeat: ${chain.key}`);
-    if(chain.shortRepeat&&figjamChains.find(repeat=>repeat.source.href===chain.shortRepeat!.href)?.returnLink.href!==chain.source.href)errors.push(`Repeat does not return to its source: ${chain.key}`);
+    if(chain.shortRepeat&&!phraseChains.some(repeat=>repeat.source.href===chain.shortRepeat!.href))errors.push(`Missing repeat: ${chain.key}`);
+    if(chain.shortRepeat&&phraseChains.find(repeat=>repeat.source.href===chain.shortRepeat!.href)?.returnLink.href!==chain.source.href)errors.push(`Repeat does not return to its source: ${chain.key}`);
     for(const link of [chain.source,chain.returnLink,...chain.support,...(chain.shortRepeat?[chain.shortRepeat]:[])])href(link.href,chain.key);
     for(const step of chain.steps){
       if(!step.task.answers.length||!step.task.target||!step.task.explanation)errors.push(`Incomplete task: ${step.task.id}`);
@@ -69,5 +71,5 @@ export function validateWorkshopContent(){
   const assessed=new Set(figjamChains.filter(chain=>chain.key.startsWith("workshop-cognates-")).flatMap(chain=>chain.steps.map(step=>step.task.target)));
   if(targets.some(id=>!assessed.has(id)))errors.push("N-04 declares a sense without a contextual task");
   if(errors.length)throw new Error(errors.join("\n"));
-  return {banks:phraseChains.length,newBanks:figjamChains.length,newSteps:figjamChains.reduce((n,chain)=>n+chain.steps.length,0),reusedCognates:used.size};
+  return {banks:phraseChains.length,newBanks:extensions.length,newSteps:extensions.reduce((n,chain)=>n+chain.steps.length,0),yesterdayBanks:yesterdayRoutineChains.length,yesterdaySteps:yesterdayRoutineChains.reduce((n,chain)=>n+chain.steps.length,0),reusedCognates:used.size};
 }
