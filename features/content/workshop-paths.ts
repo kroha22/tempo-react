@@ -35,6 +35,8 @@ export const workshopPaths:readonly WorkshopPath[]=[
   {key:"weather-return",block:"B05",preparation:{href:workshopChainHref("weather-kit"),label:"Вещи по погоде"},setIds:["application:weather-items","clothes-basic"]},
   {key:"yesterday-routine",block:"B04",preparation:{href:workshopChainHref("routine-now"),label:"Обычно и сейчас: вспомнить распорядок"},next:"invite-reason",setIds:["book:15"]},
   {key:"yesterday-routine-return",block:"B04",preparation:{href:workshopChainHref("yesterday-routine"),label:"Что я и мы сделали вчера"},setIds:["book:15"]},
+  {key:"action-stages",block:"B09",preparation:{href:"/learning/gramatica-ativa/action-states/explanation",label:"U23: намерение, процесс и недавнее завершение"},setIds:["book:23"]},
+  {key:"action-stages-return",block:"B09",preparation:{href:workshopChainHref("action-stages"),label:"Собираюсь, делаю, только что закончил"},setIds:["book:23"]},
 ];
 export const workshopPathFor=(chainKey:string)=>workshopPaths.find(path=>`workshop-${path.key}`===chainKey);
 export const workshopBlockHref=(block:AdultRouteBlockKey)=>`/learning/plan?block=${block}`;

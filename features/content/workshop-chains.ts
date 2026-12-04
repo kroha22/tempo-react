@@ -6,6 +6,7 @@ import {saberChain} from "./saber-practice";
 import {workshopBank as bank,workshopStep} from "./workshop-factory";
 import {figjamChains} from "./figjam-chains";
 import {yesterdayRoutineChains} from "./yesterday-routine";
+import {actionStagesChains} from "./action-stages";
 export {workshopStep} from "./workshop-factory";
 const groupWords=(group:string)=>recognisableWords.filter((_,i)=>recognisableEntries[i].group===group);
 const cao=groupWords("cao"),ivo=groupWords("ivo");
@@ -36,5 +37,5 @@ const sceneChain=bank("room-scene","Могу соотнести предметы
 ].map(([p,a],i)=>workshopStep("room-scene",i,p,a,{stimulus:{kind:"scene",objects:i<4?left:right}})),{prerequisites:"Схема — вид сверху; читаем слева направо. Текстовое описание передаёт те же координаты и не считается помощью. Перетаскивание не нужно: можно отвечать с клавиатуры."});
 const audioAnswers=["Vire para a direita.","Vire para a esquerda.","Vá em frente.","Vire para a direita.","Vá em frente. Depois, vire para a esquerda.","Vire para a direita. Depois, vá em frente."];
 const audioChain=bank("listen-directions","Могу записать услышанное короткое указание пути.",workshopWords(["study:ga1:verb:virar:entry","vocabulary:space:direita","vocabulary:space:esquerda","vocabulary:space:frente"]),audioAnswers.map((a,i)=>workshopStep("listen-directions",i,"Прослушай указание и напиши португальскую фразу целиком.",a,{stimulus:{kind:"audio",pt:a}})),{prerequisites:"Это диктант на синтезе речи устройства pt-PT, не оценка произношения. Два первых шага с моделью. При недоступном голосе открой текстовый режим: ответ будет считаться чтением с помощью, без самостоятельного зачёта слушания.",sequenceDescription:"Два образца, две знакомые инструкции и две новые последовательности действий."});
-export const workshopChains:readonly PhraseChainDefinition[]=[...recognisableChains,saberChain,...applicationChains,textChain,sceneChain,audioChain,...figjamChains,...yesterdayRoutineChains];
+export const workshopChains:readonly PhraseChainDefinition[]=[...recognisableChains,saberChain,...applicationChains,textChain,sceneChain,audioChain,...figjamChains,...yesterdayRoutineChains,...actionStagesChains];
 export const cognateTargetIds=recognisableEntries.slice(0,12).map(recognisableId);
