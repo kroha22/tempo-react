@@ -1,11 +1,11 @@
-import {reviewedWordCardTarget} from "../content/reviewed-word-card-links.ts";
+import {personalWordTarget} from "./personal-word-target.ts";
 import {enrollPersonalWord,ratePersonalWord,type PersonalWord,type PersonalWordSeed} from "./personal-word-deck.ts";
 import {boundWordCardMeaning,wordCardMeaningMarker} from "../content/reviewed-word-card-meanings.ts";
 import type {ReviewGrade,ReviewProgress} from "../cards/scheduler.ts";
 
 /** Compatibility view only: stored IDs, schedules and JSON format stay unchanged. */
 export function personalWordIdentity(row:Pick<PersonalWord,"owner"|"targetId">&{sources?:readonly string[]}):string{
-  const target=row.owner==="word"?(boundWordCardMeaning(row.targetId,row.sources)??reviewedWordCardTarget(row.targetId)):undefined;
+  const target=row.owner==="word"?(boundWordCardMeaning(row.targetId,row.sources)??personalWordTarget(row.targetId)):undefined;
   return target?`study:${target}`:`${row.owner}:${row.targetId}`;
 }
 /** First explicit meaning keeps the old broad schedule. Later meanings get their own owner. */
@@ -24,14 +24,15 @@ export function personalWordRepresentative(rows:readonly PersonalWord[],identity
 }
 export function existingPersonalWordSeed(rows:readonly PersonalWord[],seed:PersonalWordSeed):PersonalWordSeed{
   const old=personalWordRepresentative(rows,personalWordIdentity(seed));
-  return old&&!(old.owner==="word"&&!old.progress&&seed.owner==="study")?{wordId:old.wordId,owner:old.owner,targetId:old.targetId,front:old.front,back:old.back}:seed;
+  return old&&!(old.owner==="word"&&!old.progress&&seed.owner==="study")?{wordId:old.wordId,owner:old.owner,targetId:old.targetId,front:old.front,back:old.back,...(old.sources.some(source=>source.startsWith("card-meaning:"))?{sources:old.sources}:{})}:seed;
 }
 export function projectPersonalWords(rows:readonly PersonalWord[]):PersonalWord[]{
   const groups=new Map<string,PersonalWord[]>();
   for(const row of rows){const identity=personalWordIdentity(row),group=groups.get(identity)??[];group.push(row);groups.set(identity,group);}
   return [...groups].map(([identity,group])=>{
     const owner=personalWordRepresentative(group,identity)!;
-    return {...owner,errors:group.reduce((n,row)=>n+row.errors,0),needsPractice:group.some(row=>row.needsPractice)};
+    const newest=[...group].sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+    return {...owner,sources:[...new Set(group.flatMap(row=>row.sources))],suspended:newest.suspended??false,errors:group.reduce((n,row)=>n+row.errors,0),needsPractice:group.some(row=>row.needsPractice)};
   });
 }
 export function markPersonalWordPractice(rows:readonly PersonalWord[],identity:string,grade:ReviewGrade,now:number):PersonalWord[]{

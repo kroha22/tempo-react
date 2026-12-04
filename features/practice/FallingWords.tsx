@@ -1,9 +1,12 @@
 "use client";
-import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from "react";
+import {useContext,useEffect,useMemo,useRef,useState,useSyncExternalStore} from "react";
 import type {CSSProperties} from "react";
 import {catchTopics,fallingWordRound,fallingWordResult,type FallingWord,type CatchResult} from "./falling-word-round";
 import type {WordLearningSet} from "../content/word-learning-library";
 import styles from "./FallingWords.module.css";
+import {GameRoundContext} from "./use-game-round";
+import {useProfileLearning} from "./profile-learning";
+import {mergeGameContexts} from "./word-game-context";
 
 const INTERVAL=1600,FLIGHT=6500;
 const motionSnapshot=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;
@@ -13,7 +16,9 @@ const motionSubscribe=(listener:()=>void)=>{
 };
 export function FallingWords({sets,onMistake,allTopics=false}:{sets:readonly WordLearningSet[];allTopics?:boolean;onMistake?:(item:FallingWord)=>void}){
   const topics=useMemo(()=>catchTopics(sets,allTopics),[sets,allTopics]);
-  const [topicId,setTopicId]=useState(topics[0]?.id??""),[attempt,setAttempt]=useState(1);
+  const context=useContext(GameRoundContext),learner=useProfileLearning();
+  const [topicId,setTopicId]=useState(()=>{const target=learner?.learning.wordGames?.find(row=>row.game===context?.game)?.target;return topics.find(topic=>topic.id===target)?.id??topics[0]?.id??"";}),[attempt,setAttempt]=useState(1);
+  function chooseTopic(target:string){setTopicId(target);setPlaying(false);if(context)learner?.update(current=>{const old=current.wordGames?.find(row=>row.game===context.game);return {...current,wordGames:mergeGameContexts(current.wordGames,[{...context,round:old?.round??0,pool:old?.pool??"",target,updatedAt:Date.now()}])};});}
   const [playing,setPlaying]=useState(false),[paused,setPaused]=useState(false),[quietOverride,setQuiet]=useState<boolean|null>(null);
   const reducedMotion=useSyncExternalStore(motionSubscribe,motionSnapshot,()=>false),quiet=quietOverride??reducedMotion;
   const [elapsed,setElapsed]=useState(0),[results,setResults]=useState<Record<string,CatchResult>>({});
@@ -63,7 +68,7 @@ export function FallingWords({sets,onMistake,allTopics=false}:{sets:readonly Wor
       <div className={styles.preview} aria-hidden="true">{round.slice(0,3).map(item=><span key={item.id}>{item.word.label}</span>)}<b>⌄</b></div>
       {done?<><h2 ref={summaryRef} tabIndex={-1}>Раунд завершён</h2><div className={styles.summary}><span>✓ Поймано <b>{counts("correct")}</b> / {round.filter(item=>item.target).length}</span><span>× Ошибок <b>{counts("wrong")}</b></span><span>Пропущено <b>{counts("missed")}</b></span></div>
         {!!errors.length&&<details><summary>Повторить слова · {errors.length}</summary><ul>{errors.map(item=><li key={item.id}><span lang="pt-PT">{item.word.label}</span> — {item.word.translation}</li>)}</ul></details>}</>:<><h2>Лови свою тему</h2><p>Нажимай на подходящие слова. Остальные пропускай.</p></>}
-      <div className={styles.topics} role="group" aria-label="Тема раунда">{topics.length>6?<label className={styles.targetSelect}>Что ловим<select aria-label="Тема раунда" value={topicId} onChange={event=>{setTopicId(event.target.value);setPlaying(false);}}>{topics.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>:topics.map(item=><button type="button" key={item.id} aria-pressed={topicId===item.id} onClick={()=>{setTopicId(item.id);setPlaying(false);}}>{item.title}</button>)}</div>
+      <div className={styles.topics} role="group" aria-label="Тема раунда">{topics.length>6?<label className={styles.targetSelect}>Что ловим<select aria-label="Тема раунда" value={topicId} onChange={event=>{chooseTopic(event.target.value);}}>{topics.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></label>:topics.map(item=><button type="button" key={item.id} aria-pressed={topicId===item.id} onClick={()=>{chooseTopic(item.id);}}>{item.title}</button>)}</div>
       <label className={styles.quiet}><input type="checkbox" checked={quiet} onChange={event=>setQuiet(event.target.checked)}/> Без движения</label>
       {!round.length&&<p role="status">Темы пересекаются: для этой темы нет отличающихся слов. Выбери другую тему раунда или добавь ещё темы.</p>}
       <button type="button" className={styles.primary} disabled={!round.length} onClick={start}>{done?"Ещё раунд":`Начать · ${round.length} ${round.length===2||round.length===4?"слова":"слов"}`}</button>

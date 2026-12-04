@@ -121,5 +121,5 @@ it("offers every compatible game in one compact selector and keeps profile modes
   fireEvent.change(screen.getByRole("combobox",{name:"Игра со словами"}),{target:{value:"placement"}});
   fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
   expect(screen.getByRole("group",{name:"Выбери предмет"})).toBeVisible();
-  expect(learning).toEqual(before);expect(update).not.toHaveBeenCalled();
+  expect(learning).toEqual(before);expect(update).toHaveBeenCalled();
 });

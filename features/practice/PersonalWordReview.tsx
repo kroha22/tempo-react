@@ -22,6 +22,8 @@ import {UnifiedWordReview} from "./UnifiedWordReview";
 import styles from "./QuickWords.module.css";
 import {HttpError} from "../../shared/http/request-json";
 import {wordCardMeaningChoices} from "../content/reviewed-word-card-meanings";
+import {wordLibraryFor} from "../content/word-learning-library";
+import {normalizeVocabularyAnswer} from "../content/vocabulary-model";
 
 export function personalWordSeed(word:VocabularyWord,set?:WordLearningSet):PersonalWordSeed{
   const verb=verbCards.find(card=>card.id===word.id);
@@ -35,7 +37,7 @@ export function usePersonalWords(){
   return {rows:learner?.learning.wordDeck??[],enabled:!!learner,addSet:(set:WordLearningSet)=>{
     const now=currentReviewTimestamp(),eventId=crypto.randomUUID();return learner?.update(current=>({...current,wordDeck:set.words.filter(word=>wordCardMeaningChoices(word.id).length===0).reduce((rows,word)=>enrollPersonalWord(rows,existingPersonalWordSeed(rows,personalWordSeed(word,set)),set.id,eventId,now),current.wordDeck??[])}))??false;
   },add:(word:VocabularyWord,set:WordLearningSet,mistake=false,seed?:PersonalWordSeed)=>{
-    if(wordCardMeaningChoices(word.id).length)return false;
+    // Keep an explicit game meaning; unresolved broad errors remain broad until the user chooses.
     const now=Date.now(),eventId=crypto.randomUUID();
     return learner?.update(current=>({...current,wordDeck:enrollPersonalWord(current.wordDeck??[],existingPersonalWordSeed(current.wordDeck??[],seed??personalWordSeed(word,set)),set.id,eventId,now,mistake)}))??false;
   }};
@@ -78,6 +80,9 @@ function Review(){
   const retry=useRef<(()=>Promise<void>)|null>(null),lock=useRef(false);
   const [conflict,setConflict]=useState(false);
   const stored=learner?.learning.wordDeck??[];
+  const [visibleCount,setVisibleCount]=useState(60);
+  const [search,setSearch]=useState(""),[sourceFilter,setSourceFilter]=useState(""),[showPaused,setShowPaused]=useState(false);
+  const library=wordLibraryFor(learner?.profile.child??false);
   let rows=[...stored];
   const addExisting=(seed:PersonalWordSeed)=>{const id=`${seed.owner}:${seed.targetId}`;if(!rows.some(row=>row.id===id))rows.push(enrollPersonalWord([],seed,"existing","existing",0)[0]);};
   for(const progress of legacy.data??[]){const card=verbCards.find(card=>card.id===progress.cardId);if(card)addExisting({wordId:card.id,owner:"legacy",targetId:card.id,front:card.pt,back:card.ru});}
@@ -88,9 +93,13 @@ function Review(){
   });
   function progress(row:PersonalWord){return row.owner==="word"?row.progress:row.owner==="legacy"?legacy.data?.find(item=>item.cardId===row.targetId):study.data?.cards.find(item=>item.studyItemId===row.targetId)?.progress;}
   function predicted(row:PersonalWord,grade:ReviewGrade){const previous=progress(row)??undefined,verb=row.owner==="legacy"?verbCards.find(card=>card.id===row.targetId):undefined;return verb?scheduleReview(verb,previous,grade,now):scheduleReviewProgress(row.id,previous,grade,now,row.owner==="study"&&(studyReviewCardById.get(row.targetId)?.lowerPriority??false));}
-  const due=rows.filter(row=>row.needsPractice||!progress(row)||progress(row)!.due<=now).sort((a,b)=>(a.needsPractice?-1:0)-(b.needsPractice?-1:0)||(progress(a)?.due??0)-(progress(b)?.due??0));
+  const sources=[...new Map(rows.flatMap(row=>row.sources.flatMap(source=>{const set=library.find(set=>set.id===source||set.aliases.includes(source));return set?[[set.id,set.title] as const]:[];}))).entries()];
+  const matches=(row:PersonalWord)=>(!search||normalizeVocabularyAnswer(`${row.front} ${row.back}`).includes(normalizeVocabularyAnswer(search)))&&(!sourceFilter||sourceFilter.startsWith("owner:")?(!sourceFilter||(sourceFilter==="owner:study"?personalWordIdentity(row).startsWith("study:"):row.owner===sourceFilter.slice(6))):row.sources.some(source=>{const set=library.find(set=>set.id===sourceFilter);return source===sourceFilter||set?.aliases.includes(source);}));
+  const filtered=rows.filter(matches);
+  const due=filtered.filter(row=>!row.suspended&&(row.needsPractice||!progress(row)||progress(row)!.due<=now)).sort((a,b)=>(a.needsPractice?-1:0)-(b.needsPractice?-1:0)||(progress(a)?.due??0)-(progress(b)?.due??0));
   const queue=filter==="errors"?due.filter(row=>row.needsPractice):due;
   const active=pinned??queue[0];
+  function pause(row:PersonalWord){if(!learner)return;const identity=personalWordIdentity(row);if(!learner.update(current=>{const stored=current.wordDeck??[],all=stored.some(item=>item.id===row.id)?stored:enrollPersonalWord(stored,row,"existing",crypto.randomUUID(),now);return {...current,wordDeck:all.map(item=>personalWordIdentity(item)===identity?{...item,suspended:!row.suspended,updatedAt:Date.now()}:item)};}))setError(true);else{setPinned(null);setFlipped(false);}}
   const [reviewed,setReviewed]=useState(0);
   function changeFilter(value:typeof filter){setFilter(value);setPinned(null);setFlipped(false);}
   async function execute(job:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError(false);retry.current=job;try{await job();if(!scope.isActive())return;retry.current=null;setPinned(null);setFlipped(false);setReviewed(value=>value+1);setNow(currentReviewTimestamp());}catch(error){if(scope.isActive()){setError(true);if(error instanceof HttpError&&error.status===409){retry.current=null;setConflict(true);}}}finally{lock.current=false;if(scope.isActive())setBusy(false);}}
@@ -117,15 +126,16 @@ function Review(){
   if(!learner)return <UnifiedWordReview/>;
   const loading=legacy.isPending||study.isPending,loadError=legacy.isError||study.isError||scope.blocked;
   return <section className={styles.review} aria-label="Моя колода">
-    <div className={styles.modes} role="group" aria-label="Карточки для повторения"><button type="button" disabled={busy} aria-pressed={filter==="due"} onClick={()=>changeFilter("due")}>Пора повторить · {loading||loadError?"…":due.length}</button><button type="button" disabled={busy} aria-pressed={filter==="errors"} onClick={()=>changeFilter("errors")}>С ошибками · {rows.filter(row=>row.needsPractice).length}</button><button type="button" disabled={busy} aria-pressed={filter==="all"} onClick={()=>changeFilter("all")}>Все · {rows.length}</button></div>
+    <div className={styles.libraryTools}><input type="search" aria-label="Поиск в моей колоде" placeholder="Найти слово…" value={search} disabled={busy} onChange={event=>{setSearch(event.target.value);setVisibleCount(60);setPinned(null);setFlipped(false);}}/><select aria-label="Тема или источник карточек" value={sourceFilter} disabled={busy} onChange={event=>{setSourceFilter(event.target.value);setVisibleCount(60);setPinned(null);setFlipped(false);}}><option value="">Все темы и источники</option><option value="owner:study">Сохранённые значения</option><option value="owner:legacy">Колода глаголов</option><option value="owner:word">Слова из подборок</option>{sources.map(([id,title])=><option key={id} value={id}>{title}</option>)}</select>{filter==="all"&&<label><input type="checkbox" checked={showPaused} onChange={event=>setShowPaused(event.target.checked)}/>Показывать отложенные</label>}</div>
+    <div className={styles.modes} role="group" aria-label="Карточки для повторения"><button type="button" disabled={busy} aria-pressed={filter==="due"} onClick={()=>changeFilter("due")}>Пора повторить · {loading||loadError?"…":due.length}</button><button type="button" disabled={busy} aria-pressed={filter==="errors"} onClick={()=>changeFilter("errors")}>С ошибками · {filtered.filter(row=>!row.suspended&&row.needsPractice).length}</button><button type="button" disabled={busy} aria-pressed={filter==="all"} onClick={()=>changeFilter("all")}>Все · {filtered.filter(row=>showPaused||!row.suspended).length}</button></div>
     {loading&&<p role="status">Загружаем…</p>}
     {(loadError||error)&&<p role="alert">Не удалось сохранить или загрузить карточки. <button type="button" disabled={busy} onClick={()=>{if(retry.current)void execute(retry.current);else{setError(false);setConflict(false);setPinned(null);setFlipped(false);scope.retryAccess();void legacy.refetch();void study.refetch();}}}>{conflict?"Карточка изменилась. Обновить":"Повторить"}</button></p>}
-    {!loading&&!loadError&&(filter==="all"?<div className={styles.grid}>{rows.map(row=><button type="button" className={styles.pack} key={row.id} onClick={()=>{setPinned(row);setFlipped(false);setFilter("due");}}><strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button>)}</div>:active?<>
+    {!loading&&!loadError&&(filter==="all"?<div className={styles.grid}>{filtered.filter(row=>showPaused||!row.suspended).slice(0,visibleCount).map(row=><div className={styles.deckEntry} key={row.id}><button type="button" onClick={()=>{setPinned(row);setFlipped(false);setFilter("due");}}><strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.suspended?"Отложена":row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button><button type="button" onClick={()=>pause(row)}>{row.suspended?"Вернуть в повторение":"Отложить"}</button></div>)}{filtered.filter(row=>showPaused||!row.suspended).length>visibleCount&&<button type="button" onClick={()=>setVisibleCount(value=>value+60)}>Показать ещё</button>}{!filtered.some(row=>showPaused||!row.suspended)&&<p role="status">Карточек по выбранным условиям нет.</p>}</div>:active?<>
       <button type="button" className={styles.reviewCard} aria-label="Показать ответ" aria-expanded={flipped} disabled={busy||error} onClick={()=>{setPinned(active);setFlipped(true);}}><strong lang="pt-PT">{active.front}</strong>{flipped&&<span>{active.back}</span>}</button><CardSpeechButton text={active.front}/>
       {flipped&&<div className={styles.grades} aria-label="Как вспомнилось?">{["Не знаю","Сложно","Помню","Легко"].map((label,index)=><button type="button" key={label} disabled={busy||error} onClick={()=>rate(index as ReviewGrade)}>{label}<small>{intervalLabel(predicted(active,index as ReviewGrade).interval)}</small></button>)}</div>}
-      <PersonalCardSources word={active}/>
+      <PersonalCardSources word={active}/><button type="button" disabled={busy||error} onClick={()=>pause(active)}>Отложить карточку</button>
       {busy&&<p role="status">Сохраняем…</p>}
-    </>:<p role="status">{filter==="errors"?"Трудные слова разобраны":rows.length?"На сегодня всё":"Добавляй слова из тем или игр"}</p>)}
+    </>:<p role="status">{filter==="errors"?(search||sourceFilter?"Нет трудных слов по выбранным условиям":"Трудные слова разобраны"):rows.length?(search||sourceFilter?"По выбранным условиям повторять пока нечего":"На сегодня всё"):"Добавляй слова из тем или игр"}</p>)}
     {!loading&&!loadError&&!active&&filter!=="all"&&reviewed>0&&<p>Повторено карточек: {reviewed}</p>}
   </section>;
 }

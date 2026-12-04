@@ -24,7 +24,7 @@ export function SaveWordSet({set,additionalSource}:{set:WordLearningSet;addition
   const original=wordSetSaveTargets(set);
   const targets=additionalSource?[...original,...original.map(target=>({studyItemId:target.studyItemId,sourceType:"lesson" as const,sourceId:additionalSource.id}))]:original;
   const ambiguous=set.words.flatMap(word=>wordCardMeaningChoices(word.id).length?[word]:[]);
-  const nounId=set.words.length===1&&!set.words[0].noun?nounMorphologyCardTarget(set.words[0].id):undefined;
+  const nounId=set.words.length===1?nounMorphologyCardTarget(set.words[0].id):undefined;
   const nounCard=nounId?studyReviewCardById.get(nounId):undefined;
   const contextual=set.words.length===1&&original[0]?pastFormExample(set.words[0].id,original[0].studyItemId):undefined;
   if(!targets.length&&!ambiguous.length)return null;

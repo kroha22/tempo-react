@@ -63,7 +63,8 @@ it("opens the pilot from the word catalogue and returns without changing the wor
   fireEvent.click(screen.getByRole("button",{name:"Выбранные темы"}));
   fireEvent.click(within(screen.getByRole("group",{name:"Тема раунда"})).getByRole("button",{name:"Фрукты и ягоды"}));
   expect(screen.getByRole("group",{name:"Тема раунда"})).toBeVisible();
-  expect(update).not.toHaveBeenCalled();
+  expect(stored.wordSession).toBe(session);
+  expect(stored.wordGames).toEqual([expect.objectContaining({game:"catch",source:"themes",target:"fruit"})]);
   fireEvent.click(screen.getByRole("checkbox",{name:"Без движения"}));fireEvent.click(screen.getByRole("button",{name:"Начать · 12 слов"}));
   const round=fallingWordRound(catchTopics(wordBrowseSets(false)),"fruit",2),wrong=round.find(item=>!item.target)!;
   for(const item of round){fireEvent.click(screen.getByRole("button",{name:`Поймать: ${item.word.label}`}));if(item===wrong)break;}

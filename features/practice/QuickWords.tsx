@@ -22,6 +22,7 @@ import {MemoryWordSources,PairsWordSources,BuilderWordSources,ListeningWordSourc
 import {ExtraWordSources} from "./ExtraWordSources";
 import {extraGameTitles,isExtraWordGame,type ExtraWordGame} from "./extra-word-games";
 import {CatchWordSources} from "./CatchWordSources";
+import {mergeGameContexts} from "./word-game-context";
 import {WordActivityFrame} from "./WordActivityFrame";
 import {canSortFood,foodSortingWords} from "../content/food-sorting";
 import {WordBuilder,orderedCalendarWords} from "./WordBuilder";
@@ -94,7 +95,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function openCollection(group:{id:string;title:string}){saveCatalogPosition();setCollection(group);}
   const [review,setReview]=useState(false);
   const [catchGame,setCatchGame]=useState(false);
-  const [wordGame,setWordGame]=useState<"catch"|"memory"|"pairs"|"builder"|"listening"|"letters"|ExtraWordGame>("catch");
+  const [wordGame,setWordGame]=useState<"catch"|"memory"|"pairs"|"builder"|"listening"|"letters"|ExtraWordGame>(()=>{const saved=[...(learner?.learning.wordGames??[])].sort((a,b)=>b.updatedAt-a.updatedAt)[0]?.game;return saved&&Object.hasOwn(sourceGameTitles,saved)?saved as keyof typeof sourceGameTitles:"catch";});
   const [paperOpen,setPaperOpen]=useState(false);
   const [cardSession,setCardSession]=useState(initialPosition);
   const [run,setRun]=useState(0);
@@ -180,7 +181,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     const close=()=>{restoreCatalog.current={top:catalogPositions.current[collection?.id??"root"]??0};setCatchGame(false);};
     return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event=>{event.preventDefault();close();}}><section className={styles.root}>
       <header className={styles.header}><button type="button" className={styles.back} aria-label="Все подборки" onClick={close}>←</button><h1 ref={heading} tabIndex={-1}>{sourceGameTitles[activeGame]}</h1></header>
-      <label className={styles.gamePicker}>Игра<select aria-label="Игра со словами" value={activeGame} onChange={event=>setWordGame(event.target.value as typeof wordGame)}>{Object.entries(sourceGameTitles).filter(([id])=>isChild?id!=="paper":id!=="writing"&&id!=="search").map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
+      <label className={styles.gamePicker}>Игра<select aria-label="Игра со словами" value={activeGame} onChange={event=>{const game=event.target.value as typeof wordGame;setWordGame(game);learner?.update(current=>{const previous=current.wordGames?.find(row=>row.game===game);return {...current,wordGames:mergeGameContexts(current.wordGames,[{...previous,game,source:previous?.source??"viewed",selected:previous?.selected??[],round:previous?.round??0,pool:previous?.pool??"",updatedAt:Date.now()}])};});}}>{Object.entries(sourceGameTitles).filter(([id])=>isChild?id!=="paper":id!=="writing"&&id!=="search").map(([id,title])=><option key={id} value={id}>{title}</option>)}</select></label>
       {learner?.savingError&&<p role="alert">Не удалось сохранить слова для повторения.</p>}
       {isExtraWordGame(activeGame)?<ExtraWordSources game={activeGame} sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:activeGame==="letters"?<LetterWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:activeGame==="listening"?<ListeningWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:activeGame==="builder"?<BuilderWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:activeGame==="pairs"?<PairsWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:activeGame==="memory"?<MemoryWordSources sets={wordBrowseSets(isChild)} child={isChild} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>:<CatchWordSources sets={wordBrowseSets(isChild)} onMistake={(item,seed)=>personal.add(item.word,item.source,true,seed)}/>}
     </section></dialog>;
