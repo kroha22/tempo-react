@@ -2,6 +2,7 @@ import {phraseChains} from "./phrase-chains.ts";
 import {figjamChains} from "./figjam-chains.ts";
 import {yesterdayRoutineChains} from "./yesterday-routine.ts";
 import {actionStagesChains} from "./action-stages.ts";
+import {pastViewsChains} from "./past-views.ts";
 import {phraseChainWordSets} from "./phrase-chain-word-sets.ts";
 import {readingSourceById} from "./reading-sources.ts";
 import {workshopPaths} from "./workshop-paths.ts";
@@ -41,7 +42,7 @@ export function validateWorkshopContent(){
     for(const id of path.setIds??[])if(!libraries.some(sets=>sets.some(set=>set.id===id||set.aliases.includes(id))))errors.push(`Missing word binding: ${path.key}/${id}`);
   }
   for(const key of workshopKeys)if(!phraseChains.some(chain=>chain.key===`workshop-${key}`))errors.push(`Missing workshop bank: ${key}`);
-  const extensions=[...figjamChains,...yesterdayRoutineChains,...actionStagesChains];
+  const extensions=[...figjamChains,...yesterdayRoutineChains,...actionStagesChains,...pastViewsChains];
   for(const chain of extensions){
     if(!chain.canDo||!chain.prerequisites||!chain.steps.length)errors.push(`Incomplete bank: ${chain.key}`);
     if(chain.words.length>14)errors.push(`Lexical load above 14: ${chain.key}`);
@@ -73,5 +74,5 @@ export function validateWorkshopContent(){
   const assessed=new Set(figjamChains.filter(chain=>chain.key.startsWith("workshop-cognates-")).flatMap(chain=>chain.steps.map(step=>step.task.target)));
   if(targets.some(id=>!assessed.has(id)))errors.push("N-04 declares a sense without a contextual task");
   if(errors.length)throw new Error(errors.join("\n"));
-  return {banks:phraseChains.length,newBanks:extensions.length,newSteps:extensions.reduce((n,chain)=>n+chain.steps.length,0),yesterdayBanks:yesterdayRoutineChains.length,yesterdaySteps:yesterdayRoutineChains.reduce((n,chain)=>n+chain.steps.length,0),actionStagesBanks:actionStagesChains.length,actionStagesSteps:actionStagesChains.reduce((n,chain)=>n+chain.steps.length,0),reusedCognates:used.size};
+  return {banks:phraseChains.length,newBanks:extensions.length,newSteps:extensions.reduce((n,chain)=>n+chain.steps.length,0),yesterdayBanks:yesterdayRoutineChains.length,yesterdaySteps:yesterdayRoutineChains.reduce((n,chain)=>n+chain.steps.length,0),actionStagesBanks:actionStagesChains.length,actionStagesSteps:actionStagesChains.reduce((n,chain)=>n+chain.steps.length,0),pastViewsBanks:pastViewsChains.length,pastViewsSteps:pastViewsChains.reduce((n,chain)=>n+chain.steps.length,0),reusedCognates:used.size};
 }
