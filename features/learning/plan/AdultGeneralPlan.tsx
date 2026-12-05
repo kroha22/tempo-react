@@ -60,6 +60,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
     <p><LegacyLessonLink href="/learning/workshop">Понимаем слова и строим фразы →</LegacyLessonLink></p>
     <header className={styles.intro} data-ui-surface><h1 tabIndex={-1}>Общий план</h1>{progress.status!=="unavailable"&&<small>Базовые занятия · {completed}/{total}</small>}</header>
     {next&&nextSource&&continueHref&&<article className={styles.continue} data-route-block={nextBlock?.key}><span>{next.kind==="words"?"Продолжить слова":next.state==="active"?"Продолжить начатое":next.state==="review"?"Повторить занятие":"Следующее занятие"}</span><h2>{nextSource.title}</h2><LegacyLessonLink className={styles.primary} href={continueHref}>{next.kind==="words"?"Продолжить слова →":next.state==="active"?"Продолжить урок →":"Начать занятие →"}</LegacyLessonLink>{next.kind!=="words"&&nextSource.explanationHref&&<LegacyLessonLink className={styles.secondary} href={nextSource.explanationHref}>Сначала прочитать объяснение →</LegacyLessonLink>}</article>}
+    {next?.kind==="words"&&<p>«Продолжить слова» открывает сохранённую подборку и активность. В профиле сохраняется позиция просмотра карточек. Незавершённый раунд упражнения начинается заново; сохранённые результаты и личная колода остаются.</p>}
     <PhraseContinuationLinks/>
     {progress.status==="complete"&&<p role="status">Базовые занятия пройдены. Можно повторить материал или перейти к дополнительным занятиям.</p>}
     {query.isPending&&!practiceOnly&&!scope.blocked?<p role="status">Загружаем результаты…</p>:progress.status==="unavailable"&&<div role="alert"><p>Не удалось прочитать все результаты. Сохранения не изменены; материалы можно открыть ниже.</p><button type="button" onClick={()=>{if(scope.blocked)scope.retryAccess();else if(!practiceOnly)void query.refetch();practice?.retry();}}>Повторить загрузку результатов</button></div>}
@@ -76,7 +77,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
           {extra(block.key,"Слова темы",source=>source.kind==="word-set")}
           {extra(block.key,"Ещё объяснения и практика",source=>source.kind!=="word-set"&&adultMaterialRole(adultMaterialKey(source))!=="extension")}
           {extra(block.key,"Дальнейшие занятия",source=>adultMaterialRole(adultMaterialKey(source))==="extension")}
-          <details className={styles.info}><summary>Что ещё готовится</summary><p>{block.gap}. Отметка базовых занятий не означает освоение всех материалов темы.</p></details>
+          <details className={styles.info}><summary>Что уже есть и что дальше</summary><p>{block.gap}. Отметка базовых занятий не означает освоение всех материалов темы.</p></details>
         </div>
       </details>;
     })}</div>
