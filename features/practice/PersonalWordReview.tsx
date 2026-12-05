@@ -15,7 +15,7 @@ import {loadStudyReviews,gradeStudyReview} from "../cards/study-review/api";
 import {saveStudyItem} from "../learning/progress/api";
 import {loadCardProgress} from "../cards/api/progress";
 import {useLocalCardProgress} from "../cards/query/LocalCardProgress";
-import {useCardProgressQuery,useSaveReviewMutation} from "../cards/query/queries";
+import {cardsKeys,useCardProgressQuery,useSaveReviewMutation} from "../cards/query/queries";
 import {currentReviewTimestamp,scheduleReview,scheduleReviewProgress,intervalLabel,type ReviewGrade,type ReviewProgress} from "../cards/scheduler";
 import {CardSpeechButton} from "../cards/components/CardSpeechButton";
 import {UnifiedWordReview} from "./UnifiedWordReview";
@@ -24,6 +24,7 @@ import {HttpError} from "../../shared/http/request-json";
 import {wordCardMeaningChoices} from "../content/reviewed-word-card-meanings";
 import {wordLibraryFor} from "../content/word-learning-library";
 import {normalizeVocabularyAnswer} from "../content/vocabulary-model";
+import {wordPracticeSource,wordSetSourceContext} from "../content/word-card-source";
 
 export function personalWordSeed(word:VocabularyWord,set?:WordLearningSet):PersonalWordSeed{
   const verb=verbCards.find(card=>card.id===word.id);
@@ -52,6 +53,7 @@ function TopicRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet
   function choose(grade:ReviewGrade){
     if(!learner||status!=="ready")return;
     const seed=existingPersonalWordSeed(learner.learning.wordDeck??[],personalWordSeed(word,set)),at=currentReviewTimestamp(),eventId=crypto.randomUUID(),saveId=`card:${crypto.randomUUID()}`,reviewId=`review:${crypto.randomUUID()}`;
+    const source=wordSetSaveTargets({...set,words:[word]}).find(target=>target.studyItemId===seed.targetId)??{studyItemId:seed.targetId,sourceType:"topic" as const,sourceId:wordPracticeSource.id,sourceContextId:wordSetSourceContext(set.id)};
     let prepared:ReviewProgress|undefined,command:Parameters<typeof gradeStudyReview>[0]|undefined;
     job.current=async()=>{
       if(!scope.isActive())throw new Error("Inactive profile");
@@ -61,7 +63,9 @@ function TopicRating({word,set,onRated}:{word:VocabularyWord;set:WordLearningSet
         prepared??=scheduleReview(card,(await loadCardProgress(scope.controller.signal,local)).find(row=>row.cardId===card.id),grade,at);
         await saveLegacy.mutateAsync(prepared);
       }else if(seed.owner==="study"){
-        await saveStudyItem({studyItemId:seed.targetId,sourceType:"topic",sourceId:"topic:word-practice",clientEventId:saveId},scope.controller.signal);
+        await saveStudyItem({...source,clientEventId:saveId},scope.controller.signal);
+        if(!scope.isActive())return;
+        await scope.client.invalidateQueries({queryKey:cardsKeys.savedItems(scope.scopeKey)});
         if(!command){const fresh=await loadStudyReviews(scope.controller.signal),row=fresh.cards.find(row=>row.studyItemId===seed.targetId);if(!row)throw new Error("Missing review");command={studyItemId:seed.targetId,grade,expectedVersion:row.version,clientEventId:reviewId};}
         await gradeStudyReview(command,scope.controller.signal);
         await scope.client.invalidateQueries({queryKey:["cards",scope.scopeKey,"study-reviews"]});

@@ -14,7 +14,7 @@ export function wordSetSaveTargets(set:WordLearningSet):Omit<SaveStudyItemInput,
   const bridges=[...familyCardWords.map(word=>({...word,sourceId:`lesson:family:${word.topic}`})),...foodProductWords.map(word=>({...word,sourceId:`lesson:food:${word.topic}`})),...bodyCardWords.map(word=>({...word,sourceId:`lesson:body:${word.topic}`})),...homeCardWords.map(word=>({...word,sourceId:`lesson:home:${word.topic}`})),...timeDayWords.map(word=>({...word,sourceId:`lesson:time-day:${word.topic}`}))];
   return set.words.flatMap<Omit<SaveStudyItemInput,"clientEventId">>(word=>{
     const bridge=bridges.find(row=>row.wordId===word.id||row.studyItemId===word.id);
-    if(bridge)return [{studyItemId:bridge.studyItemId,sourceType:"lesson" as const,sourceId:bridge.sourceId}];
+    if(bridge)return [{studyItemId:bridge.studyItemId,sourceType:"lesson" as const,sourceId:bridge.sourceId,sourceContextId:wordSetSourceContext(set.id)}];
     // Exact authored identity only. Never infer a sense from spelling or translation.
     const target=reviewedWordCardTarget(word.id)??word.id;
     return studyReviewCardById.has(target)?[{studyItemId:target,sourceType:"topic" as const,sourceId:wordPracticeSource.id,sourceContextId:wordSetSourceContext(set.id)}]:[];

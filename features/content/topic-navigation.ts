@@ -3,7 +3,7 @@ import {readingLessonIds} from "./reading-lessons";
 export const navigationTopics=[
   {id:"topic:work",title:"Работа и учёба",description:"Работа и встречи · действия · инструкции · учебные просьбы",href:"/learning/work-study",
     legacyEntries:[{id:"topic:work",title:"Работа и встречи: прежние наборы и задания"}],
-    schoolUnitIds:[],supplementalStepIds:[],wordSources:["topic:work","collection:pairs-verbs-study-work","collection:pairs-school-instructions","deck:tempo:deck:phrases:study"]},
+    schoolUnitIds:[],supplementalStepIds:[],wordSources:["topic:work","collection:pairs-verbs-study-work","collection:pairs-school-instructions","deck:tempo:deck:phrases:study","application:class-materials"]},
   {id:"topic:city",title:"Город и дорога",description:"Места в городе · улица и парк · движение · транспортные фразы",href:"/learning/city",
     legacyEntries:[{id:"topic:city",title:"Город: прежние наборы и сцены"}],
     schoolUnitIds:[],supplementalStepIds:[],wordSources:["topic:city","collection:pairs-city","collection:pairs-verbs-movement","collection:vocabulary-lesson:movement","collection:scene-set-street","collection:scene-set-park","deck:tempo:deck:phrases:transport"]},
@@ -12,7 +12,7 @@ export const navigationTopics=[
     schoolUnitIds:[],supplementalStepIds:[],wordSources:["hello","polite","adult-small-talk","collection:pairs-introductions","deck:tempo:deck:phrases:social"]},
   {id:"topic:vocabulary-clothing",title:"Одежда и цвета",description:"Одежда · обувь · цвета · готовое задание с гардеробом",href:"/learning/clothing",
     legacyEntries:[{id:"topic:vocabulary-clothing",title:"Одежда: прежние наборы и задания"}],
-    schoolUnitIds:[],supplementalStepIds:[],wordSources:["clothes-basic","colors-basic","collection:clothing-basics"]},
+    schoolUnitIds:[],supplementalStepIds:[],wordSources:["clothes-basic","colors-basic","collection:clothing-basics","application:weather-items"]},
   {id:"topic:vocabulary-cooperation",title:"Сотрудничество и общение",description:"Слушать · договариваться · выражать чувства · просить о помощи",href:"/learning/plan/school?unit=cooperation",
     legacyEntries:[{id:"topic:vocabulary-cooperation",title:"Общаемся и договариваемся: прежние уроки"}],
     schoolUnitIds:["cooperation"],supplementalStepIds:[],wordSources:["topic:vocabulary-cooperation","school:words:cooperation"]},

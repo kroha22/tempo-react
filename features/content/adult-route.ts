@@ -161,6 +161,8 @@ export const adultRouteMaterials: readonly AdultMaterialReference[] = [
   {"kind":"word-set","sourceId":"recognisable:mento","block":null},
   {"kind":"word-set","sourceId":"hello","block":"B01"},
   {"kind":"word-set","sourceId":"polite","block":"B01"},
+  {"kind":"word-set","sourceId":"application:class-materials","block":"B08"},
+  {"kind":"word-set","sourceId":"application:weather-items","block":"B05"},
   {"kind":"word-set","sourceId":"adult-everyday","block":"B03","repeatIn":["B05"]},
   {"kind":"word-set","sourceId":"adult-small-talk","block":"B01"},
   {"kind":"word-set","sourceId":"adult-shopping","block":"B05"},

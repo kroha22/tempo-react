@@ -37,7 +37,7 @@ const starterSets = [
   { id: "instructions", pt: "Na aula", title: "Команды учителя", cue: "Понять, что нужно сделать", words: schoolInstructionCards.map(card => phrase(`school:instruction:${card.infinitive}`, card.examplePt, card.exampleRu)) },
   { id: "requests", pt: "Posso…?", title: "Просьбы в классе", cue: "Обратиться к учителю", words: [
     phrase("school:request:understand", "Não percebi.", "Я не понял / не поняла."),
-    phrase("school:request:repeat", "Pode repetir, por favor?", "Повторите, пожалуйста (учителю)."),
+    phrase("school:request:repeat", "Pode repetir, por favor?", "Повторите, пожалуйста."),
     phrase("school:request:slow", "Pode falar mais devagar?", "Можете говорить медленнее?"),
     phrase("quick:help", "Preciso de ajuda.", "Мне нужна помощь."),
     phrase("school:request:toilet", "Posso ir à casa de banho?", "Можно в туалет?"),
