@@ -61,6 +61,8 @@ export const workshopPaths:readonly WorkshopPath[]=[
   {key:"book-purpose-return",block:"B08",preparation:{href:workshopChainHref("book-purpose"),label:"Для кого эта книга?"},setIds:["book:28"]},
   {key:"haver-presence",block:"B09",preparation:{href:"/learning/gramatica-ativa/haver-existence-intention/explanation",label:"U30: безличное HAVER наличия и события"},setIds:["book:30"]},
   {key:"haver-presence-return",block:"B09",preparation:{href:workshopChainHref("haver-presence"),label:"Что есть сейчас и что состоялось вчера"},setIds:["book:30"]},
+  {key:"haver-background",block:"B09",preparation:{href:"/learning/gramatica-ativa/haver-existence-intention/explanation",label:"U30: há/havia и фоновое наличие"},setIds:["book:30"]},
+  {key:"haver-background-return",block:"B09",preparation:{href:workshopChainHref("haver-background"),label:"Что есть сейчас и что было раньше"},setIds:["book:30"]},
 ];
 export const workshopPathFor=(chainKey:string)=>workshopPaths.find(path=>`workshop-${path.key}`===chainKey);
 export const workshopBlockHref=(block:AdultRouteBlockKey)=>`/learning/plan?block=${block}`;
