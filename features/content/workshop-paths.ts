@@ -39,6 +39,8 @@ export const workshopPaths:readonly WorkshopPath[]=[
   {key:"action-stages-return",block:"B09",preparation:{href:workshopChainHref("action-stages"),label:"Собираюсь, делаю, только что закончил"},setIds:["book:23"]},
   {key:"past-views",block:"B10",preparation:{href:"/learning/gramatica-ativa/earlier-past/explanation",label:"U21: до другого момента в прошлом"},setIds:["book:21","book:22"]},
   {key:"past-views-return",block:"B10",preparation:{href:workshopChainHref("past-views"),label:"Уже к тому моменту и в последнее время"},setIds:["book:21","book:22"]},
+  {key:"tomorrow-trip",block:"B09",preparation:{href:"/learning/gramatica-ativa/future-predictions/explanation",label:"U24: Futuro simples"},setIds:["book:24"]},
+  {key:"tomorrow-trip-return",block:"B09",preparation:{href:workshopChainHref("tomorrow-trip"),label:"Завтрашняя поездка"},setIds:["book:24"]},
 ];
 export const workshopPathFor=(chainKey:string)=>workshopPaths.find(path=>`workshop-${path.key}`===chainKey);
 export const workshopBlockHref=(block:AdultRouteBlockKey)=>`/learning/plan?block=${block}`;
