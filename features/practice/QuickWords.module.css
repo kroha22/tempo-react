@@ -8,7 +8,7 @@
 .topicSection {background:linear-gradient(135deg,#8a8ff113,#78d8cb08);border-color:#ffffff1a;box-shadow:inset 0 1px 0 #ffffff10;backdrop-filter:blur(12px);}
 .root button { min-height:44px; cursor:pointer; font-family:inherit; }
 .back { display:grid; place-items:center; width:44px; flex-shrink:0; padding:0; border:1px solid #ffffff30; border-radius:14px; background:#ffffff0d; color:#e6f7ef; font-size:26px; }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.grid { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .collectionCard {min-height:140px!important;padding-right:20px;}
 .collectionCard strong,.collectionCard>span:not(.packArt),.collectionCard small {position:relative;z-index:1;max-width:90%;}
 .topicSection{margin:12px 0;border:1px solid #ffffff30;border-radius:16px;padding:0 10px 10px;}.topicSection>summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;}.topicSection>summary strong{font-size:17px;}.topicSection>summary span{margin-left:auto;font-size:12px;white-space:nowrap;}.topicSection>summary::after{content:"›";font-size:22px;}.topicSection[open]>summary::after{transform:rotate(90deg);}.topicSection>summary:focus-visible{outline:3px solid #d1adff;outline-offset:3px;}
@@ -35,6 +35,12 @@
 .screen[data-child="true"] {background:radial-gradient(ellipse at 0% 0%,#2a68a399,transparent 48%),radial-gradient(ellipse at 100% 35%,#693db58c,transparent 60%),#191b42;}
 .screen[data-child="true"] .pack {background:radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 75%),linear-gradient(135deg,var(--panel),#27244fbb);}
 .screen[data-child="true"] .packArt {transform:rotate(-6deg);}
+/* Catalog thumbnails sit beside the label, without reserving a second picture row. */
+.grid .pack{min-height:96px!important;padding:12px 88px 12px 14px;justify-content:center;gap:4px}
+.grid .pack strong,.grid .pack>span:not(.packArt){max-width:100%}
+.grid .pack small{position:static;max-width:100%}
+.grid .pack .packArt{width:64px;height:64px;right:12px;bottom:50%;transform:translateY(50%);border-radius:14px;overflow:hidden}
+.grid .packArt>span[style],.grid .packArt>svg{width:60px!important;height:60px!important}
 .modes { display:flex; gap:4px; margin:0 0 8px; padding:4px; border:1px solid #ffffff1a; border-radius:16px; background:#ffffff04; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px #ffffff08; }
 .modes button { flex:1; min-width:0; padding:6px 4px; border:1px solid transparent; border-radius:12px; background:transparent; color:#d9dfef; font-size:13px; white-space:nowrap; }
 .modes button[aria-pressed="true"] { background:linear-gradient(135deg,#b9f9e72e,#c8c1ff24); color:#f3fffc; border-color:#ffffff1a; box-shadow:inset 0 1px #ffffff20,0 3px 10px #040a1820; font-weight:800; }

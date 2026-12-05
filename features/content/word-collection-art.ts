@@ -1,6 +1,7 @@
 import {catalogWords} from "./learning-catalog-view";
 import type {VocabularyWord} from "./vocabulary-model";
 import {spatialArt} from "./spatial-art";
+import {lessonCovers} from "../practice/lesson-covers";
 type Art=NonNullable<VocabularyWord["illustration"]>;
 const single=(src:string):Art=>({src,column:0,row:0});
 const book=single(spatialArt.book);
@@ -21,4 +22,4 @@ const byTitle:Record<string,Art>={
   "Глаголы и действия":single("/images/covers/verbs-v1.webp"),"Цвета и одежда":word("a camisola"),
   "Мир вокруг нас":word("a vaca"),"Другие подборки":book,
 };
-export const wordCollectionArt=(id:string,title:string):Art=>byId[id]??byTitle[title]??book;
+export const wordCollectionArt=(id:string,title:string):Art=>byId[id]??(lessonCovers[id]?single(lessonCovers[id]):undefined)??byTitle[title]??book;

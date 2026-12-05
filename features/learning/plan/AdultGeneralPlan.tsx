@@ -15,6 +15,10 @@ import {readAdultProgress,type AdultMaterialResult} from "./adult-progress";
 import styles from "./GeneralPlan.module.css";
 import {localTransport} from "@/shared/http/local-transport";
 import {WorkshopBlockLinks} from "../../practice/WorkshopPathLinks";
+import {CatalogThumbnail} from "../../practice/CatalogThumbnail";
+
+// Presentation mapping only; these cover keys never participate in lesson/progress identity.
+const blockArt:Record<AdultRouteBlockKey,string>={B01:"foundation:hello",B02:"topic:vocabulary-family",B03:"topic:vocabulary-house",B04:"topic:vocabulary-my-day",B05:"topic:food",B06:"topic:city",B07:"topic:health",B08:"topic:work",B09:"topic:vocabulary-calendar",B10:"topic:everyday"};
 
 const labels:Record<AdultMaterialResult["state"],string>={new:"Не начато",active:"В процессе",done:"Пройдено",review:"Стоит повторить",unknown:"Статус недоступен",untracked:"Дополнительный материал"};
 const wordHref=(id:string)=>`/learning/quick-words?set=${encodeURIComponent(id)}`;
@@ -69,7 +73,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
       const summary=progress.blocks.find(row=>row.key===block.key)!;
       const done=summary.required.filter(result=>result.state==="done"||result.previouslyDemonstrated).length;
       return <details key={block.key} className={styles.section} data-route-block={block.key} open={initialBlock===block.key}>
-        <summary><strong>{index+1}. {block.title}</strong><span>{progress.status==="unavailable"?`${summary.required.length} занятий`:`${done}/${summary.required.length}`}</span></summary>
+        <summary><CatalogThumbnail id={blockArt[block.key]}/><strong>{index+1}. {block.title}</strong><span>{progress.status==="unavailable"?`${summary.required.length} занятий`:`${done}/${summary.required.length}`}</span></summary>
         <div className={styles.content}><p>{block.goal}</p>{adultLessonGroups(block.key).map(group=><section className={styles.lessonGroup} key={group.title} aria-label={group.title} data-lesson-group>
           <h3>{group.title}</h3><ol className={styles.materials}>{group.lessons.map(key=>material(byKey.get(key)!,true))}</ol>
         </section>)}

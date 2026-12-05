@@ -1,5 +1,7 @@
 "use client";
 import {CardsHome} from "./CardsHome";
+import {CatalogThumbnail} from "../../practice/CatalogThumbnail";
+import {phraseDeckCoverTopics as phraseCover} from "../../content/learning-cover-art";
 import { basicWordCards } from "../data/basic-word-cards";
 import { LegacyLessonLink } from "@/features/practice/LegacyLessonLink";
 
@@ -51,22 +53,22 @@ function DeckPicker({ onChoose, category, onCategoryChange }: { onChoose: (deck:
       {category === "main" && <p><LegacyLessonLink href="/learning/gramatica-ativa/vocabulary">Gramática Ativa 1 · словарь и карточки всех 54 уроков →</LegacyLessonLink></p>}
       {category === "main" && <p><LegacyLessonLink href="/learning/gramatica-ativa/review">Gramática Ativa 1 · интервальное повторение сохранённых →</LegacyLessonLink></p>}
       {category === "main" && <p><LegacyLessonLink href="/learning/gramatica-ativa/saved">Мои карточки из уроков →</LegacyLessonLink> · <LegacyLessonLink href="/learning/legacy-cards?group=intro">Слова прежних уроков →</LegacyLessonLink></p>}
-      {category !== "main" && <section className="tempo-deck-category"><h3>{category === "phrases" ? "Разговорные фразы" : "Спряжения по группам"}</h3><div className="deck-library__grid">{tempoPracticeDecks.filter(item => item.category === category).map(item => <button type="button" key={item.id} data-group={item.group} onClick={() => onChoose(item.id)} aria-label={`Открыть колоду «${item.title}»`}><span className="deck-library__icon" aria-hidden="true">{item.group ? item.group === "irregular" ? "★" : `-${item.group.toUpperCase()}` : "PT"}</span><strong>{item.title}</strong><span>{item.description}</span><small>{item.cards.length} карточек · открыть →</small></button>)}</div></section>}
+      {category !== "main" && <section className="tempo-deck-category"><h3>{category === "phrases" ? "Разговорные фразы" : "Спряжения по группам"}</h3><div className="deck-library__grid">{tempoPracticeDecks.filter(item => item.category === category).map(item => <button type="button" key={item.id} data-group={item.group} onClick={() => onChoose(item.id)} aria-label={`Открыть колоду «${item.title}»`}>{phraseCover[item.id]?<CatalogThumbnail id={phraseCover[item.id]}/>:<span className="deck-library__icon" aria-hidden="true">{item.group ? item.group === "irregular" ? "★" : `-${item.group.toUpperCase()}` : "PT"}</span>}<strong>{item.title}</strong><span>{item.description}</span><small>{item.cards.length} карточек · открыть →</small></button>)}</div></section>}
       {category === "phrases" && <div className="deck-library__grid">        <button type="button" onClick={() => onChoose("school")} aria-label="Открыть колоду «Инструкции на уроке»">
-          <span className="deck-library__icon deck-library__icon--school" aria-hidden="true">A+?</span>
+          <CatalogThumbnail id="topic:school"/>
           <strong>Инструкции на уроке</strong>
           <span>8 коротких школьных инструкций</span>
           <small>Открыть колоду →</small>
         </button></div>}
       {category === "main" && <div className="deck-library__grid">
         <button type="button" onClick={() => onChoose("verbs")} aria-label="Открыть колоду «1 000 глаголов»">
-          <span className="deck-library__icon" aria-hidden="true">1000</span>
+          <CatalogThumbnail id="topic:vocabulary-verbs"/>
           <strong>1 000 глаголов</strong>
           <span>Частотная колода с интервальным повторением</span>
           <small>Открыть колоду →</small>
         </button>
         <button type="button" onClick={() => onChoose("words")} aria-label={`Открыть колоду «${basicWordCards.length} базовых слов»`}>
-          <span className="deck-library__icon deck-library__icon--words" aria-hidden="true">{basicWordCards.length}</span>
+          <CatalogThumbnail id="browse:essentials"/>
           <strong>{basicWordCards.length} базовых слов</strong>
           <span>Глаголы, существительные, прилагательные и другие слова</span>
           <small>Открыть колоду →</small>

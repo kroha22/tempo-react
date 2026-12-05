@@ -30,7 +30,6 @@ import {WordBuilder,orderedCalendarWords} from "./WordBuilder";
 import {WordMiniGame,letterGameWords,listeningGameWords} from "./WordMiniGame";
 import {VocabularyIllustration} from "./VocabularyIllustration";
 import {LearningCoverArt,learningCoverSource} from "./LearningCoverArt";
-import {learningCoverArt} from "../content/learning-cover-art";
 import { VocabularyCards } from "./VocabularyCards";
 import { WordPairs } from "./WordPairs";
 import { VocabularyWriting } from "./VocabularyWriting";
@@ -168,7 +167,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const resumeCandidate=resume?(sets.find(set=>set.id===resume.setId||set.aliases.includes(resume.setId))??library.find(set=>set.id===resume.setId)):undefined;
   const resumeSet=selectedTopic&&resumeCandidate&&topicForWordSet(resumeCandidate)?.id!==selectedTopic.id?undefined:resumeCandidate;
   const visibleSets=sets.filter(item=>(filter==="all"||item.kind===filter)&&wordSetMatchesSearch(item,search));
-  const renderPack=(item:WordLearningSet,index:number)=><button type="button" className={styles.pack} data-tone={index % 5} data-word-set-id={item.id} aria-label={`${item.pt} ${item.title} ${item.words.length} карточек`} key={item.id} onClick={() => choose(item)}><strong lang="pt-PT">{item.pt}</strong>{item.title!==item.pt&&<span>{item.title}</span>}<small>{item.words.length} карточек</small><span className={styles.packArt} aria-hidden="true">{learningCoverArt[item.id]?<LearningCoverArt id={item.id}/>:item.words.find(word=>word.illustration)?.illustration?<VocabularyIllustration illustration={item.words.find(word=>word.illustration)!.illustration!}/>:learningCoverSource(item.id,item.aliases)?<LearningCoverArt id={item.id} aliases={item.aliases}/>:<span>{packSymbols[item.id]??(item.kind==="verbs"?"⚡":item.kind==="phrases"?"💬":"📚")}</span>}</span></button>;
+  const renderPack=(item:WordLearningSet,index:number)=><button type="button" className={styles.pack} data-tone={index % 5} data-word-set-id={item.id} aria-label={`${item.pt} ${item.title} ${item.words.length} карточек`} key={item.id} onClick={() => choose(item)}><strong lang="pt-PT">{item.pt}</strong>{item.title!==item.pt&&<span>{item.title}</span>}<small>{item.words.length} карточек</small><span className={styles.packArt} aria-hidden="true">{learningCoverSource(item.id,item.aliases)?<LearningCoverArt id={item.id} aliases={item.aliases}/>:item.words.find(word=>word.illustration)?.illustration?<VocabularyIllustration illustration={item.words.find(word=>word.illustration)!.illustration!}/>:<span>{packSymbols[item.id]??(item.kind==="verbs"?"⚡":item.kind==="phrases"?"💬":"📚")}</span>}</span></button>;
   if(paperOpen&&!isChild){
     const close=()=>{restoreCatalog.current={top:catalogPositions.current[collection?.id??"root"]??0};setPaperOpen(false);};
     const paperSets=pack&&!sets.some(set=>set.id===pack.id)?[pack,...sets]:sets;
