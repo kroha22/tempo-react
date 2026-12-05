@@ -5,11 +5,11 @@ import { LocalCardProgress } from "../features/cards/query/LocalCardProgress";
 import { SessionQueryBoundary } from "../shared/query/SessionQueryBoundary";
 import "./profiles.css";
 import {ChildAvatar,ChildAlbum} from "../features/practice/ChildProfile";
-import {rewardAlbum} from "../features/practice/learning-rewards";
 import type {ChildAvatarId} from "../features/practice/child-avatars";
 import {ProfileLearningContext,useProfileLearning,type ProfileLearning} from "../features/practice/profile-learning";
-import {isPracticeStepComplete,practicePlanSteps,nextPracticeStep} from "../features/practice/plan/model";
-import {LocalLearningBoundary} from "./LocalLearningBoundary";
+import {LocalLearningBoundary,LocalBackupControls} from "./LocalLearningBoundary";
+import {CompactDialog} from "../shared/ui/CompactDialog";
+import {LearningChromeProvider} from "../features/learning/components/LearningChrome";
 
 export function ProfileManager({children}:{children:(profile:LocalProfile)=>ReactNode}) {
   const [state,setState]=useState(()=>{try{const registry=loadProfiles();let profile=registry.profiles.find(p=>p.id===registry.activeId)??null;if(profile){try{profileStores(profile.id).learning.load();}catch{profile=null;}}return {profile,error:""};}catch{return {profile:null,error:"Не удалось прочитать профили. Данные сохранены. Попробуй перезагрузить страницу."};}});
@@ -19,9 +19,10 @@ export function ProfileManager({children}:{children:(profile:LocalProfile)=>Reac
   if(state.error)return <section className="profile-panel" role="alert"><p>{state.error}</p><button onClick={()=>window.location.reload()}>Перезагрузить</button></section>;
   if(!state.profile)return <ProfilePicker onChoose={choose}/>;
   return <LocalLearningBoundary key={`${state.profile.id}:${revision}`} profile={state.profile}><ProfileSession profile={state.profile}>
-    <ProfileControls profile={state.profile} onManage={()=>setManage(true)}/>
-    {manage&&<ProfilePicker current={state.profile} onChoose={choose} onCancel={()=>setManage(false)}/>}
-    <div hidden={manage}>{children(state.profile)}</div>
+    <LearningChromeProvider header={<ProfileControls profile={state.profile} open={manage} onManage={()=>setManage(value=>!value)}/>}>
+      {manage&&<CompactDialog title="Профиль и оформление" onClose={()=>setManage(false)}><ProfilePicker current={state.profile} onChoose={choose} onCancel={()=>setManage(false)}/></CompactDialog>}
+      {children(state.profile)}
+    </LearningChromeProvider>
   </ProfileSession></LocalLearningBoundary>;
 }
 function ProfileSession({profile,children}:{profile:LocalProfile;children:ReactNode}) {
@@ -32,11 +33,11 @@ function ProfileSession({profile,children}:{profile:LocalProfile;children:ReactN
   function save(next:ProfileLearning){try{stores.learning.save(next);setLearning(next);pending.current=null;setError(false);return true;}catch{pending.current=next;setError(true);return false;}}
   return <SessionQueryBoundary scopeKey={`local-profile:${profile.id}`}><ProfileLearningContext value={{profile,learning,savingError:error,albumOpen:album,openAlbum:()=>{setAlbum(true);requestAnimationFrame(()=>document.getElementById("child-album-title")?.focus());},toggleAlbum:()=>setAlbum(value=>!value),update:change=>{try{return save(change(pending.current??stores.learning.load()));}catch{setError(true);return false;}}}}>{error&&<aside role="alert">Не удалось сохранить результаты темы. Оставь страницу открытой.<button type="button" onClick={()=>{if(pending.current)save(pending.current);}}>Сохранить результаты ещё раз</button></aside>}<LocalCardProgress storage={stores.cards}><PracticePlanProvider storage={stores.plan}>{children}</PracticePlanProvider></LocalCardProgress></ProfileLearningContext></SessionQueryBoundary>;
 }
-function ProfileControls({profile,onManage}:{profile:LocalProfile;onManage:()=>void}) {
+function ProfileControls({profile,onManage,open}:{profile:LocalProfile;onManage:()=>void;open:boolean}) {
   const plan=usePracticePlan();
   const learner=useProfileLearning();
   const album=!!learner?.albumOpen;
-  return <><div className="profile-bar" data-child={profile.child}><span>На этом устройстве</span>{profile.child&&<button type="button" aria-expanded={album} aria-controls="child-award-album" onClick={learner?.toggleAlbum}>Мои награды</button>}<button type="button" disabled={!!plan?.error||learner?.savingError} onClick={onManage} aria-label="Сменить профиль или настройки">{profile.child&&<ChildAvatar id={profile.avatar}/>} {profile.name} · {profile.child?"Ребёнок":"Взрослый"} ▾</button></div>{profile.child&&album&&<div id="child-award-album"><ChildAlbum avatar={profile.avatar}/></div>}</>;
+  return <><header className="tempo-header" data-child={profile.child}><span className="tempo-brand">Tempo</span><div className="tempo-header-actions">{profile.child&&<button type="button" className="tempo-icon-button" aria-label="Мои награды" title="Мои награды" aria-expanded={album} aria-controls="child-award-album" onClick={learner?.toggleAlbum}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1Z"/></svg></button>}<button type="button" className="tempo-icon-button" disabled={!!plan?.error||learner?.savingError} onClick={onManage} aria-label={`Профиль: ${profile.name} · ${profile.child?"Ребёнок":"Взрослый"}`} title={`Профиль: ${profile.name}`} aria-haspopup="dialog" aria-expanded={open}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3Z"/></svg></button><LocalBackupControls profile={profile}/></div></header>{profile.child&&album&&<div id="child-award-album"><ChildAlbum avatar={profile.avatar}/></div>}</>;
 }
 function ProfilePicker({current,onChoose,onCancel}:{current?:LocalProfile;onChoose:(profile:LocalProfile)=>void;onCancel?:()=>void}) {
   const [registry,setRegistry]=useState(()=>loadProfiles());
@@ -48,11 +49,11 @@ function ProfilePicker({current,onChoose,onCancel}:{current?:LocalProfile;onChoo
   return <section className="profile-panel" aria-label="Профили занятий"><header><span className="tempo-kicker">Tempo · португальский</span><h1 tabIndex={-1}>{registry.profiles.length?"Кто будет заниматься?":"Давай познакомимся"}</h1><p>У каждого — свои занятия, карточки и награды.</p></header>
     {onCancel&&<button type="button" onClick={onCancel}>‹ Вернуться к занятию</button>}
     <div className="profile-list">{registry.profiles.map(profile=>{
-      let summary;try{const stores=profileStores(profile.id),progress=stores.plan.load(),learning=stores.learning.load(),earned=rewardAlbum(learning,progress).filter(entry=>entry.earned);summary={done:practicePlanSteps.filter(step=>isPracticeStepComplete(progress,step)).length,rewards:rewardAlbum(learning,progress).filter(entry=>entry.earned).length,badges:earned.slice(-3).map(entry=>entry.title),next:learning.lastTopicId?learning.lastTopicId==="topic:people"?"Как я себя чувствую":"Тема со словами":nextPracticeStep(progress).title};}catch{return <article key={profile.id}><strong>{profile.name}</strong><p role="alert">Не удалось прочитать результаты. Данные не изменены.</p></article>;}
-      return <article key={profile.id} data-child={profile.child} aria-label={`Профиль ${profile.name}`}><div className="profile-avatar">{profile.child?<ChildAvatar id={profile.avatar}/>:"❋"}</div><strong>{profile.name}</strong><span>{profile.child?"Детская подача":"Взрослая подача"}</span><small>Начальный этап · {summary.done} из {practicePlanSteps.length} занятий</small><progress aria-label={`Прогресс ${profile.name}`} value={summary.done} max={practicePlanSteps.length}/><span className="profile-awards">{profile.child?"🏅":"✓"} Награды: {summary.rewards}</span><small>{summary.badges.length?summary.badges.join(" · "):"Первые награды ещё впереди"}</small><small>Продолжить: {summary.next}</small><button type="button" aria-current={profile.id===current?.id?"true":undefined} aria-label={`Продолжить — ${profile.name}`} onClick={()=>run(()=>onChoose(selectProfile(profile.id)))}>Продолжить →</button></article>;
+      try{const stores=profileStores(profile.id);stores.plan.load();stores.learning.load();}catch{return <article key={profile.id}><strong>{profile.name}</strong><p role="alert">Не удалось прочитать результаты. Данные не изменены.</p></article>;}
+      return <article key={profile.id} data-child={profile.child} aria-label={`Профиль ${profile.name}`}><div className="profile-avatar">{profile.child?<ChildAvatar id={profile.avatar}/>:"❋"}</div><strong>{profile.name}</strong><span>{profile.child?"Детская подача":"Взрослая подача"}</span><button type="button" aria-current={profile.id===current?.id?"true":undefined} aria-label={`Продолжить — ${profile.name}`} onClick={()=>run(()=>onChoose(selectProfile(profile.id)))}>Выбрать</button></article>;
     })}</div>
     {current&&<button type="button" onClick={()=>{setEditing(true);setName(current.name);setChild(current.child);setAvatar(current.avatar??"boy");setError("");}}>Изменить имя или оформление</button>}
-    <form onSubmit={event=>{event.preventDefault();run(()=>{if(editing&&current){const next={...current,name:name.trim(),child,avatar};updateProfile(next);onChoose(next);}else onChoose(createProfile(name,child,transfer,avatar));setRegistry(loadProfiles());});}}>
+    <details className="profile-create" open={editing||registry.profiles.length===0}><summary>{editing?"Настройки профиля":"Добавить участника"}</summary><form onSubmit={event=>{event.preventDefault();run(()=>{if(editing&&current){const next={...current,name:name.trim(),child,avatar};updateProfile(next);onChoose(next);}else onChoose(createProfile(name,child,transfer,avatar));setRegistry(loadProfiles());});}}>
       <h2>{editing?"Настройки профиля":registry.profiles.length?"Добавить участника":"Первый профиль"}</h2>
       <label>Имя<input autoComplete="off" required maxLength={40} value={name} onChange={event=>setName(event.target.value)}/></label>
       <fieldset><legend>Оформление занятий</legend><label><input type="radio" name="presentation" checked={child} onChange={()=>setChild(true)}/> Ребёнок</label><label><input type="radio" name="presentation" checked={!child} onChange={()=>setChild(false)}/> Взрослый</label></fieldset>
@@ -61,6 +62,6 @@ function ProfilePicker({current,onChoose,onCancel}:{current?:LocalProfile;onChoo
       {error&&<p role="alert">{error}</p>}
       <button type="submit" className="profile-primary" disabled={!name.trim()}>{editing?"Сохранить настройки":"Создать профиль и начать"}</button>
       {editing&&<button type="button" onClick={()=>{setEditing(false);setName("");}}>Добавить другого участника</button>}
-    </form><p className="profile-footnote">Профили сохраняются только в этом браузере. На другом устройстве они не появятся. Это не защищённые паролем аккаунты.</p>
+    </form></details><p className="profile-footnote">Профили хранятся в этом браузере. Для переноса используйте JSON-копию. Это не аккаунты с паролем.</p>
   </section>;
 }

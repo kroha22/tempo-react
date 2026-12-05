@@ -54,7 +54,7 @@ function Session(){
     {!loading&&!error&&owner&&front&&<>
       <button type="button" className={styles.reviewCard} aria-label="Показать ответ" aria-expanded={current.flipped} disabled={current.status!=="ready"} onClick={flip}><strong lang="pt-PT">{front}</strong>{current.flipped&&<span lang="ru">{back}</span>}</button>
       <CardSpeechButton text={front}/>
-      {current.flipped&&<div className={styles.grades} aria-label="Как вспомнилось?">{(["Не знаю","Сложно","Помню","Легко"] as const).map((label,grade)=><button type="button" key={label} disabled={current.status!=="ready"} onClick={()=>current.rate(grade as ReviewGrade)}>{label}</button>)}</div>}
+      {current.flipped&&<div className={styles.grades} aria-label="Как вспомнилось?">{(["Не знаю","Сложно","Помню","Легко"] as const).map((label,grade)=><button type="button" key={label} data-grade={grade} disabled={current.status!=="ready"} onClick={()=>current.rate(grade as ReviewGrade)}>{label}</button>)}</div>}
       {current.status==="saving"&&<p role="status">Сохраняем…</p>}
     </>}
     {!loading&&!error&&!owner&&<p role="status">На сегодня всё</p>}

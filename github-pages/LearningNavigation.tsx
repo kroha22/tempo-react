@@ -14,6 +14,7 @@ import {useQueryScope} from "../shared/query/SessionQueryBoundary";
 import Flashcards from "../features/cards/components/Flashcards";
 import {SpeechHelpButton} from "../features/cards/components/SpeechHelpButton";
 import {useProfileLearning} from "../features/practice/profile-learning";
+import {LearningBackButton,LearningBackProvided} from "../features/learning/components/LearningChrome";
 
 const route=()=>{const href=safeLearningHref(window.location.hash.slice(1));return !href||href==="/learning"||href==="/learning/grammar"?"/learning/plan":href;};
 const frame=(href:string):LearningFrame=>({key:`nav:${crypto.randomUUID()}`,href});
@@ -74,7 +75,7 @@ export function LearningNavigation({profile}:{profile:LocalProfile}){
     const live=origin?.isConnected&&(root?.contains(origin)||!origin.closest("[data-learning-frame]"));
     const target=live?origin:block??
       [...root?.querySelectorAll<HTMLElement>("h1,h2")??[]].find(node=>!node.closest("[hidden]"));
-    if(target){target.focus({preventScroll:true});target.scrollIntoView?.({block:origin?"center":"start"});}
+    if(target){target.focus({preventScroll:true});if(origin||block)target.scrollIntoView?.({block:origin?"center":"start"});else window.scrollTo(0,0);}
     let observer:MutationObserver|undefined;
     if(!live&&wanted?.focusHref&&!restoreAnchor()&&root){observer=new MutationObserver(()=>{if(restoreAnchor())observer?.disconnect();});observer.observe(root,{childList:true,subtree:true});}
     restoreFocus.current=null;restoreLink.current=null;
@@ -105,19 +106,17 @@ export function LearningNavigation({profile}:{profile:LocalProfile}){
     else navigate("/learning/plan");
   }
   return <div className="github-pages-demo">
-    <header className="demo-intro"><div><span>Tempo</span><strong>Европейский португальский</strong></div></header>
     <RelatedLearningNavigation value={navigate}>
-      <div className="learning-navigation"><LearningAreaLinks current={learningArea(current.href)}/><SpeechHelpButton/></div>
+      <div className="learning-navigation">{frames.length>1&&learningArea(current.href)!=="words"&&<LearningBackButton onClick={back} label="Назад к источнику"/>}<LearningAreaLinks current={learningArea(current.href)}/><SpeechHelpButton/></div>
       {learningArea(current.href)==="lessons"&&<nav className="general-navigation" aria-label="Выбор уроков"><LegacyLessonLink href="/learning/plan" current={current.href==="/learning/plan"}>Общий план</LegacyLessonLink><LegacyLessonLink href="/learning/topics" current={current.href==="/learning/topics"}>Все темы</LegacyLessonLink></nav>}
       {frames.map((entry,index)=>{
         const visible=entry.key===current.key;
         if(!mounted.has(entry.key))return null;
         const parent=frames[index-1],catalog=parent?.href==="/learning/topics";
-        return <LearningViewVisible key={entry.key} value={visible}><div ref={node=>{if(node)roots.current.set(entry.key,node);else roots.current.delete(entry.key);}} hidden={!visible} inert={!visible} data-learning-frame={entry.key}>
-          <LearningViewHref value={entry.href}><LearningReturnOrigin value={catalog?"/learning/topics":null}><WordLearningReturn value={back}>
-            {visible&&parent&&<button className="learning-source-back" type="button" onClick={back}>← Вернуться к источнику</button>}
+        return <LearningViewVisible key={entry.key} value={visible}><div ref={node=>{if(node)roots.current.set(entry.key,node);else roots.current.delete(entry.key);}} hidden={!visible} inert={!visible} data-learning-frame={entry.key} data-shell-back={!!parent}>
+          <LearningViewHref value={entry.href}><LearningReturnOrigin value={catalog?"/learning/topics":null}><WordLearningReturn value={back}><LearningBackProvided value={!!parent}>
             {entry.href==="/learning/plan"?visible?<GeneralPlan initialBlock={entry.block}/>:null:entry.href==="/learning/topics"?<PracticeScreen initialChildMode={profile.child} initialSection="vocabulary" resumeTopicId={profile.child?initialTopic:null} onOpenGeneralPlan={()=>navigate("/learning/plan")} onOpenGeneralCards={()=>navigate("/cards")}/>:entry.href.split("?")[0]==="/cards"?<Flashcards view={new URLSearchParams(entry.href.split("?")[1]).get("view")??undefined} onViewChange={view=>navigate(`/cards?view=${view}`)}/>:<RelatedLearning key={relatedKey(entry.href)} href={entry.href} onBack={back}/>}
-          </WordLearningReturn></LearningReturnOrigin></LearningViewHref>
+          </LearningBackProvided></WordLearningReturn></LearningReturnOrigin></LearningViewHref>
         </div></LearningViewVisible>;
       })}
     </RelatedLearningNavigation>

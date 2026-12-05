@@ -1,0 +1,38 @@
+/* Presentation only: shared chrome and semantic accents never identify saved data. */
+.tempo-appearance label:has(>input[name="grammar-answer"]:checked){background:#28585b!important;border-color:#84bcbc!important}
+.tempo-appearance label:has(>input[name="grammar-answer"]:checked),.tempo-appearance label:has(>input[name="grammar-answer"]:checked) span{color:#ecffff!important}
+.tempo-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;border:0!important}
+.tempo-appearance .tempo-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;max-width:1100px;margin:0 auto;padding:2px 10px;background:transparent!important;box-shadow:none!important;border:0!important}
+.tempo-brand{font-family:var(--font-heading),Nunito,sans-serif;font-size:23px;font-weight:900;letter-spacing:-.7px;color:#e1dcff}
+.tempo-header-actions{display:flex;gap:6px;align-items:center}
+.tempo-appearance .tempo-icon-button,.tempo-appearance .learning-back{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:44px!important;height:44px!important;min-height:44px!important;padding:10px!important;border-radius:14px!important;border:1px solid #ffffff30!important;background:#a5c4db14!important;color:#e9f4ff!important;cursor:pointer;text-decoration:none;margin:0!important;box-sizing:border-box}
+.tempo-icon-button svg,.learning-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tempo-appearance .github-pages-demo{margin:0 auto;padding-top:0;min-width:0}
+.tempo-appearance .learning-navigation{margin:0 0 6px;gap:6px;align-items:center}
+.tempo-appearance .learning-area-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1;min-width:0}
+.tempo-appearance .learning-area-links a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;border-radius:20px!important;font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none;box-sizing:border-box}
+.tempo-appearance .learning-area-links a:nth-child(1){--tag-bg:#285777;--tag-edge:#71bad8}
+.tempo-appearance .learning-area-links a:nth-child(2){--tag-bg:#624b3c;--tag-edge:#d6ad82}
+.tempo-appearance .learning-area-links a:nth-child(3){--tag-bg:#24574e;--tag-edge:#7bc5af}
+.tempo-appearance .learning-area-links a{background:color-mix(in srgb,var(--tag-bg) 55%,transparent)!important;border-color:color-mix(in srgb,var(--tag-edge) 55%,transparent)!important;color:#f1f7ff!important}
+.tempo-appearance .learning-area-links a[aria-current=page]{background:var(--tag-bg)!important;border-color:var(--tag-edge)!important;outline:2px solid var(--tag-edge)!important;outline-offset:-2px;box-shadow:inset 0 -3px #ffffff38}
+.tempo-appearance .general-navigation{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.tempo-appearance .general-navigation a{min-height:44px;display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;background:#1f4a604d!important;border-color:#76b9ce55!important;font-size:13px}
+.tempo-appearance .general-navigation a[aria-current=page]{background:#285568!important;outline:2px solid #79bdcf!important;outline-offset:-2px}
+.tempo-appearance :is(.card-filters,[role=group][aria-label="Вид подборок"],[role=group][aria-label="Карточки для повторения"],[role=group][aria-label="Источник слов"],[role=group][aria-label="Тренировка"]) {display:flex;flex-wrap:wrap;gap:5px;background:none!important;box-shadow:none!important;padding:0;margin:6px 0}
+.tempo-appearance :is(.card-filters,[role=group][aria-label="Вид подборок"],[role=group][aria-label="Карточки для повторения"],[role=group][aria-label="Источник слов"],[role=group][aria-label="Тренировка"]) button{min-height:44px;border-radius:20px!important;font:inherit;font-size:13px;padding:6px 10px!important;--tag-bg:#285568;--tag-edge:#79bdcf;background:color-mix(in srgb,var(--tag-bg) 50%,transparent)!important;border:1px solid color-mix(in srgb,var(--tag-edge) 55%,transparent)!important;color:#f1f5ff!important}
+.tempo-appearance :is(.card-filters,[role=group][aria-label="Вид подборок"],[role=group][aria-label="Карточки для повторения"],[role=group][aria-label="Источник слов"],[role=group][aria-label="Тренировка"]) button:nth-child(3n+2){--tag-bg:#65465c;--tag-edge:#cf9abb}
+.tempo-appearance :is(.card-filters,[role=group][aria-label="Вид подборок"],[role=group][aria-label="Карточки для повторения"],[role=group][aria-label="Источник слов"],[role=group][aria-label="Тренировка"]) button:nth-child(3n){--tag-bg:#605237;--tag-edge:#d4be89}
+.tempo-appearance :is(.card-filters,[role=group][aria-label="Вид подборок"],[role=group][aria-label="Карточки для повторения"],[role=group][aria-label="Источник слов"],[role=group][aria-label="Тренировка"]) button[aria-pressed=true]{background:var(--tag-bg)!important;outline:2px solid var(--tag-edge)!important;outline-offset:-2px;box-shadow:inset 0 -3px #ffffff28}
+.tempo-appearance button[data-grade="0"]{background:#713e49!important;border-color:#c58c95!important;color:#fff4f5!important}
+.tempo-appearance button[data-grade="1"]{background:#665034!important;border-color:#c6a579!important;color:#fff7e9!important}
+.tempo-appearance button[data-grade="2"]{background:#28585b!important;border-color:#84bcbc!important;color:#ecffff!important}
+.tempo-appearance button[data-grade="3"]{background:#315c42!important;border-color:#8ec3a0!important;color:#f0fff4!important}
+.tempo-appearance button[data-grade]:disabled{opacity:.55}
+.tempo-appearance [data-shell-back=true] .learning-source-back,.tempo-appearance [data-shell-back=true] .tempo-back{display:none}
+.tempo-appearance .cards-home{padding:0 2px 8px}.tempo-appearance .cards-home>.card-filters{margin-top:0}
+.tempo-appearance .cards-home :is(header,section){min-width:0}.tempo-appearance .cards-home h2{font-size:20px;margin:8px 0}
+.tempo-appearance:has(dialog[aria-label="Учить слова"][open]) .tempo-header:not(dialog *),.tempo-appearance:has(dialog[aria-label="Учить слова"][open]) .learning-navigation:not(dialog *),.tempo-appearance:has(dialog[aria-label="Учить слова"][open]) .general-navigation:not(dialog *){display:none}
+.tempo-appearance dialog[aria-label="Учить слова"] .tempo-header{width:100%;padding:0;min-height:44px}
+.tempo-appearance :is(a,button,input,select,summary,textarea):focus-visible{outline:3px solid #a6f0dc!important;outline-offset:2px}
+@media(max-width:620px){.tempo-appearance .github-pages-demo{width:calc(100% - 20px)}.tempo-appearance .learning-navigation>button:last-child:not(.learning-back){width:44px;min-width:44px;padding:6px}.tempo-appearance .tempo-header{padding-inline:10px}.tempo-appearance .cards-home>p{margin:8px 0;font-size:13px}}

@@ -17,6 +17,7 @@ import {LearningReturnOrigin} from "../features/practice/LearningReturnOrigin";
 import Flashcards from "../features/cards/components/Flashcards";
 import "../shared/ui/tempo-appearance.css";
 import "../shared/ui/learning-navigation.css";
+import "../shared/ui/compact-chrome.css";
 import {LearningNavigation} from "./LearningNavigation";
 
 export function Demo() {

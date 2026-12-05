@@ -163,7 +163,7 @@ function ReviewCards({ onBack }: { onBack: () => void }) {
           <p>Насколько хорошо вспомнилось?</p>
           <div className="rating-buttons">
             {gradeLabels.map((item) => (
-              <button type="button" key={item.grade} className={item.className} disabled={!flipped || !ready} onClick={() => rate(item.grade)}>
+              <button type="button" key={item.grade} data-grade={item.grade} className={item.className} disabled={!flipped || !ready} onClick={() => rate(item.grade)}>
                 <strong>{item.label}</strong>
                 <span>{intervalLabel(nextInterval(progress[currentCard.id], item.grade, hasLowerPresentationPriority(currentCard)))}</span>
               </button>
