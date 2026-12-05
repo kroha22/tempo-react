@@ -51,6 +51,10 @@ export const workshopPaths:readonly WorkshopPath[]=[
   {key:"study-advice-return",block:"B09",preparation:{href:workshopChainHref("study-advice"),label:"Стоило бы почитать и позаниматься"},setIds:["book:25"]},
   {key:"gradual-study",block:"B10",preparation:{href:"/learning/gramatica-ativa/gerund-gradual-actions/explanation",label:"U29: IR + gerúndio"},setIds:["book:29"]},
   {key:"gradual-study-return",block:"B10",preparation:{href:workshopChainHref("gradual-study"),label:"Читаем и пишем понемногу"},setIds:["book:29"]},
+  {key:"study-wishes",block:"B09",preparation:{href:"/learning/gramatica-ativa/conditional-wishes/explanation",label:"U25: Condicional и желание"},setIds:["book:25"]},
+  {key:"study-wishes-return",block:"B09",preparation:{href:workshopChainHref("study-wishes"),label:"Хотелось бы почитать и позаниматься"},setIds:["book:25"]},
+  {key:"window-instructions",block:"B08",preparation:{href:"/learning/gramatica-ativa/affirmative-instructions/explanation",label:"U26: утвердительная просьба"},setIds:["book:26","book:27"]},
+  {key:"window-instructions-return",block:"B08",preparation:{href:workshopChainHref("window-instructions"),label:"Открой окно — не открывай окно"},setIds:["book:26","book:27"]},
 ];
 export const workshopPathFor=(chainKey:string)=>workshopPaths.find(path=>`workshop-${path.key}`===chainKey);
 export const workshopBlockHref=(block:AdultRouteBlockKey)=>`/learning/plan?block=${block}`;
