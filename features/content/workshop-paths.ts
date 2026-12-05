@@ -55,6 +55,10 @@ export const workshopPaths:readonly WorkshopPath[]=[
   {key:"study-wishes-return",block:"B09",preparation:{href:workshopChainHref("study-wishes"),label:"Хотелось бы почитать и позаниматься"},setIds:["book:25"]},
   {key:"window-instructions",block:"B08",preparation:{href:"/learning/gramatica-ativa/affirmative-instructions/explanation",label:"U26: утвердительная просьба"},setIds:["book:26","book:27"]},
   {key:"window-instructions-return",block:"B08",preparation:{href:workshopChainHref("window-instructions"),label:"Открой окно — не открывай окно"},setIds:["book:26","book:27"]},
+  {key:"reported-plans",block:"B09",preparation:{href:"/learning/gramatica-ativa/conditional-wishes/explanation",label:"U25: будущее из прошлого"},setIds:["book:25"]},
+  {key:"reported-plans-return",block:"B09",preparation:{href:workshopChainHref("reported-plans"),label:"Планы в пересказе"},setIds:["book:25"]},
+  {key:"book-purpose",block:"B08",preparation:{href:"/learning/gramatica-ativa/personal-infinitive/explanation",label:"U28: личный инфинитив и исполнитель"},setIds:["book:28"]},
+  {key:"book-purpose-return",block:"B08",preparation:{href:workshopChainHref("book-purpose"),label:"Для кого эта книга?"},setIds:["book:28"]},
 ];
 export const workshopPathFor=(chainKey:string)=>workshopPaths.find(path=>`workshop-${path.key}`===chainKey);
 export const workshopBlockHref=(block:AdultRouteBlockKey)=>`/learning/plan?block=${block}`;
