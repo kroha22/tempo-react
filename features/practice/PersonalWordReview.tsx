@@ -1,7 +1,7 @@
 "use client";
 import {DeckStudyCard} from "../cards/components/DeckStudyCard";
 import {PersonalCardSources} from "../cards/saved-items/PersonalCardSources";
-import {useRef,useState} from "react";
+import {useRef,useState,type ReactNode} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {EnsureQueryScope,useQueryScope} from "../../shared/query/SessionQueryBoundary";
 import {useProfileLearning} from "./profile-learning";
@@ -49,13 +49,15 @@ export function usePersonalWords(){
 }
 export function PersonalWordReview({minimal=false}:{minimal?:boolean}={}){return <EnsureQueryScope><Review minimal={minimal}/></EnsureQueryScope>;}
 export function TopicWordRating({word,set,onRated,fourGrades=false}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void;fourGrades?:boolean}){return wordCardMeaningChoices(word.id).length?<p>Выбери значение ниже, чтобы добавить карточку. Оценить его можно в своей колоде.</p>:<EnsureQueryScope><TopicRating key={word.id} word={word} set={set} onRated={onRated} fourGrades={fourGrades}/></EnsureQueryScope>;}
-function TopicRating({word,set,onRated,fourGrades=false}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void;fourGrades?:boolean}){
+type SortControls={choose:(grade:ReviewGrade)=>void;disabled:boolean;feedback:ReactNode};
+export function WordSortRating({word,set,onRated,children}:{word:VocabularyWord;set:WordLearningSet;onRated:(grade:ReviewGrade)=>void;children:(controls:SortControls)=>ReactNode}){return <EnsureQueryScope><TopicRating key={word.id} word={word} set={set} onRated={onRated} sorting={children}/></EnsureQueryScope>;}
+function TopicRating({word,set,onRated,fourGrades=false,sorting}:{word:VocabularyWord;set:WordLearningSet;onRated?:(grade:ReviewGrade)=>void;fourGrades?:boolean;sorting?:(controls:SortControls)=>ReactNode}){
   const learner=useProfileLearning(),scope=useQueryScope(),local=useLocalCardProgress(),saveLegacy=useSaveReviewMutation();
   const [status,setStatus]=useState<"ready"|"saving"|"saved"|"error"|"conflict">("ready");
   const lock=useRef(false),job=useRef<(()=>Promise<void>)|null>(null);
   async function execute(){if(lock.current||!job.current)return;lock.current=true;setStatus("saving");try{await job.current();if(scope.isActive())setStatus("saved");}catch(error){if(scope.isActive())setStatus(error instanceof HttpError&&error.status===409?"conflict":"error");}finally{lock.current=false;}}
   function choose(grade:ReviewGrade){
-    if(!learner||status!=="ready")return;
+    if(lock.current||!learner||status!=="ready")return;
     const seed=existingPersonalWordSeed(learner.learning.wordDeck??[],personalWordSeed(word,set)),at=currentReviewTimestamp(),eventId=crypto.randomUUID(),saveId=`card:${crypto.randomUUID()}`,reviewId=`review:${crypto.randomUUID()}`;
     const source=wordSetSaveTargets({...set,words:[word]}).find(target=>target.studyItemId===seed.targetId)??{studyItemId:seed.targetId,sourceType:"topic" as const,sourceId:wordPracticeSource.id,sourceContextId:wordSetSourceContext(set.id)};
     let prepared:ReviewProgress|undefined,command:Parameters<typeof gradeStudyReview>[0]|undefined;
@@ -79,6 +81,7 @@ function TopicRating({word,set,onRated,fourGrades=false}:{word:VocabularyWord;se
     };void execute();
   }
   if(!learner)return null;
+  if(sorting)return sorting({choose,disabled:status!=="ready"||scope.blocked,feedback:status==="saving"?<p role="status">Сохраняем…</p>:status==="error"?<p role="alert">Не удалось сохранить. <button type="button" onClick={()=>void execute()}>Повторить сохранение</button></p>:status==="conflict"?<p role="alert">Карточка изменилась. <button type="button" onClick={()=>setStatus("ready")}>Обновить и повторить</button></p>:scope.blocked?<p role="alert">Сохранение недоступно. <button type="button" onClick={scope.retryAccess}>Повторить доступ</button></p>:null});
   return <div className={styles.cardRating} data-four-grades={fourGrades||undefined} aria-label="Знаешь слово?">{status==="saved"?<span role="status">✓ В моей колоде</span>:status==="conflict"?<button type="button" onClick={()=>setStatus("ready")}>Карточка изменилась. Оценить ещё раз</button>:status==="error"?<button type="button" onClick={()=>void execute()}>Повторить сохранение</button>:<>{(fourGrades?["Не знаю","Сложно","Помню","Легко"]:["Не знаю","Знаю"]).map((label,index)=>{const grade=(fourGrades?index:index===0?0:2) as ReviewGrade;return <button type="button" key={grade} data-grade={grade} disabled={status==="saving"||scope.blocked} onClick={()=>choose(grade)}>{label}</button>;})}</>}</div>;
 }
 function Review({minimal=false}:{minimal?:boolean}){

@@ -1,5 +1,6 @@
 "use client";
 import {DeckCardSequence} from "../cards/components/DeckStudyCard";
+import {WordSortingCards} from "./WordSortingCards";
 import {CompactIcon} from "../../shared/ui/CompactIcon";
 import {PhraseContinuationLinks} from "./PhraseContinuationLinks";
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -140,7 +141,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function remember(next:Partial<WordLearningSession>,setId=pack?.id){
     if(!setId)return;
     const value={setId,stage,index:cardSession.index,viewed:cardSession.viewed,mode,mistakeIds,practiceIds,completedKind,updatedAt:wordSessionTimestamp(),...next,...(setId==="browse:deck:basic"?{displayVersion:2 as const}:{})};
-    learner?.update(current=>({...current,wordSession:value,viewedWordIds:[...new Set([...(current.viewedWordIds??[]),...value.viewed])],wordSessions:mergeWordSessions(current.wordSessions,current.wordSession?[current.wordSession]:[],[value])}));
+    return learner?.update(current=>({...current,wordSession:value,viewedWordIds:[...new Set([...(current.viewedWordIds??[]),...value.viewed])],wordSessions:mergeWordSessions(current.wordSessions,current.wordSession?[current.wordSession]:[],[value])}))??true;
   }
   function choose(item:WordLearningSet,resume?:WordLearningSession){
     saveCatalogPosition();
@@ -220,7 +221,8 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
       {stage==="summary"&&summary}
       {stage==="cards"&&(pack.id==="requests"||pack.id==="child-classroom"||pack.id==="child-friends"||pack.id==="adult-everyday"||pack.id==="adult-small-talk")&&<p className={styles.cue}>{pack.cue}</p>}
       <WordRoundCompletion value={{finish,summary}}><div key={`${pack.id}:${round}`} className={styles.exercise}>
-        {stage==="cards"&&<WordActivityFrame kind="cards" key={`${pack.id}:${round}:cards`}><VocabularyCards key={`${pack.id}:${run}`} words={roundWords} initialSession={{...cardSession,index:cardSession.index-roundStart}} onSessionChange={(localIndex,viewed)=>{const index=localIndex+roundStart;setCardSession({index,viewed});remember({index,viewed});}} onComplete={finish} textOnly={!roundWords.some(word=>word.illustration)} renderRating={lessonPractice?undefined:word=><TopicWordRating word={word} set={pack} onRated={grade=>{if(grade===0){const ids=[...new Set([...mistakeIds,word.id])];setMistakeIds(ids);remember({mistakeIds:ids});}}}/>} renderDetails={word=><><SaveWordSet key={`save:${word.id}`} set={{...pack,words:[word]}} additionalSource={lessonPractice?.source}/>{pack.kind==="verbs"&&<QuickVerbDetails key={`details:${word.id}`} wordId={word.id} active/>}</>}/></WordActivityFrame> }
+        {stage==="cards"&&!lessonPractice&&<WordSortingCards key={`${pack.id}:${round}:${run}`} words={roundWords} set={pack} initialViewed={cardSession.viewed} onComplete={finish} onClassified={(id,grade)=>{const viewed=[...new Set([...cardSession.viewed,id])],next=roundWords.find(word=>!viewed.includes(word.id)),index=next?pack.words.findIndex(word=>word.id===next.id):Math.max(roundStart,roundEnd-1),ids=grade===0?[...new Set([...mistakeIds,id])]:mistakeIds;if(!remember({index,viewed,mistakeIds:ids}))return false;setCardSession({index,viewed});setMistakeIds(ids);return true;}}/>}
+        {stage==="cards"&&lessonPractice&&<WordActivityFrame kind="cards" key={`${pack.id}:${round}:cards`}><VocabularyCards key={`${pack.id}:${run}`} words={roundWords} initialSession={{...cardSession,index:cardSession.index-roundStart}} onSessionChange={(localIndex,viewed)=>{const index=localIndex+roundStart;setCardSession({index,viewed});remember({index,viewed});}} onComplete={finish} textOnly={!roundWords.some(word=>word.illustration)} renderRating={lessonPractice?undefined:word=><TopicWordRating word={word} set={pack} onRated={grade=>{if(grade===0){const ids=[...new Set([...mistakeIds,word.id])];setMistakeIds(ids);remember({mistakeIds:ids});}}}/>} renderDetails={word=><><SaveWordSet key={`save:${word.id}`} set={{...pack,words:[word]}} additionalSource={lessonPractice?.source}/>{pack.kind==="verbs"&&<QuickVerbDetails key={`details:${word.id}`} wordId={word.id} active/>}</>}/></WordActivityFrame> }
         {stage==="training"&&visibleMode === "pairs" && <WordActivityFrame kind="pairs" key={`${pack.id}:${round}:pairs`}><WordPairs key={`${pack.id}:${round}`} words={pack.words} blocks={pairBlocks} continuous onMistake={mistake} embedded minimal maxVisible={6} onComplete={()=>phase("choice")}/></WordActivityFrame>}
         {stage==="training"&&(isChild||focusedWriting) && visibleMode === "writing" && <VocabularyWriting onMistake={mistake} words={roundWords} title={pack.title} phrases={pack.kind==="phrases"} standalone={focusedWriting} trackHints={focusedWriting} compact={focusedWriting} onComplete={focusedWriting?()=>phase("choice"):undefined} completionLabel="К активностям"/>}
         {stage==="training"&&isChild && visibleMode === "search" && canSearch && <WordSearch words={roundWords} title={pack.title} embedded/>}
