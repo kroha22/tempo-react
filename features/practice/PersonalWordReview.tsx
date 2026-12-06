@@ -25,6 +25,9 @@ import {wordCardMeaningChoices} from "../content/reviewed-word-card-meanings";
 import {wordLibraryFor} from "../content/word-learning-library";
 import {normalizeVocabularyAnswer} from "../content/vocabulary-model";
 import {wordPracticeSource,wordSetSourceContext} from "../content/word-card-source";
+import {CatalogThumbnail} from "./CatalogThumbnail";
+import {VocabularyIllustration} from "./VocabularyIllustration";
+import {CompactIcon} from "../../shared/ui/CompactIcon";
 
 export function personalWordSeed(word:VocabularyWord,set?:WordLearningSet):PersonalWordSeed{
   const verb=verbCards.find(card=>card.id===word.id);
@@ -87,6 +90,8 @@ function Review(){
   const [visibleCount,setVisibleCount]=useState(60);
   const [search,setSearch]=useState(""),[sourceFilter,setSourceFilter]=useState(""),[showPaused,setShowPaused]=useState(false);
   const library=wordLibraryFor(learner?.profile.child??false);
+  const illustrations=new Map(library.flatMap(set=>set.words.filter(word=>word.illustration).map(word=>[word.id,word.illustration!] as const)));
+  const art=(row:PersonalWord)=><span className={styles.wordArt} aria-hidden="true">{illustrations.has(row.wordId)?<VocabularyIllustration illustration={illustrations.get(row.wordId)!}/>:<CompactIcon name={row.owner==="legacy"?"book":"words"}/>}</span>;
   let rows=[...stored];
   const addExisting=(seed:PersonalWordSeed)=>{const id=`${seed.owner}:${seed.targetId}`;if(!rows.some(row=>row.id===id))rows.push(enrollPersonalWord([],seed,"existing","existing",0)[0]);};
   for(const progress of legacy.data??[]){const card=verbCards.find(card=>card.id===progress.cardId);if(card)addExisting({wordId:card.id,owner:"legacy",targetId:card.id,front:card.pt,back:card.ru});}
@@ -134,12 +139,12 @@ function Review(){
     <div className={styles.modes} role="group" aria-label="Карточки для повторения"><button type="button" disabled={busy} aria-pressed={filter==="due"} onClick={()=>changeFilter("due")}>Пора повторить · {loading||loadError?"…":due.length}</button><button type="button" disabled={busy} aria-pressed={filter==="errors"} onClick={()=>changeFilter("errors")}>С ошибками · {filtered.filter(row=>!row.suspended&&row.needsPractice).length}</button><button type="button" disabled={busy} aria-pressed={filter==="all"} onClick={()=>changeFilter("all")}>Все · {filtered.filter(row=>showPaused||!row.suspended).length}</button></div>
     {loading&&<p role="status">Загружаем…</p>}
     {(loadError||error)&&<p role="alert">Не удалось сохранить или загрузить карточки. <button type="button" disabled={busy} onClick={()=>{if(retry.current)void execute(retry.current);else{setError(false);setConflict(false);setPinned(null);setFlipped(false);scope.retryAccess();void legacy.refetch();void study.refetch();}}}>{conflict?"Карточка изменилась. Обновить":"Повторить"}</button></p>}
-    {!loading&&!loadError&&(filter==="all"?<div className={styles.grid}>{filtered.filter(row=>showPaused||!row.suspended).slice(0,visibleCount).map(row=><div className={styles.deckEntry} key={row.id}><button type="button" onClick={()=>{setPinned(row);setFlipped(false);setFilter("due");}}><strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.suspended?"Отложена":row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button><button type="button" onClick={()=>pause(row)}>{row.suspended?"Вернуть в повторение":"Отложить"}</button></div>)}{filtered.filter(row=>showPaused||!row.suspended).length>visibleCount&&<button type="button" onClick={()=>setVisibleCount(value=>value+60)}>Показать ещё</button>}{!filtered.some(row=>showPaused||!row.suspended)&&<p role="status">Карточек по выбранным условиям нет.</p>}</div>:active?<>
-      <button type="button" className={styles.reviewCard} aria-label="Показать ответ" aria-expanded={flipped} disabled={busy||error} onClick={()=>{setPinned(active);setFlipped(true);}}><strong lang="pt-PT">{active.front}</strong>{flipped&&<span>{active.back}</span>}</button><CardSpeechButton text={active.front}/>
+    {!loading&&!loadError&&(filter==="all"?<div className={styles.grid}>{filtered.filter(row=>showPaused||!row.suspended).slice(0,visibleCount).map(row=><div className={styles.deckEntry} key={row.id}><button type="button" onClick={()=>{setPinned(row);setFlipped(false);setFilter("due");}}>{art(row)}<strong lang="pt-PT">{row.front}</strong><span>{row.back}</span><small>{row.errors?`Ошибок: ${row.errors} · `:""}{row.suspended?"Отложена":row.needsPractice||!progress(row)||progress(row)!.due<=now?"Повторить":`Через ${intervalLabel((progress(row)!.due-now)/86400000)}`}</small></button><button type="button" onClick={()=>pause(row)}>{row.suspended?"Вернуть в повторение":"Отложить"}</button></div>)}{filtered.filter(row=>showPaused||!row.suspended).length>visibleCount&&<button type="button" onClick={()=>setVisibleCount(value=>value+60)}>Показать ещё</button>}{!filtered.some(row=>showPaused||!row.suspended)&&<p role="status">Карточек по выбранным условиям нет.</p>}</div>:active?<>
+      <button type="button" className={styles.reviewCard} aria-label="Показать ответ" aria-expanded={flipped} disabled={busy||error} onClick={()=>{setPinned(active);setFlipped(true);}}>{flipped&&art(active)}<strong lang="pt-PT">{active.front}</strong>{flipped&&<span>{active.back}</span>}</button><CardSpeechButton text={active.front}/>
       {flipped&&<div className={styles.grades} aria-label="Как вспомнилось?">{["Не знаю","Сложно","Помню","Легко"].map((label,index)=><button type="button" key={label} data-grade={index} disabled={busy||error} onClick={()=>rate(index as ReviewGrade)}>{label}<small>{intervalLabel(predicted(active,index as ReviewGrade).interval)}</small></button>)}</div>}
       <PersonalCardSources word={active}/><button type="button" disabled={busy||error} onClick={()=>pause(active)}>Отложить карточку</button>
       {busy&&<p role="status">Сохраняем…</p>}
-    </>:<p role="status">{filter==="errors"?(search||sourceFilter?"Нет трудных слов по выбранным условиям":"Трудные слова разобраны"):rows.length?(search||sourceFilter?"По выбранным условиям повторять пока нечего":"На сегодня всё"):"Добавляй слова из тем или игр"}</p>)}
+    </>:<div className={styles.emptyDeck}><CatalogThumbnail id="browse:essentials"/><p role="status">{filter==="errors"?(search||sourceFilter?"Нет трудных слов по выбранным условиям":"Трудные слова разобраны"):rows.length?(search||sourceFilter?"По выбранным условиям повторять пока нечего":"На сегодня всё"):"Добавляй слова из тем или игр"}</p></div>)}
     {!loading&&!loadError&&!active&&filter!=="all"&&reviewed>0&&<p>Повторено карточек: {reviewed}</p>}
   </section>;
 }

@@ -17,6 +17,7 @@ import {localTransport} from "@/shared/http/local-transport";
 import {WorkshopTopicLinks} from "../../practice/WorkshopPathLinks";
 import {CatalogThumbnail} from "../../practice/CatalogThumbnail";
 import {CompactIcon} from "../../../shared/ui/CompactIcon";
+import {LearningCoverArt} from "../../practice/LearningCoverArt";
 
 // Presentation mapping only; these cover keys never participate in lesson/progress identity.
 const blockArt:Record<AdultRouteBlockKey,string>={B01:"foundation:hello",B02:"topic:vocabulary-family",B03:"topic:vocabulary-house",B04:"topic:vocabulary-my-day",B05:"topic:food",B06:"topic:city",B07:"topic:health",B08:"topic:work",B09:"topic:vocabulary-calendar",B10:"topic:everyday"};
@@ -46,11 +47,11 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
   function material(source:AdultMaterialSource,required=false,position?:number,art="foundation:hello"){
     const key=adultMaterialKey(source),result=results.get(key);
     return <li key={key} className={styles.material} data-material-key={key} data-state={result?.state}>
-      <div className={styles.materialHeading}><CatalogThumbnail id={source.sourceId==="U01"?"foundation:identity":art}/><div>{position&&<span className={styles.lessonNumber}>Занятие {position}</span>}<strong>{source.title}</strong></div></div>
+      <div className={styles.materialHeading}><span className={styles.materialArt} aria-hidden="true"><LearningCoverArt id={source.sourceId==="U01"?"foundation:identity":art}/></span><div>{position&&<span className={styles.lessonNumber}>Занятие {position}</span>}<strong>{source.title}</strong></div></div>
       <small>{source.availability==="planned"?"Объяснение и задания готовятся · слова доступны":result?.reason==="legacy-route-practice"?"Короткая практика пройдена":result?labels[result.state]:"Материал доступен"}{result?.previouslyDemonstrated?" · проверка ранее пройдена":""}</small>
       <nav className={styles.links} aria-label={`Материалы: ${source.title}`}>
         {source.explanationHref&&<LegacyLessonLink className={`${styles.action} ${styles.explanationAction}`} href={source.explanationHref}><CompactIcon name="book"/>Разбор →</LegacyLessonLink>}
-        {source.href&&<LegacyLessonLink className={`${styles.action} ${styles.lessonAction}`} href={source.href}>{source.kind==="topic"?"Урок →":required?"Занятие →":"Практика →"}</LegacyLessonLink>}
+        {source.href&&<LegacyLessonLink className={`${styles.action} ${styles.lessonAction}`} href={source.href}>{source.kind==="topic"?"Урок →":required?"Урок →":"Практика →"}</LegacyLessonLink>}
         {source.wordsHref&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={source.wordsHref}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
         {source.kind==="word-set"&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={wordHref(source.sourceId)}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
       </nav>

@@ -45,7 +45,7 @@ function SavedItemList() {
       const dictionaryEntry = gramaticaVocabulary.find((e) => e.studyItemId === item.id);
       const example = firstVerticalSliceContentPack.examples.find((e) => e.id === item.defaultExampleId);
       const open = flipped.includes(item.id);
-      return <article key={item.id} data-study-item-id={item.id}>
+      return <article key={item.id} data-study-item-id={item.id} data-kind={display.type}>
         <span>{display.type === "noun" ? "существительное" : display.type === "verb" ? "глагол" : display.type === "word" ? "слово" : "выражение"}</span>
         <strong lang="pt-PT">{front}</strong>
         <button type="button" aria-label={`${open ? "Скрыть перевод" : "Показать перевод"}: ${front}`} aria-expanded={open} onClick={() => setFlipped((ids) => open ? ids.filter((id) => id !== item.id) : [...ids, item.id])}>{open ? "Скрыть перевод" : "Показать перевод"}</button>
