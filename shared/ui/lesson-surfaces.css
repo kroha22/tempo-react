@@ -13,7 +13,7 @@
 .tempo-appearance .house-word-entry.correct{background:#295a48!important;border-color:#8cd8ba!important;color:#effff5!important}.tempo-appearance .house-word-entry.wrong{background:#713e49!important;border-color:#e3a0ac!important;color:#fff4f5!important}
 .tempo-appearance .house-word-entry.is-selected:not(.correct):not(.wrong){background:#315c6b!important;border-color:#94e7d0!important;box-shadow:inset 0 0 0 1px #94e7d0}
 .tempo-appearance .house-word-entry.is-placed:not(.correct):not(.wrong):not(.is-selected){background:#655131!important;border-color:#d4be89!important;color:#fff4db!important}
-.tempo-appearance .house-odd-words{gap:5px}.tempo-appearance .house-odd .house-word-entry .house-word{min-height:44px;font-size:16px;padding:7px 10px}
+.tempo-appearance .house-odd-words{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.tempo-appearance .house-odd-words>.house-word-entry:last-child:nth-child(odd){grid-column:1/-1}.tempo-appearance .house-odd .house-word-entry .house-word{min-height:44px;font-size:16px;padding:7px 10px;overflow-wrap:anywhere}
 .tempo-appearance .house-odd .house-room-input{min-height:44px;background:#192b42!important;color:#effaff!important;border:1px solid #8cbec65c!important;border-radius:12px;box-sizing:border-box;font-size:15px}
 .tempo-appearance .phrase-review form{gap:5px;margin:6px auto}.tempo-appearance .phrase-review .phrase-chain-prompt{font-size:16px!important;padding:10px!important}
 .tempo-appearance .phrase-review .phrase-chain-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.tempo-appearance .phrase-review .phrase-chain-tools button{font-size:12px;padding:6px;min-height:44px}
