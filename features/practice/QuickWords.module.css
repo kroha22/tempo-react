@@ -239,3 +239,4 @@
 .root .review .grid{grid-template-columns:minmax(0,1fr)}
 .activityCards{gap:7px;margin:10px 0}.activityCards button{min-height:86px;padding:10px;gap:6px;border-radius:16px}.activityCards strong{font-size:14px}.activityCards button>span{width:28px;height:28px;font-size:21px}
 @media(max-width:350px){.root .grid{grid-template-columns:minmax(0,1fr)}.review .libraryTools{grid-template-columns:1fr}}
+.relatedFooter:empty{display:none}.relatedFooter{margin-top:12px;padding-top:8px;border-top:1px solid #a8d7dc30}.relatedFooter p{margin:4px 0;font-size:12px}.relatedFooter a{display:flex;align-items:center;min-height:44px;font-size:12px;text-decoration:none}

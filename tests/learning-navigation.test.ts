@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {learningAreas,learningArea,learningViewOwner,safeLearningHref,withLearningReturn,learningReturnHref,learningHistoryHrefs,readLearningNavigation,nativeLearningDestination} from "../features/learning/navigation.ts";
 
-test("three entries classify old routes without replacing their content owners",()=>{
-  assert.deepEqual(learningAreas.map(row=>row.label),["Уроки","Слова","Карточки"]);
+test("two visible entries retain old route classifications and content owners",()=>{
+  assert.deepEqual(learningAreas.map(row=>row.label),["Обучение","Карточки"]);
   assert.equal(learningArea("/learning/quick-words?set=hello"),"words");
   assert.equal(learningArea("/learning/gramatica-ativa/review/u01"),"cards");
   assert.equal(learningArea("/cards/house"),"words");

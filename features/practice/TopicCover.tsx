@@ -19,8 +19,9 @@ export function TopicCover({group,words,images}:{group:VocabularyGroup;words:rea
   const scene=images.find(image=>image.id===preferred[group.id])??images.find(image=>group.imageActivityIds?.includes(image.id));
   const ids=new Set(group.subgroups.flatMap(subgroup=>subgroup.sets.flatMap(set=>set.words)));
   const illustrated=words.find(word=>ids.has(word.id)&&word.illustration&&(!coverWords[group.id]||word.label===coverWords[group.id]));
-  const coverSrc=lessonCovers[group.id]??scene?.image.src;
-  return <span className={styles.topicCover} aria-hidden="true">{coverSrc?
+  const portrait=group.id==="topic:people"&&illustrated;
+  const coverSrc=portrait?undefined:lessonCovers[group.id]??scene?.image.src;
+  return <span className={styles.topicCover} data-portrait={!!portrait} aria-hidden="true">{coverSrc?
     // eslint-disable-next-line @next/next/no-img-element
     <img src={publicAssetUrl(coverSrc)} alt="" loading="lazy"/>
     :illustrated?<VocabularyIllustration illustration={illustrated.illustration!}/>:<svg viewBox="0 0 24 24"><path d={symbols[group.id]??"M3 3q5-2 9 1 4-3 9-1v17q-5-2-9 1-4-3-9-1V3Z M12 4v17"}/></svg>}

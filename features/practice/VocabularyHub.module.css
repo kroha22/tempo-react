@@ -22,3 +22,4 @@
   .header>button{min-height:40px;padding:7px 13px}
   .shell:has(:global(.pair-back)){padding-top:10px}
 }
+.shell.shell{padding:10px 0 24px}.shell>.header{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:6px 0 10px}.shell>.header h1{font-size:24px;margin:0;line-height:1.2}

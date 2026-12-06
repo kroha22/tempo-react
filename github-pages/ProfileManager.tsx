@@ -45,11 +45,11 @@ function ProfileControls({profile,onManage,open}:{profile:LocalProfile;onManage:
       <button type="button" disabled={!!plan?.error||learner?.savingError} onClick={()=>{setPanel(null);onManage();}} aria-haspopup="dialog" aria-expanded={open}><span><CompactIcon name="profile"/></span><span>Профиль и оформление<small>{profile.name} · {profile.child?"Ребёнок":"Взрослый"}</small></span><span aria-hidden="true">›</span></button>
       <button type="button" onClick={()=>setPanel("backup")} aria-haspopup="dialog"><span><CompactIcon name="save"/></span><span>Сохранения<small>Скачать или открыть JSON-копию</small></span><span aria-hidden="true">›</span></button>
       <button type="button" onClick={()=>setPanel("speech")} aria-haspopup="dialog"><span><CompactIcon name="speech"/></span><span>Озвучка<small>Помощь с произношением</small></span><span aria-hidden="true">›</span></button>
-      {profile.child&&<button type="button" aria-expanded={album} aria-controls="child-award-album" onClick={()=>{setPanel(null);learner?.toggleAlbum();}}><span><CompactIcon name="award"/></span><span>Мои награды</span><span aria-hidden="true">›</span></button>}
+      {profile.child&&<button type="button" aria-expanded={album} aria-haspopup="dialog" onClick={()=>{setPanel(null);learner?.toggleAlbum?.();}}><span><CompactIcon name="award"/></span><span>Мои награды</span><span aria-hidden="true">›</span></button>}
     </nav></CompactDialog>}
     <LocalBackupControls profile={profile} open={panel==="backup"} onClose={()=>setPanel(null)}/>
     <SpeechHelpButton open={panel==="speech"} onClose={()=>setPanel(null)}/>
-    {profile.child&&album&&<div id="child-award-album"><ChildAlbum avatar={profile.avatar}/></div>}</>;
+    {profile.child&&album&&<CompactDialog title="Мои награды" onClose={()=>learner?.toggleAlbum?.()}><ChildAlbum avatar={profile.avatar}/></CompactDialog>}</>;
 }
 function ProfilePicker({current,onChoose,onCancel}:{current?:LocalProfile;onChoose:(profile:LocalProfile)=>void;onCancel?:()=>void}) {
   const [registry,setRegistry]=useState(()=>loadProfiles());

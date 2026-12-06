@@ -1,11 +1,11 @@
 /** Navigation metadata only. These are existing routes, never learning/result IDs. */
 import {beingDestinationForHref} from "../practice/being-navigation.ts";
 export const learningAreas=[
-  {id:"lessons",href:"/learning/plan",label:"Уроки"},
-  {id:"words",href:"/learning/quick-words",label:"Слова"},
+  {id:"lessons",href:"/learning/plan",label:"Обучение"},
   {id:"cards",href:"/cards",label:"Карточки"},
 ] as const;
-export type LearningArea=typeof learningAreas[number]["id"];
+// Keep the internal word-area owner for existing links and return handling.
+export type LearningArea="lessons"|"words"|"cards";
 export function learningArea(href:string):LearningArea{
   const path=href.split("?")[0];
   if(path==="/cards/house")return "words";

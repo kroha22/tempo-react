@@ -28,3 +28,14 @@
 .pilot .identityModes button {flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:14px;}
 .pilot[data-presentation=child] .examples article {background:linear-gradient(135deg,#fff1bb,#d8efdf);}.pilot[data-presentation=child] .check {border-width:2px;}
 @media(max-width:620px){.examples,.contrast{grid-template-columns:1fr}.steps{flex-wrap:nowrap;overflow:auto;padding:3px}.steps button{min-width:150px}.switch button{flex:1}.pilot h2{font-size:21px}.examples article,.contrast article{padding:12px}.contrast strong{font-size:18px}}
+.focusHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pilot[data-focused=true]{display:flex;flex-direction:column;min-height:calc(100dvh - 100px);padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+.pilot[data-focused=true]>.focusHeader{background:none!important;box-shadow:none!important;padding:0}
+.pilot[data-focused=true]>.focusHeader>div>h2{font-size:14px;margin:2px 0}.pilot[data-focused=true]>.focusHeader :global(.tempo-kicker){font-size:11px}
+.pilot[data-focused=true]>p{font-size:12px;line-height:1.35;margin:6px 0}
+.pilot[data-focused=true]>div:not([hidden]){flex:1;display:grid;align-content:center;gap:8px;min-width:0}
+.pilot[data-focused=true] :global(.vocabulary-cards){background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+.pilot[data-focused=true]>.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 0;padding-top:8px;border-top:1px solid #a8d7dc30}
+.pilot[data-focused=true]>.steps button{min-width:0;padding:6px 4px;font-size:11px;min-height:44px;border-radius:14px}
+.pilot[data-focused=true]>.steps button:nth-child(1){background:#28556870!important}.pilot[data-focused=true]>.steps button:nth-child(2){background:#66503770!important}.pilot[data-focused=true]>.steps button:nth-child(3){background:#28574e70!important}
+.pilot[data-focused=true]>.steps button[aria-current=step]{border-color:#9de8d4!important;outline:none!important;box-shadow:0 0 12px #9de8d430}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { presentationModeParam, routeModeHref, type PresentationMode } from "@/features/learning/presentation-mode";
 import {learningAreas} from "../learning/navigation";
 
-const actions=learningAreas.map(area=>({...area,title:area.label,icon:area.id==="lessons"?"Aa":area.id==="words"?"PT":"↺",copy:area.id==="lessons"?"Мой план, объяснения и общие задания":area.id==="words"?"Наборы слов и разные виды практики":"Личная колода, повторение и источники",primary:area.id==="lessons"}));
+const actions=learningAreas.map(area=>({...area,title:area.label,icon:area.id==="lessons"?"Aa":"↺",copy:area.id==="lessons"?"Темы, слова и практика в общем плане":"Личная колода, повторение и источники",primary:area.id==="lessons"}));
 const additionalActions = [
   { href: "/learning/workshop", icon: "PT", title: "Понимаем слова и строим фразы", copy: "Знакомые слова, формы и практические ситуации", primary: false },
   { href: "/learning/gramatica-ativa", icon: "Aa", title: "Gramática Ativa 1", copy: "Уроки 1–11 и 18–23 · слова в карточки и практика", primary: false },

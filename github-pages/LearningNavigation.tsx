@@ -106,8 +106,8 @@ export function LearningNavigation({profile}:{profile:LocalProfile}){
   }
   return <div className="github-pages-demo">
     <RelatedLearningNavigation value={navigate}>
-      <div className="learning-navigation">{frames.length>1&&learningArea(current.href)!=="words"&&<LearningBackButton onClick={back} label="Назад к источнику"/>}<LearningAreaLinks current={learningArea(current.href)}/></div>
-      {learningArea(current.href)==="lessons"&&<nav className="general-navigation" aria-label="Выбор уроков"><LegacyLessonLink href="/learning/plan" current={current.href==="/learning/plan"}>Общий план</LegacyLessonLink><LegacyLessonLink href="/learning/topics" current={current.href==="/learning/topics"}>Все темы</LegacyLessonLink></nav>}
+      <div className="learning-navigation">{frames.length>1&&learningArea(current.href)!=="words"&&<LearningBackButton onClick={back} label="Назад к источнику"/>}<LearningAreaLinks current={current.href==="/learning/topics"?"words":learningArea(current.href)}/></div>
+      {(current.href==="/learning/plan"||current.href==="/learning/topics")&&<nav className="general-navigation" aria-label="Выбор материала"><LegacyLessonLink href={current.href==="/learning/plan"?"/learning/topics":"/learning/plan"}>{current.href==="/learning/plan"?"Выбрать тему →":"Продолжить по плану →"}</LegacyLessonLink></nav>}
       {frames.map((entry,index)=>{
         const visible=entry.key===current.key;
         if(!mounted.has(entry.key))return null;

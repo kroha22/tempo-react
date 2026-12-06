@@ -50,3 +50,14 @@
   .topicCover { height:94px; }
   .topicCard strong {font-size:14px;}
 }
+.catalogGrid .topicCard{position:relative;isolation:isolate;justify-content:flex-end;min-height:180px;padding:82px 10px 10px;overflow:hidden;box-sizing:border-box;text-decoration:none;border:1px solid #a8d7dc40!important;border-radius:18px;background:#244855!important;gap:4px}
+.catalogGrid .topicCard>.topicCover{position:absolute;inset:0;z-index:-2;width:100%;height:100%;border-radius:0;background:#34566c}
+.catalogGrid .topicCard>.topicCover img{object-fit:cover;object-position:center 35%;opacity:.85}
+.catalogGrid .topicCard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#15253cf5 5%,#15253c9c 48%,transparent 100%);pointer-events:none}
+.catalogGrid .topicCard>strong{font-size:16px;line-height:1.2;color:#fff!important;margin:0;text-shadow:0 1px 5px #0008;overflow-wrap:anywhere;align-self:flex-start}
+.catalogGrid .topicCard>:is(small,span:not(.topicCover)){margin:0;font-size:11px;line-height:1.3;color:#e3edf8!important}
+.catalogGrid .topicCard[data-cover-style=label]>strong,.topicBundle .topicCard>strong{padding:5px 7px;border-radius:9px;background:#15253ce0;border:1px solid #c1e0e52b}
+.topicBundle{min-width:0}.topicBundle>.topicCard{width:100%}.topicBundle>details{margin-top:5px;border:1px solid #a8d7dc30;border-radius:12px;padding:0 8px;font-size:11px}
+.topicBundle>details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.topicBundle>details>button{min-height:44px;width:100%;font:inherit;font-size:12px;border:1px solid #a8d7dc30;border-radius:10px;padding:8px;margin-bottom:8px}
+@media(max-width:620px){.catalogGrid{gap:8px;margin-top:10px}.catalogGrid .topicCard{min-height:174px}.catalogGrid .topicCard>strong{font-size:15px}}
+.catalogGrid .topicCard>.topicCover[data-portrait=true]{background:#426571;align-items:start;padding-top:10px;box-sizing:border-box}.catalogGrid .topicCard>.topicCover[data-portrait=true]>svg{width:110px!important;height:140px!important;max-width:90%;background:none}

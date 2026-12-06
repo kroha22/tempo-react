@@ -1,5 +1,17 @@
 /* Presentation only: shared chrome and semantic accents never identify saved data. */
 @import "./lesson-surfaces.css";
+.tempo-appearance .practice-screen>[aria-label="Включено детское оформление"]{display:none!important}
+.tempo-appearance .vocabulary-study:not([data-lesson-surface]){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+.tempo-appearance .vocabulary-study:not([data-lesson-surface])>:is(.tempo-kicker,h2,p:first-of-type,nav[aria-label="Блоки уроков"]){display:none}
+.tempo-appearance:has([data-learning-frame]:not([hidden]) [data-lesson-surface]) :is(.tempo-header,.learning-area-links,.general-navigation):not(dialog *){display:none!important}
+.tempo-appearance .github-pages-demo:has([data-learning-frame]:not([hidden]) .vocabulary-topic-heading)>.learning-navigation{display:none!important}
+.tempo-appearance :is(.practice-screen:has([data-lesson-surface]),[data-focused-topic=true])>[aria-label="Включено детское оформление"]{display:none!important}
+.tempo-appearance .practice-screen:has([data-lesson-surface])>[aria-label="Включено детское оформление"]{display:none!important}
+.tempo-appearance dialog[data-focused-words=true] :is(.tempo-header,.learning-area-links){display:none!important}
+.tempo-appearance .focused-topic-navigation{margin-top:12px;padding:10px;border:1px solid #a8d7dc30;border-radius:16px;background:#24485530!important;box-shadow:none!important}
+.tempo-appearance .focused-topic-navigation p{margin:4px 0;font-size:12px}.tempo-appearance .focused-topic-navigation a{display:flex;align-items:center;min-height:44px;font-size:12px;text-decoration:none}
+.tempo-appearance .focused-topic-navigation .vocabulary-picker{margin:6px 0}
+.tempo-appearance [data-focused-topic=true]>.vocabulary-topic-heading{margin-bottom:4px}.tempo-appearance [data-focused-topic=true]>.vocabulary-topic-heading h1{font-size:19px!important}
 /* Layout containers stay transparent; the actionable cards own the glass. */
 .tempo-appearance :is(.cards-home,.cards-home>section,.cards-home .deck-library,.cards-home .deck-library__heading,[data-lesson-surface],[aria-label="Профили занятий"],[aria-label="Общий план обучения"],[aria-label="Общий план обучения"]>header){background:none!important;box-shadow:none!important}
 .tempo-appearance .cards-home .deck-library{margin-bottom:8px;padding-bottom:8px}
@@ -31,11 +43,11 @@
 .tempo-icon-button svg,.learning-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tempo-appearance .github-pages-demo{margin:0 auto;padding-top:0;min-width:0}
 .tempo-appearance .learning-navigation{margin:0 0 6px;gap:6px;align-items:center}
-.tempo-appearance .learning-area-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1;min-width:0}
+.tempo-appearance .learning-area-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1;min-width:0}
 .tempo-appearance .learning-area-links a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 9px;border-radius:20px!important;font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none;box-sizing:border-box}
 .tempo-appearance .learning-area-links a:nth-child(1){--tag-bg:#285777;--tag-edge:#71bad8}
 .tempo-appearance .learning-area-links a:nth-child(2){--tag-bg:#624b3c;--tag-edge:#d6ad82}
-.tempo-appearance .learning-area-links a:nth-child(3){--tag-bg:#24574e;--tag-edge:#7bc5af}
+.tempo-appearance .learning-area-links a:last-child{--tag-bg:#24574e;--tag-edge:#7bc5af}
 .tempo-appearance .learning-area-links a{background:color-mix(in srgb,var(--tag-bg) 55%,transparent)!important;border-color:color-mix(in srgb,var(--tag-edge) 55%,transparent)!important;color:#f1f7ff!important}
 .tempo-appearance .learning-area-links a[aria-current=page]{background:color-mix(in srgb,var(--tag-bg) 85%,transparent)!important;border-color:var(--tag-edge)!important;outline:none!important;box-shadow:inset 0 1px #ffffff45,0 0 18px color-mix(in srgb,var(--tag-edge) 38%,transparent)}
 .tempo-appearance .general-navigation{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}

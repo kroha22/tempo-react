@@ -27,7 +27,7 @@ export function AppShell({ current, children }: AppShellProps) {
             <Link
               key={area.id}
               href={area.href}
-              aria-current={(current==="learning"?"lessons":current) === area.id ? "page" : undefined}
+              aria-current={(current==="learning"||current==="words"?"lessons":current) === area.id ? "page" : undefined}
             >
               {area.label}
             </Link>
