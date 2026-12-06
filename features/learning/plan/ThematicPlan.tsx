@@ -17,7 +17,7 @@ import {wordBatchHref} from "../gramatica/first-units";
 import {learningThemes,laterThemes,legacyBlockTheme,type LearningTheme,type ThemeResource} from "./thematic-plan";
 import styles from "./ThematicPlan.module.css";
 import {thematicMaterials} from "./thematic-materials";
-import {ThemeRowIcon,resourceIcon} from "./ThemeRowIcon";
+import {ThemeRowIcon,resourceIcon,unitIcon} from "./ThemeRowIcon";
 
 const wordHref=(id:string)=>`/learning/quick-words?set=${encodeURIComponent(id)}&returnTo=%2Flearning%2Fplan`;
 const statusLabels={new:"Не начато",active:"В процессе",done:"Пройдено",review:"Стоит повторить"};
@@ -42,12 +42,12 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
     if(!href)return null;
     const result=item.schoolId&&!learner?.savingError?learner?.learning.activities?.[`prep:${item.schoolId}`]:undefined;
     const total=item.schoolId?preparationUnits.find(unit=>unit.id===item.schoolId)?.questions.length:undefined;
-    return <li key={`${item.title}:${href}`}><LegacyLessonLink href={href}><ThemeRowIcon kind={resourceIcon(href,!!set)}/><span>{item.title}</span><small>{set?`Слова · ${set.words.length}`:result&&result.total===total?`Практика · ${result.correct}/${result.total}`:"Открыть"} <span aria-hidden="true">→</span></small></LegacyLessonLink></li>;
+    return <li key={`${item.title}:${href}`}><LegacyLessonLink href={href}><ThemeRowIcon kind={resourceIcon(item.title,href)}/><span>{item.title}</span><small>{set?`Слова · ${set.words.length}`:result&&result.total===total?`Практика · ${result.correct}/${result.total}`:"Открыть"} <span aria-hidden="true">→</span></small></LegacyLessonLink></li>;
   }
   function unitRow(number:number){
     const unit=generalPlanUnits.find(unit=>unit.unit===number)!;
     const state=unit.lesson&&known?bookState(unit.lesson,rows.get(unit.lesson.id)):undefined;
-    return <li key={number}><details className={styles.unit}><summary><ThemeRowIcon kind={unit.lesson?"book":"words"}/><span><strong>{unit.title}</strong><small>{!unit.lesson?"Словарь · полный урок готовится":state?statusLabels[state]:"Отметка недоступна"}</small></span><b aria-hidden="true">＋</b></summary><nav aria-label={`Материалы U${number}`}>
+    return <li key={number}><details className={styles.unit}><summary><ThemeRowIcon kind={unitIcon(number)}/><span><strong>{unit.title}</strong><small>{!unit.lesson?"Словарь · полный урок готовится":state?statusLabels[state]:"Отметка недоступна"}</small></span><b aria-hidden="true">＋</b></summary><nav aria-label={`Материалы U${number}`}>
       {unit.lesson&&<><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}/explanation`}>Разбор</LegacyLessonLink><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}`}>{state==="active"?"Продолжить":"Практика"}</LegacyLessonLink></>}
       <LegacyLessonLink href={wordBatchHref(number)}>Слова</LegacyLessonLink>
     </nav></details></li>;
@@ -61,7 +61,7 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
         {theme.id==="weather"&&<p>Состояние и погода возвращают к U02/U03. Погодные выражения используем по смыслу, не только с ESTAR.</p>}
         {theme.id==="needs"&&<p>Опора: глаголы U07/U09 и TER. Полный раздел модальных значений U31 ещё готовится.</p>}
         <ul>{theme.resources.map(resource)}</ul>
-        {!!theme.reviewUnits?.length&&<details className={styles.support}><summary><ThemeRowIcon kind="book"/>Грамматическая опора</summary><ul>{theme.reviewUnits.map(number=>{const unit=generalPlanUnits.find(unit=>unit.unit===number)!;return unit.lesson?<li key={number}><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}/explanation`}><ThemeRowIcon kind="book"/><span>{unit.title}</span><small>Разбор →</small></LegacyLessonLink></li>:null;})}</ul></details>}
+        {!!theme.reviewUnits?.length&&<details className={styles.support}><summary><ThemeRowIcon kind="book"/>Грамматическая опора</summary><ul>{theme.reviewUnits.map(number=>{const unit=generalPlanUnits.find(unit=>unit.unit===number)!;return unit.lesson?<li key={number}><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}/explanation`}><ThemeRowIcon kind={unitIcon(number)}/><span>{unit.title}</span><small>Разбор →</small></LegacyLessonLink></li>:null;})}</ul></details>}
         {theme.units.length>0&&<ul className={styles.units}>{theme.units.map(unitRow)}</ul>}
         {!!extra.get(theme.id)?.filter(item=>!item.wordSource).length&&<details className={styles.support}><summary><ThemeRowIcon kind="practice"/>Ещё занятия и повторы</summary><ul>{extra.get(theme.id)!.filter(item=>!item.wordSource).map(resource)}</ul></details>}
         {(!!theme.furtherUnits?.length||!!extra.get(theme.id)?.some(item=>item.wordSource))&&<details className={styles.support}><summary><ThemeRowIcon kind="words"/>Слова и выражения</summary><ul>{extra.get(theme.id)?.filter(item=>item.wordSource).map(resource)}</ul><ul className={styles.units}>{theme.furtherUnits?.map(unitRow)}</ul></details>}

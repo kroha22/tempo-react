@@ -13,7 +13,108 @@ export function ThemeRowIcon({kind="book"}:{kind?:string}){
     city:"M3 22V8h7v14M10 22V3h10v19M6 11v2M6 16v2M14 7h2M14 12h2M14 17h2",
     practice:"M5 3h14v18H5ZM8 8l2 2 5-4M8 15h8M8 18h5",
     letters:"M3 19 8 5l5 14M5 14h6M16 19V9h5M16 14h4",
+    wave:"M7 13 5 9c-1-2-3-1-2 1l4 9c2 4 9 3 10-1l3-7c1-2-2-3-3-1l-1 2V5c0-2-3-2-3 0v6-8c0-2-3-2-3 0v8-6c0-2-3-2-3 0v8ZM20 2l2 2M21 7h2",
+    polite:"M3 13h4l3-4 3 4 3-4 3 4h2M4 13v7h4l4-3 4 3h4v-7M9 4l3-2 3 2-3 3-3-3Z",
+    identity:"M3 5h18v15H3ZM7 9a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 17a4 4 0 0 1 8 0M15 9h3M15 13h3M9 2v3",
+    family:"M3 21v-3a4 4 0 0 1 8 0M13 21v-3a4 4 0 0 1 8 0M4 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M9 21v-3a3 3 0 0 1 6 0v3M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+    mood:"M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 9h.1M16 9h.1M8 14q4 5 8 0",
+    pin:"M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13ZM9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+    contrast:"M12 3v18M3 7h7M6 4 3 7l3 3M14 17h7M18 14l3 3-3 3M4 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+    rooms:"M3 3h18v18H3ZM3 12h8V3M11 12v9M15 12h6M7 9v3M17 17v4",
+    location:"m2 12 7-6 7 6M4 11v10h10v-7M18 15s-4-4-4-7a4 4 0 0 1 8 0c0 3-4 7-4 7ZM18 8h.1",
+    position:"M7 12h10v9H7ZM12 3v6M9 6l3 3 3-3M2 16h3M19 16h3",
+    compass:"m3 3 7 3 11-3v17l-11 3-7-3V3ZM10 6v17M15 8l4 4-4 4M14 12h5",
+    shirt:"m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 4-8 4-8 0Z",
+    umbrella:"M2 12a10 10 0 0 1 20 0H2ZM12 3v16a3 3 0 0 0 6 0M12 3C7 6 7 9 7 12M12 3c5 3 5 6 5 9",
+    routine:"M2 5h9M4 2v6M17 9a6 6 0 1 0 0 12 6 6 0 1 0 0-12M17 12v4l2 1M3 14h6M3 19h6",
+    calendar:"M3 5h18v17H3ZM3 10h18M7 2v6M17 2v6M7 14h2M13 14h3M7 18h2M13 18h3",
+    cart:"M2 3h3l3 13h11l3-9H6M9 21h.1M18 21h.1M11 3h7M14 1v4",
+    request:"M4 3h16v11h-7l-4 4v-4H4ZM12 6v3M12 11h.1M2 21h20",
+    shopping:"M4 7h16l1 15H3L4 7ZM8 7V5a4 4 0 0 1 8 0v2M9 13l3 3 3-3",
+    supplies:"m3 17 13-13 4 4L7 21H3v-4ZM13 7l4 4M3 3h7v7M6 3v3M3 7h3",
+    backpack:"M5 9a7 7 0 0 1 14 0v13H5V9ZM9 3V1h6v2M8 14h8v5H8ZM8 9h8M3 12v7M21 12v7",
+    palette:"M12 2C-1 2-1 21 10 22c5 1 1-6 4-7s8 1 8-4c0-5-5-9-10-9ZM6 10h.1M9 6h.1M15 6h.1M18 10h.1",
+    first:"M3 22v-8h6v8M9 22V8h6v14M15 22V17h6v5M12 2l1 2h2l-2 1 1 2-2-1-2 1 1-2-2-1h2l1-2Z",
+    last:"M4 22V2M4 3h15l-4 4 4 4H4M9 17h12M18 14l3 3-3 3",
+    pencil:"m3 17 13-14 5 5L8 22H3v-5ZM13 6l5 5M3 17l5 5M15 21h7",
+    teacher:"M2 3h20v13H9M9 7h9M12 11h6M3 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 23v-4a4 4 0 0 1 8 0v4M10 19l5-3",
+    handup:"M3 22v-3a5 5 0 0 1 10 0v3M5 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0M13 17l5-4V3M15 5V2M21 5V2M18 1v4",
+    dice:"M3 3h18v18H3ZM7 7h.1M17 7h.1M12 12h.1M7 17h.1M17 17h.1",
+    together:"M3 7h6l3 3 3-3h6v10l-6 4-3-2-3 2-6-4V7ZM9 7l-3 5 3 2 3-4 5 7M7 16l5 3M17 17l4-4",
+    chat:"M2 3h13v10H8l-4 4v-4H2V3ZM18 7h4v13h-4l-3 3v-3h-5v-4M5 7h7M5 10h4",
+    study:"M3 7h7l2 3 2-3h7v14h-7l-2 2-2-2H3V7ZM12 10v13M3 3h6M15 3h6",
+    timeline:"M2 12h20M4 8v8M11 5v14M18 8v8M2 20h5M15 3h6",
+    yesterday:"M3 12a9 9 0 1 0 3-7M3 3v5h5M12 7v6l4 2",
+    suitcase:"M3 7h18v14H3ZM8 7V3h8v4M7 7v14M17 7v14M10 12h4",
+    wait:"M6 2h12M6 22h12M7 2v5l5 5-5 5v5M17 2v5l-5 5 5 5v5M9 19h6",
+    purpose:"M2 3h8v16H2ZM14 13h8v9h-8ZM5 7h2M12 5h8M17 2l3 3-3 3M18 13v-3",
+    inventory:"M4 3h16v19H4ZM8 7h2v2H8ZM13 8h4M8 13h2v2H8ZM13 14h4M8 19h9",
+    bone:"M7 6C2-1-3 7 4 9l11 9c-2 7 8 7 6 1 6-4-1-10-4-5L7 6Z",
+    heart:"M12 22 3 12C-3 4 7-2 12 6 17-2 27 4 21 12l-9 10ZM4 12h4l2-4 3 8 2-4h5",
+    shield:"M12 2 3 6v7c0 5 9 9 9 9s9-4 9-9V6l-9-4ZM8 12l3 3 6-6",
+    leaf:"M3 22 19 6M6 19C-4 9 9 1 22 2c1 12-6 24-16 17ZM10 14V8M10 14h7",
+    reflexive:"M3 10a9 9 0 0 1 16-5M19 1v5h-5M21 14A9 9 0 0 1 5 19M5 23v-5h5",
+    play:"m5 3 15 9-15 9V3ZM12 9v6",
+    balance:"M12 2v20M3 6h18M6 6l-4 9h8L6 6ZM18 6l-4 9h8l-4-9ZM7 22h10",
+    blueprint:"M3 3h18v18H3ZM7 7h10v10H7ZM7 12h6M13 7v5M1 7h4M1 17h4M7 1v4M17 1v4",
+    hanger:"M10 6a2 2 0 1 1 4 0c0 2-2 2-2 5l10 7v2H2v-2l10-7",
+    now:"M12 2v4M12 18v4M2 12h4M18 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0",
+    habit:"M5 5h14v14H5ZM8 9h2M14 9h2M8 15h2M14 15h2M2 5v14M22 5v14",
+    taste:"M3 2v7a3 3 0 0 0 6 0V2M6 2v20M17 22V2c-5 4-5 10 0 10M13 5l2 2 3-3",
+    stamp:"M4 3h16v18H4ZM8 6h8M8 10h8M8 15l3 3 5-6",
+    past:"M21 5H4M8 1 4 5l4 4M20 13H3M7 9l-4 4 4 4M13 21h7",
+    memory:"M3 3h18v18H3ZM3 8h18M8 3v5M16 3v5M7 12h5M7 17h9",
+    background:"M2 19h20M4 19V9h4v10M10 19V5h4v14M16 19V2h4v17",
+    repeat:"M4 7h13l-4-4M20 17H7l4 4M17 7a7 7 0 0 1 3 10M7 17A7 7 0 0 1 4 7",
+    before:"M12 4 4 12l8 8M20 4l-8 8 8 8",
+    recent:"M3 3h18v18H3ZM3 8h18M7 2v3M17 2v3M12 11v5l4 2",
+    future:"M3 12h17M14 5l7 7-7 7M3 4v3M3 17v3",
+    condition:"M12 22V12M12 12 4 4M12 12l8-8M2 9V2h7M15 2h7v7",
+    ban:"M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M6 6l12 12",
+    gradual:"M2 21h5v-6h5V9h5V3h5",
+    ability:"M3 21h18M6 18v-8l6-7 6 7v8M9 10l3 3 3-3",
+    passive:"M2 6h7M6 3l3 3-3 3M15 6h7M18 3l-3 3 3 3M8 13h8v8H8ZM12 10v3",
+    result:"M4 3h16v18H4ZM8 12l3 3 6-7",
+    notice:"M3 3h18v14H3ZM7 7h10M7 11h6M8 17l-3 5M16 17l3 5",
+    some:"M3 3h6v6H3ZM15 3h6v6h-6ZM3 15h6v6H3ZM16 15h4M18 13v8",
+    link:"m9 8 3-3a5 5 0 0 1 7 7l-3 3M8 9l-3 3a5 5 0 0 0 7 7l3-3M8 16l8-8",
+    direct:"M2 12h11M9 8l4 4-4 4M16 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 22v-6a4 4 0 0 1 8 0v6",
+    indirect:"M2 5h10M8 1l4 4-4 4M2 18h10M8 14l4 4-4 4M16 7h6v10h-6ZM19 7V3M19 17v5",
+    pronoun:"M7 2H2v20h5M17 2h5v20h-5M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M7 20v-3a5 5 0 0 1 10 0v3",
+    more:"M3 21h4v-6H3ZM10 21h4V9h-4ZM17 21h4V3h-4Z",
+    most:"m3 21 9-15 9 15H3ZM12 1v2M5 4l2 2M19 4l-2 2",
+    duration:"M2 6h20M4 3v6M20 3v6M7 6l3 3-3 3M14 15a4 4 0 1 0 8 0 4 4 0 1 0-8 0M18 13v3h2",
+    roomclock:"m2 12 8-8 8 8M4 10v11h8M16 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M20 12v3h2",
+    exist:"M3 4h7v7H3ZM14 13h7v7h-7ZM5 16h5M7 14v5M16 6h5M19 4v5",
   };
-  return <span className="theme-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={paths[kind]??paths.book}/>{kind==="time"&&<circle cx="12" cy="14" r="8"/>}</svg></span>;
+  return <span className="theme-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{kind.startsWith("text:")?<text x="12" y="16" textAnchor="middle" fill="currentColor" stroke="none" fontFamily="Fredoka, sans-serif" fontSize={kind.length>9?9:12} fontWeight="600">{kind.slice(5)}</text>:<path d={paths[kind]??paths.book}/>} {kind==="time"&&<circle cx="12" cy="14" r="8"/>}</svg></span>;
 }
-export function resourceIcon(href:string,words=false){return words?"words":/reading/.test(href)?"letters":/introduction|chain=/.test(href)?"talk":/home|house/.test(href)?"home":/clothing/.test(href)?"weather":/time/.test(href)?"time":/food/.test(href)?"food":/body/.test(href)?"person":/school|work-study/.test(href)?"school":/city/.test(href)?"city":/practice|lessons|step/.test(href)?"practice":"book";}
+/** Meaning, not exercise format, chooses the drawing. */
+export function resourceIcon(title:string,href:string){
+  const value=`${title} ${decodeURIComponent(href)}`.toLocaleLowerCase("ru");
+  const rules:readonly (readonly [RegExp,string])[]=[
+    [/алфавит|произношени|reading/,"letters"],[/вежливые слова/,"polite"],[/приветстви/,"wave"],[/представиться|знакомство/,"identity"],
+    [/ser.*estar|ser или estar/,"contrast"],[/чувств|настроени|состояния/,"mood"],[/семь|родствен|близки/,"family"],
+    [/наличие и расположение/,"location"],[/другую комнату|предметы и расположение/,"blueprint"],[/комнат|комнаты и|части дома/,"rooms"],[/положение|где находится/,"position"],[/направлен|путь|дорог/,"compass"],
+    [/выбираем вещи по погоде/,"hanger"],[/вещи по погоде|weather-items/,"umbrella"],[/погод|прогноз|дожд/,"weather"],[/одежд|гардероб/,"shirt"],
+    [/обычно и прямо сейчас/,"now"],[/мой день и время/,"calendar"],[/распоряд|обычно|повседневные действия|мой день/,"routine"],[/месяц|недел|календар/,"calendar"],[/часы|во сколько/,"time"],
+    [/кафе и покупки/,"cart"],[/еда и предпочтения/,"taste"],[/кафе|еда|продукт|предпочтени/,"food"],[/бытовые просьбы/,"request"],[/покуп|оплата/,"shopping"],
+    [/предметы для занятия|готовимся к|список вещей/,"supplies"],[/рюкзак/,"backpack"],[/цвет/,"palette"],[/первые порядковые/,"first"],[/последние|предпоследние/,"last"],
+    [/действия на уроке/,"pencil"],[/команды учителя|инструкции/,"teacher"],[/просьбы в классе/,"handup"],[/игр/,"dice"],
+    [/учиться вместе/,"study"],[/сотруднич|договар|договорён/,"together"],[/общени|разговор/,"chat"],[/линия времени|порядок событий/,"timeline"],
+    [/вчера|вчераш/,"yesterday"],[/поездк/,"suitcase"],[/подождать/,"wait"],[/исполнитель|purpose/,"purpose"],[/наличие сейчас и в прошлом|haver-background/,"roomclock"],[/existir/,"exist"],[/haver|опись/,"inventory"],
+    [/кости|мышцы/,"bone"],[/орган/,"heart"],[/профилакти|лечени/,"shield"],[/полезные привычки/,"leaf"],[/тело|здоровье/,"person"],
+    [/возвратн/,"reflexive"],[/ser\b/,"identity"],[/estar\b/,"pin"],[/ter\b/,"text:TER"],[/город|улиц/,"city"],
+  ];
+  const match=rules.find(([pattern])=>pattern.test(value));if(match)return match[1];
+  // Phonetic and word-ending labels are themselves meaningful white emblems.
+  const sound=title.match(/(?:R или RR|S или SS|C и Ç|NH, LH и CH|GE\/GI|[MSXZ] и [NSZ])/u)?.[0];
+  if(sound)return `text:${sound.replace(/ или | и |, /g,"/")}`;
+  const ending=title.match(/-(?:ção|ivo|iva|idade|al|ico|ica|oso|osa|ista|mento)/u)?.[0];
+  if(ending)return `text:${ending}`;
+  return /chain=/.test(href)?"talk":/school/.test(href)?"school":/home/.test(href)?"home":/practice|lessons|step/.test(href)?"practice":"words";
+}
+export function unitIcon(number:number){
+  const icons:Record<number,string>={1:"identity",2:"pin",3:"balance",4:"play",5:"text:-AR",6:"text:-ER",7:"text:ER*",8:"text:-IR",9:"text:IR*",10:"habit",11:"text:TER",12:"stamp",13:"past",14:"memory",15:"reflexive",16:"background",17:"repeat",18:"time",19:"timeline",20:"polite",21:"before",22:"recent",23:"play",24:"future",25:"condition",26:"teacher",27:"ban",28:"purpose",29:"gradual",30:"inventory",31:"ability",32:"passive",33:"result",34:"notice",35:"chat",36:"text:O / A",37:"text:ISTO",38:"text:ESTE",39:"family",40:"text:QUÊ?",41:"some",42:"link",43:"direct",44:"indirect",45:"pronoun",46:"location",47:"compass",48:"calendar",49:"food",50:"heart",51:"more",52:"most",53:"balance",54:"duration"};
+  return icons[number]??"book";
+}
