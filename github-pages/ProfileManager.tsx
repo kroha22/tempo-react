@@ -9,7 +9,7 @@ import type {ChildAvatarId} from "../features/practice/child-avatars";
 import {ProfileLearningContext,useProfileLearning,type ProfileLearning} from "../features/practice/profile-learning";
 import {LocalLearningBoundary,LocalBackupControls} from "./LocalLearningBoundary";
 import {CompactDialog} from "../shared/ui/CompactDialog";
-import {LearningChromeProvider} from "../features/learning/components/LearningChrome";
+import {LearningChromeProvider,LearningHeaderNavigationSlot} from "../features/learning/components/LearningChrome";
 import {SpeechHelpButton} from "../features/cards/components/SpeechHelpButton";
 import {CompactIcon} from "../shared/ui/CompactIcon";
 
@@ -40,7 +40,7 @@ function ProfileControls({profile,onManage,open}:{profile:LocalProfile;onManage:
   const learner=useProfileLearning();
   const album=!!learner?.albumOpen;
   const [panel,setPanel]=useState<"menu"|"backup"|"speech"|null>(null);
-  return <><header className="tempo-header" data-child={profile.child}><span className="tempo-brand">Tempo</span><button type="button" className="tempo-icon-button" aria-label="Меню Tempo" aria-haspopup="dialog" aria-expanded={panel==="menu"} onClick={()=>setPanel(value=>value==="menu"?null:"menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
+  return <><header className="tempo-header" data-child={profile.child}><span className="tempo-brand">Tempo</span><LearningHeaderNavigationSlot/><button type="button" className="tempo-icon-button" aria-label="Меню Tempo" aria-haspopup="dialog" aria-expanded={panel==="menu"} onClick={()=>setPanel(value=>value==="menu"?null:"menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
     {panel==="menu"&&<CompactDialog title="Tempo" onClose={()=>setPanel(null)}><nav className="tempo-options" aria-label="Настройки Tempo">
       <button type="button" disabled={!!plan?.error||learner?.savingError} onClick={()=>{setPanel(null);onManage();}} aria-haspopup="dialog" aria-expanded={open}><span><CompactIcon name="profile"/></span><span>Профиль и оформление<small>{profile.name} · {profile.child?"Ребёнок":"Взрослый"}</small></span><span aria-hidden="true">›</span></button>
       <button type="button" onClick={()=>setPanel("backup")} aria-haspopup="dialog"><span><CompactIcon name="save"/></span><span>Сохранения<small>Скачать или открыть JSON-копию</small></span><span aria-hidden="true">›</span></button>

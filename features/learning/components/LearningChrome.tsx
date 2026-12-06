@@ -5,10 +5,15 @@ import {LearningViewVisible} from "../../practice/LearningViewVisibility";
 
 /** A single header follows the active word dialog; profile and storage owners remain above it. */
 const LearningChromeContext=createContext<Dispatch<SetStateAction<HTMLDivElement|null>>|null>(null);
+const HeaderNavigationContext=createContext<{host:HTMLDivElement|null;setHost:Dispatch<SetStateAction<HTMLDivElement|null>>}|null>(null);
 export function LearningChromeProvider({header,children}:{header:ReactNode;children:ReactNode}){
   const [host,setHost]=useState<HTMLDivElement|null>(null);
-  return <LearningChromeContext value={setHost}>{host?createPortal(header,host):header}{children}</LearningChromeContext>;
+  const [navigationHost,setNavigationHost]=useState<HTMLDivElement|null>(null);
+  return <LearningChromeContext value={setHost}><HeaderNavigationContext value={{host:navigationHost,setHost:setNavigationHost}}>{host?createPortal(header,host):header}{children}</HeaderNavigationContext></LearningChromeContext>;
 }
+export function LearningHeaderNavigationSlot(){const context=useContext(HeaderNavigationContext);return <div className="tempo-header-navigation" ref={context?.setHost}/>;}
+/** Portal retains the navigation owner's history and return context. */
+export function LearningHeaderNavigation({children}:{children:ReactNode}){const context=useContext(HeaderNavigationContext);return context?.host?createPortal(children,context.host):null;}
 export const LearningBackProvided=createContext(false);
 export function LearningChrome(){
   const setHost=useContext(LearningChromeContext),visible=useContext(LearningViewVisible),ref=useRef<HTMLDivElement>(null);

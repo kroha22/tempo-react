@@ -4,6 +4,7 @@ import {DeckStudyCard} from "./DeckStudyCard";
 import {LearningBackButton} from "../../learning/components/LearningChrome";
 import {CatalogThumbnail} from "../../practice/CatalogThumbnail";
 import { basicWordCards } from "../data/basic-word-cards";
+import {SchoolInstructionsDeck} from "./SchoolInstructionsDeck";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -29,6 +30,7 @@ export default function Flashcards({view}:{view?:string;onViewChange?:(view:stri
 export function LegacyFlashcards({initialPersonal=false}:{initialPersonal?:boolean}={}) {
   const [deck,setDeck]=useState<string|null>(initialPersonal?"personal":null);
   if(deck==="words")return <GeneralVocabularyDeck onBack={()=>setDeck(null)}/>;
+  if(deck==="school")return <SchoolInstructionsDeck onBack={()=>setDeck(null)}/>;
   if(deck==="verbs")return <EnsureCardsQueryScope><ReviewCards onBack={()=>setDeck(null)}/></EnsureCardsQueryScope>;
   if(deck==="personal")return <section className="cards-workspace simple-word-deck" data-lesson-surface="cards"><header className="word-deck-heading"><LearningBackButton label="К выбору колоды" onClick={()=>setDeck(null)}/><h1>Моя колода</h1></header><PersonalWordReview minimal/></section>;
   return <DeckPicker onChoose={setDeck}/>;
@@ -37,6 +39,7 @@ function DeckPicker({onChoose}:{onChoose:(deck:string)=>void}){
   return <section className="deck-library" aria-label="Колоды карточек"><h1>Карточки</h1><div className="deck-library__grid">
     <button type="button" onClick={()=>onChoose("verbs")} aria-label="Открыть колоду «1 000 глаголов»"><CatalogThumbnail id="topic:vocabulary-verbs"/><strong>1 000 глаголов</strong><small>Повторение глаголов</small></button>
     <button type="button" onClick={()=>onChoose("words")} aria-label={`Открыть колоду «${basicWordCards.length} базовых слов»`}><CatalogThumbnail id="browse:essentials"/><strong>{basicWordCards.length} базовых слов</strong><small>Слова на каждый день</small></button>
+    <button type="button" onClick={()=>onChoose("school")} aria-label="Открыть колоду «Действия на уроке»"><CatalogThumbnail id="topic:school"/><strong>Действия на уроке</strong><small>Читать, писать, слушать</small></button>
     <button type="button" onClick={()=>onChoose("personal")} aria-label="Открыть мою колоду"><CatalogThumbnail id="foundation:hello"/><strong>Моя колода</strong><small>Собрана из занятий</small></button>
   </div></section>;
 }
