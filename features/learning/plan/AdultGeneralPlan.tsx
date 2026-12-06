@@ -50,10 +50,10 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
       <div className={styles.materialHeading}><span className={styles.materialArt} aria-hidden="true"><LearningCoverArt id={source.sourceId==="U01"?"foundation:identity":art}/></span><div>{position&&<span className={styles.lessonNumber}>Занятие {position}</span>}<strong>{source.title}</strong></div></div>
       <small>{source.availability==="planned"?"Объяснение и задания готовятся · слова доступны":result?.reason==="legacy-route-practice"?"Короткая практика пройдена":result?labels[result.state]:"Материал доступен"}{result?.previouslyDemonstrated?" · проверка ранее пройдена":""}</small>
       <nav className={styles.links} aria-label={`Материалы: ${source.title}`}>
-        {source.explanationHref&&<LegacyLessonLink className={`${styles.action} ${styles.explanationAction}`} href={source.explanationHref}><CompactIcon name="book"/>Разбор →</LegacyLessonLink>}
+        {source.explanationHref&&<LegacyLessonLink className={`${styles.action} ${styles.explanationAction}`} href={source.explanationHref}><CompactIcon name="book"/>Разбор</LegacyLessonLink>}
         {source.href&&<LegacyLessonLink className={`${styles.action} ${styles.lessonAction}`} href={source.href}>{source.kind==="topic"?"Урок →":required?"Урок →":"Практика →"}</LegacyLessonLink>}
-        {source.wordsHref&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={source.wordsHref}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
-        {source.kind==="word-set"&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={wordHref(source.sourceId)}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
+        {source.wordsHref&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={source.wordsHref}><CompactIcon name="words"/>Слова</LegacyLessonLink>}
+        {source.kind==="word-set"&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={wordHref(source.sourceId)}><CompactIcon name="words"/>Слова</LegacyLessonLink>}
       </nav>
     </li>;
   }
@@ -66,7 +66,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
     <p><LegacyLessonLink href="/learning/workshop">Понимаем слова и строим фразы →</LegacyLessonLink></p>
     <header className={styles.intro} data-ui-surface><h1 tabIndex={-1}>Общий план</h1>{progress.status!=="unavailable"&&<small>Базовые занятия · {completed}/{total}</small>}</header>
     {next&&nextSource&&continueHref&&<article className={styles.continue} data-route-block={nextBlock?.key}><span>{next.kind==="words"?"Продолжить слова":next.state==="active"?"Продолжить начатое":next.state==="review"?"Повторить занятие":"Следующее занятие"}</span><h2>{nextSource.title}</h2><LegacyLessonLink className={styles.primary} href={continueHref}>{next.kind==="words"?"Продолжить слова →":next.state==="active"?"Продолжить урок →":"Начать занятие →"}</LegacyLessonLink>{next.kind!=="words"&&nextSource.explanationHref&&<LegacyLessonLink className={styles.secondary} href={nextSource.explanationHref}>Сначала прочитать объяснение →</LegacyLessonLink>}</article>}
-    {next?.kind==="words"&&<p>«Продолжить слова» открывает сохранённую подборку и активность. В профиле сохраняется позиция просмотра карточек. Незавершённый раунд упражнения начинается заново; сохранённые результаты и личная колода остаются.</p>}
+    {next?.kind==="words"&&<details className={styles.info}><summary>Как работает продолжение</summary><p>«Продолжить слова» открывает сохранённую подборку и активность. В профиле сохраняется позиция просмотра карточек. Незавершённый раунд упражнения начинается заново; сохранённые результаты и личная колода остаются.</p></details>}
     <PhraseContinuationLinks/>
     {progress.status==="complete"&&<p role="status">Базовые занятия пройдены. Можно повторить материал или перейти к дополнительным занятиям.</p>}
     {query.isPending&&!practiceOnly&&!scope.blocked?<p role="status">Загружаем результаты…</p>:progress.status==="unavailable"&&<div role="alert"><p>Не удалось прочитать все результаты. Сохранения не изменены; материалы можно открыть ниже.</p><button type="button" onClick={()=>{if(scope.blocked)scope.retryAccess();else if(!practiceOnly)void query.refetch();practice?.retry();}}>Повторить загрузку результатов</button></div>}
