@@ -1,8 +1,6 @@
 "use client";
-import {useRouter} from "next/navigation";
 import {AppShell} from "@/features/app-shell/AppShell";
-import PracticeScreen from "@/features/practice/PracticeScreen";
+import {GeneralPlan} from "@/features/learning/plan/GeneralPlan";
 export default function TopicsPage(){
-  const router=useRouter();
-  return <AppShell current="learning"><PracticeScreen initialSection="vocabulary" onOpenGeneralPlan={()=>router.push("/learning/plan")} onOpenGeneralCards={()=>router.push("/cards")}/></AppShell>;
+  return <AppShell current="learning"><GeneralPlan/></AppShell>;
 }
