@@ -14,6 +14,7 @@ export function LearningChromeProvider({header,children}:{header:ReactNode;child
 export function LearningHeaderNavigationSlot(){const context=useContext(HeaderNavigationContext);return <div className="tempo-header-navigation" ref={context?.setHost}/>;}
 /** Portal retains the navigation owner's history and return context. */
 export function LearningHeaderNavigation({children}:{children:ReactNode}){const context=useContext(HeaderNavigationContext);return context?.host?createPortal(children,context.host):null;}
+export function useHeaderNavigation(){return !!useContext(HeaderNavigationContext)?.host;}
 export const LearningBackProvided=createContext(false);
 export function LearningChrome(){
   const setHost=useContext(LearningChromeContext),visible=useContext(LearningViewVisible),ref=useRef<HTMLDivElement>(null);

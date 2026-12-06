@@ -108,7 +108,7 @@ export function LearningNavigation({profile}:{profile:LocalProfile}){
     <RelatedLearningNavigation value={navigate}>
       <LearningHeaderNavigation><LearningAreaLinks current={current.href==="/learning/topics"?"words":learningArea(current.href)}/></LearningHeaderNavigation>
       {frames.length>1&&!["/learning/plan","/learning/topics","/cards"].includes(current.href.split("?")[0])&&learningArea(current.href)!=="words"&&<div className="learning-navigation"><LearningBackButton onClick={back} label="Назад к источнику"/></div>}
-      {(current.href==="/learning/plan"||current.href==="/learning/topics")&&<nav className="general-navigation" aria-label="Выбор материала"><LegacyLessonLink href={current.href==="/learning/plan"?"/learning/topics":"/learning/plan"}>{current.href==="/learning/plan"?"Выбрать тему →":"Продолжить по плану →"}</LegacyLessonLink></nav>}
+      {current.href==="/learning/topics"&&<nav className="general-navigation" aria-label="Выбор материала"><LegacyLessonLink href="/learning/plan">Продолжить по плану →</LegacyLessonLink></nav>}
       {frames.map((entry,index)=>{
         const visible=entry.key===current.key;
         if(!mounted.has(entry.key))return null;

@@ -15,6 +15,7 @@ import {navigationTopic,topicWordsHref} from "../../content/topic-navigation";
 import {useProfileLearning} from "../../practice/profile-learning";
 import {AdultGeneralPlan} from "./AdultGeneralPlan";
 import {CatalogThumbnail} from "../../practice/CatalogThumbnail";
+import {ThematicPlan} from "./ThematicPlan";
 
 const everyday=[
   {...navigationTopic("topic:work")!,steps:[]},
@@ -27,7 +28,7 @@ const everyday=[
   {...navigationTopic("topic:vocabulary-body")!,steps:supplementalSteps.filter(s=>(navigationTopic("topic:vocabulary-body")!.supplementalStepIds as readonly string[]).includes(s.id))},
   {...navigationTopic("topic:vocabulary-calendar")!,steps:[]},
 ];
-export function GeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly?:boolean;initialBlock?:string}){const profile=useProfileLearning()?.profile;return <EnsureQueryScope>{profile&&!profile.child?<AdultGeneralPlan key={profile.id} practiceOnly={practiceOnly} initialBlock={initialBlock}/>:<Plan practiceOnly={practiceOnly}/>}</EnsureQueryScope>;}
+export function GeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly?:boolean;initialBlock?:string}){const profile=useProfileLearning()?.profile;return <EnsureQueryScope><ThematicPlan practiceOnly={practiceOnly} initialBlock={initialBlock} legacy={profile&&!profile.child?<AdultGeneralPlan key={profile.id} practiceOnly={practiceOnly} initialBlock={initialBlock}/>:<Plan practiceOnly={practiceOnly}/>}/></EnsureQueryScope>;}
 function Plan({practiceOnly}:{practiceOnly:boolean}){
   const child=useProfileLearning()?.profile.child??false;
   const everydayTopics=everyday.filter(topic=>!child||!["topic:vocabulary-clothing","foundation:hello","topic:city","topic:work"].includes(topic.id));
