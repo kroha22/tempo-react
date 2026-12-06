@@ -68,13 +68,22 @@ export const housePlaces = [
   { id: "house-garagem", pt: ["garagem"], ru: ["гараж"] },
   { id: "house-casa-de-banho", pt: ["casa de banho"], ru: ["ванная", "ванная комната", "санузел"] },
 ] as const;
-export type OddTask = { id: string; words: readonly string[]; odd: string; place: string; explanation: string };
+export type OddTask = { id: string; words: readonly string[]; odd: string; place: string; criterion: string; explanation: string };
 const ids = (...slugs: string[]) => slugs.map(slug => `house-${slug}`);
 export const houseOddExample: OddTask = {
   id: "house-odd-example", words: ids("toalha", "espelho", "prato", "banheira", "sanita"), odd: "house-prato", place: "house-casa-de-banho",
+  criterion: "Что обычно находится в ванной комнате?",
   explanation: "Тарелка нужна для еды, а остальные предметы в этом примере — из ванной комнаты.",
 };
-// Overlapping furniture is allowed in several sets; distractors are explicitly reviewed.
+// Review pools narrow only the exercise; the vocabulary sets and their IDs stay intact.
+const roomOddRules: Record<string, {criterion: string; explanation: string; members?: readonly string[]}> = {
+  jardim: {criterion:"Что связано с садом и отдыхом на улице?", explanation:"Гриль, газон, садовый стол и солнечный зонт связаны с садом и отдыхом на улице. Лишнее слово называет предмет для дома."},
+  quarto: {criterion:"Что обычно находится в спальне?", members:ids("mesa-de-cabeceira","guarda-fatos","cama","comoda"), explanation:"Кровать, прикроватная тумбочка, шкаф для одежды и комод — обычная обстановка спальни. Лишний предмет не относится к обстановке спальни."},
+  cozinha: {criterion:"Что используют на кухне для приготовления и подачи еды?", members:ids("talheres","lava-louca","tacho","prato"), explanation:"Кастрюля, столовые приборы, тарелка и кухонная мойка нужны для приготовления еды, её подачи и мытья посуды. Лишний предмет для этого не предназначен."},
+  sala: {criterion:"Что обычно находится в гостиной?", members:ids("sofa","televisao","aparelhagem","estante-de-livros"), explanation:"Диван, телевизор, музыкальный центр и книжный стеллаж — обычная обстановка гостиной. Лишний предмет относится к кухне или ванной."},
+  garagem: {criterion:"Какие слова называют транспорт или инструменты для его ремонта?", explanation:"Машина, велосипед и самокат — транспорт. Ящик с инструментами нужен для ремонта. Лишний предмет не относится ни к транспорту, ни к инструментам."},
+  "casa-de-banho": {criterion:"Что обычно используют в ванной комнате?", explanation:"Полотенце, зеркало, ванна, унитаз и душ связаны с ванной комнатой. Лишний предмет относится к другой ситуации."},
+};
 export const houseRoomGroup: VocabularyGroup = {
   id: "vocabulary-house-places", title: "Предметы по комнатам",
   subgroups: [
@@ -87,7 +96,7 @@ export const houseRoomGroup: VocabularyGroup = {
   ].map(([slug, title, words, distractors]) => ({
     id: `house-room-${slug}`, title: title as string,
     sets: [{ id: `house-room-set-${slug}`, title: title as string, words: words as string[],
-      oddOneOut: { answerWordId: `house-${slug}`, distractors: distractors as string[] } }],
+      oddOneOut: { answerWordId: `house-${slug}`, distractors: distractors as string[], ...roomOddRules[slug as string] } }],
   })),
 };
 export function makeHouseOddTasks(random: () => number): OddTask[] {

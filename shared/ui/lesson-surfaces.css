@@ -1,4 +1,6 @@
 /* Visual density only: no answer, result, identity or persistence rules. */
+.tempo-appearance .house-odd .house-odd-criterion{padding:10px 12px;margin:8px 0;border:1px solid #8ccfca55;border-radius:14px;background:#31665945;font-size:16px;line-height:1.35}
+.tempo-appearance .house-odd .house-odd-instruction{font-size:13px;line-height:1.4;margin:8px 0}
 .tempo-appearance [data-learning-result]{padding:12px!important;border:1px solid #8ccfca40!important;border-radius:18px!important;background:radial-gradient(ellipse at 0 0,#45b49b20,transparent 65%),linear-gradient(135deg,#294b5b80,#30375170)!important;box-shadow:inset 0 1px #ffffff20;box-sizing:border-box}
 .tempo-appearance .learning-result-heading{display:flex;align-items:center;gap:8px;font-size:21px!important;line-height:1.2;margin:0 0 10px!important;text-align:left}
 .tempo-appearance .learning-result-heading>span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#d6ad822b;color:#ffe1a8}.tempo-appearance .learning-result-heading svg{width:23px;height:23px}

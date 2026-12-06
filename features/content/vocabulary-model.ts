@@ -6,7 +6,7 @@ export type VocabularySet = {
   words: readonly string[];
   sourceLabel?: string;
   sourceHref?: string;
-  oddOneOut?: { answerWordId: string; distractors: readonly string[] };
+  oddOneOut?: { answerWordId: string; distractors: readonly string[]; criterion: string; explanation: string; members?: readonly string[] };
 };
 export type VocabularySubgroup = { id: string; title: string; sets: readonly VocabularySet[] };
 export type VocabularyGroup = { id: string; title: string; subgroups: readonly VocabularySubgroup[]; imageActivityIds?: readonly string[] };

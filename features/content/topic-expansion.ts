@@ -103,12 +103,21 @@ export function buildTopicExpansion(existing: readonly VocabularyWord[]) {
     id:`vocabulary-${id === "food" ? "food-more" : id}`,title,
     subgroups:topicSetDefinitions.filter(set=>set.group===id).map(set=>{
       const category = foodCategories.find(category=>category.setIds.includes(set.id));
-      const distractors = foodCategories.filter(other=>other.id!==category?.id).flatMap(other=>topicSetDefinitions.filter(item=>other.setIds.includes(item.id)).flatMap(item=>item.keys.map(key=>byKey.get(key)!.id)));
-      return {id:set.id,title:set.title,sets:[{id:set.id,title:set.title,words:set.keys.map(key=>byKey.get(key)!.id), ...(category ? {oddOneOut:{answerWordId:category.id,distractors}} : {})}]};
+      const rule = category ? foodOddRules[category.id] : undefined;
+      return {id:set.id,title:set.title,sets:[{id:set.id,title:set.title,words:set.keys.map(key=>byKey.get(key)!.id), ...(category && rule ? {oddOneOut:{answerWordId:category.id,distractors:rule.oddKeys.map(key=>byKey.get(key)!.id),criterion:rule.criterion,explanation:rule.explanation}} : {})}]};
     }),
   }));
   return { byKey, newWords, groups, decorate: (word: VocabularyWord) => [...byKey.values()].find(item=>item.id===word.id) ?? word };
 }
+
+// Culinary, not botanical, membership. Each distractor pool stays well outside the named group.
+const foodOddRules: Record<string, {oddKeys: readonly string[]; criterion: string; explanation: string}> = {
+  "vocabulary:category:fruit": {oddKeys:["queijo","arroz","massa"], criterion:"Какие слова называют фрукты или ягоды?", explanation:"Четыре слова называют фрукты или ягоды. Лишнее слово называет другой продукт."},
+  "vocabulary:category:vegetables": {oddKeys:["leite","queijo","massa"], criterion:"Какие продукты используют в кулинарии как овощи или зелень?", explanation:"Четыре слова называют овощи или зелень для приготовления еды. Лишнее слово называет молочный или зерновой продукт."},
+  "vocabulary:category:dairy": {oddKeys:["maca","banana","cenoura"], criterion:"Какие продукты делают из молока?", explanation:"Молоко, сыр, йогурт и сливочное масло относятся к молочным продуктам. Лишнее слово называет фрукт или овощ."},
+  "vocabulary:category:grains": {oddKeys:["maca","banana","queijo"], criterion:"Какие продукты получают из злаков, в том числе из муки?", explanation:"Рис и овёс — злаки, а хлеб и макароны делают из муки. Лишний продукт не относится к этой группе."},
+  "vocabulary:category:seafood": {oddKeys:["pao","queijo","cenoura"], criterion:"Какие слова называют рыбу или морепродукты?", explanation:"Креветка, сардина, лосось и треска — рыба или морепродукты. Лишнее слово называет другой продукт."},
+};
 
 // Authored culinary categories: do not infer membership from random words.
 export const foodCategories: readonly (VocabularyWord & {setIds: readonly string[]})[] = [
