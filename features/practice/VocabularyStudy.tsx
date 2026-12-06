@@ -168,7 +168,7 @@ export function VocabularyStudy({ onOpenCards,onBackToOrigin,initialChildMode=fa
     {activeUsage && <div hidden={mode !== "usage"}>{usageModules.length > 1 && <label className="vocabulary-set-label">Блок фраз<select aria-label="Блок фраз" value={activeUsage.id} onChange={event => setUsageId(event.target.value)}>{usageModules.map(module => <option key={module.id} value={module.id}>{module.title}</option>)}</select></label>}<UsagePractice key={activeUsage.id} module={activeUsage} active={mode === "usage"} /></div>}
     {!!oddSets.length && <><div hidden={mode !== "odd"}><OddWordExercise key={`odd-${setId}`} words={pairVocabulary} sets={oddSets} /></div><div hidden={mode !== "common"}><OddWordExercise key={`common-${setId}`} words={pairVocabulary} sets={oddSets} mode="common" /></div></>}
     {activeImage && <div hidden={mode !== "image"}>{availableImages.length > 1 && <label className="vocabulary-set-label">Картинка<select aria-label="Картинка" value={activeImage.id} onChange={event => setImageId(event.target.value)}>{availableImages.map(image => <option key={image.id} value={image.id}>{image.title}</option>)}</select></label>}<ImageMatchingExercise key={activeImage.id} definition={activeImage} words={pairVocabulary} /></div>}
-    <footer className="focused-topic-navigation" aria-label="Другие способы и материалы">{topicNavigation}</footer>
+    <details className="focused-topic-navigation"><summary>Материалы и задания</summary>{topicNavigation}</details>
   </section></>;
 }
 import {preparationUnits} from "../content/test-preparation";

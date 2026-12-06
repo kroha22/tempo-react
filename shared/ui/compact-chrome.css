@@ -11,6 +11,7 @@
 .tempo-appearance .focused-topic-navigation{margin-top:12px;padding:10px;border:1px solid #a8d7dc30;border-radius:16px;background:#24485530!important;box-shadow:none!important}
 .tempo-appearance .focused-topic-navigation p{margin:4px 0;font-size:12px}.tempo-appearance .focused-topic-navigation a{display:flex;align-items:center;min-height:44px;font-size:12px;text-decoration:none}
 .tempo-appearance .focused-topic-navigation .vocabulary-picker{margin:6px 0}
+.tempo-appearance .focused-topic-navigation>summary{display:flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;cursor:pointer;list-style:none}.tempo-appearance .focused-topic-navigation>summary::after{content:"＋";margin-left:auto;font-size:18px}.tempo-appearance .focused-topic-navigation[open]>summary::after{content:"−"}.tempo-appearance .focused-topic-navigation>summary::-webkit-details-marker{display:none}
 .tempo-appearance [data-focused-topic=true]>.vocabulary-topic-heading{margin-bottom:4px}.tempo-appearance [data-focused-topic=true]>.vocabulary-topic-heading h1{font-size:19px!important}
 /* Layout containers stay transparent; the actionable cards own the glass. */
 .tempo-appearance :is(.cards-home,.cards-home>section,.cards-home .deck-library,.cards-home .deck-library__heading,[data-lesson-surface],[aria-label="Профили занятий"],[aria-label="Общий план обучения"],[aria-label="Общий план обучения"]>header){background:none!important;box-shadow:none!important}
