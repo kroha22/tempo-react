@@ -128,7 +128,7 @@ export function VocabularyStudy({ onOpenCards,onBackToOrigin,initialChildMode=fa
   const hasSearch = searchWords(words).length > 0;
   const isMyDay=group.id==="topic:vocabulary-my-day";
   const modes: Mode[] = [...(group.id==="topic:vocabulary-cooperation"?["cooperation"] as const:[]),...(group.id==="topic:vocabulary-calendar"?["calendar"] as const:[]),...(group.id==="topic:people"&&(!setId||setId==="collection:feelings-now")?["feelings"] as const:[]),...(hasFamilyLesson?["family"] as const:[]),...(isMyDay?["routine","clock"] as const:[]),"cards", "writing", "pairs", ...(usageModules.length ? ["usage"] as const : []), ...(hasSearch ? ["search"] as const : []), ...(oddSets.length ? ["odd", "common"] as const : []), ...(availableImages.length ? ["image"] as const : [])];
-  return <>{preparationPanel}<section className="house-activity vocabulary-study">
+  return <>{preparationPanel}<section className="house-activity vocabulary-study" data-lesson-surface="vocabulary">
     {returnToPrep&&<button type="button" className="pair-back" aria-label={permanentUnitId?"Вернуться к уроку":"Вернуться к заданию подготовки"} onClick={returnToSource}>← К заданию: {preparationUnits.find(unit=>unit.id===prepUnitId)?.title[1]??"Подготовка"}</button>}
     <div className="vocabulary-topic-heading"><button type="button" className="pair-back" aria-label={returnToPrep?(permanentUnitId?"Назад к уроку":"Назад к заданию подготовки"):onBackToOrigin?"Назад":"Назад ко всем темам"} onClick={() => { if(returnToPrep){returnToSource();return;} if(onBackToOrigin){onBackToOrigin();return;} setGroupId(null); setSetId(null); setMode(null); setUsageId(null); }}><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg></button><div><span className="tempo-kicker">Palavras · Слова</span><h1><TopicTitle title={group.title} /></h1></div><span>{words.length} слов</span></div>
     <SchoolLessonLinks section={topicSection} onOpen={openPermanentLesson}/>
@@ -140,12 +140,12 @@ export function VocabularyStudy({ onOpenCards,onBackToOrigin,initialChildMode=fa
     {group.id==="topic:vocabulary-space"&&<p><LegacyLessonLink href={homeCardsHref("location")}>Расположение в личные карточки и повторение →</LegacyLessonLink></p>}
     {group.id==="topic:vocabulary-family"&&<p><LegacyLessonLink href={familyCardsHref(setId==="collection:expansion-family-relatives"?"relatives":"close")}>Семейные карточки и повторение →</LegacyLessonLink></p>}
     {timeLibraryTopics.includes(group.id)&&<p><LegacyLessonLink href={timeDayHref(group.id==="topic:vocabulary-my-day"?"routine":"hours")}>Время и мой день · единый урок →</LegacyLessonLink></p>}
-    <div className={styles.selector}><div className={styles.label}><b lang="pt-PT">Conjuntos</b><span>· Наборы слов</span></div><div className={styles.tags} role="group" aria-label="Набор слов">
+    <details className="vocabulary-picker"><summary>Набор: {setId?sets[0]?.title:"Все слова темы"}</summary><div className={styles.selector}><div className={styles.tags} role="group" aria-label="Набор слов">
       <button type="button" className={styles.tag} data-tone="all" aria-pressed={!setId} onClick={() => {setSetId(null);setMode("cards");setUsageId(null);}}><strong lang="pt-PT">{group.id==="topic:vocabulary-body"?"O essencial":"Todos"}</strong><small>{group.id==="topic:vocabulary-body"?"Основные слова":"Все слова темы"}</small></button>
       {allSets.map((set,index)=><button type="button" key={set.id} className={styles.tag} data-tone={index%5} aria-pressed={setId===set.id} onClick={()=>{setSetId(set.id);setMode("cards");setUsageId(null);}}><strong lang="pt-PT">{vocabularyTitlesPt[set.title] ?? set.title}</strong><small>{set.title}{set.id==="collection:expansion-body-inside"?" · по желанию":""}</small><em>{set.words.length}</em></button>)}
-    </div></div>
-    <div className={styles.modeLabel}><b lang="pt-PT">Atividades</b><span> · Режимы</span></div>
-    <nav className={styles.modes} aria-label="Способ изучения">{modes.map(value => <button type="button" className={styles.mode} key={value} aria-pressed={mode === value} onClick={() => setMode(value)}><ModeIcon mode={value}/><span><b lang="pt-PT">{modeLabelsPt[value]}</b><small>{modeLabels[value]}</small></span></button>)}</nav>
+    </div></div></details>
+    <details className="vocabulary-picker"><summary>Упражнение: {mode?modeLabels[mode]:"Выбери режим"}</summary>
+    <nav className={styles.modes} aria-label="Способ изучения">{modes.map(value => <button type="button" className={styles.mode} key={value} aria-pressed={mode === value} onClick={() => setMode(value)}><ModeIcon mode={value}/><span><b lang="pt-PT">{modeLabelsPt[value]}</b><small>{modeLabels[value]}</small></span></button>)}</nav></details>
     {!mode && <p className="vocabulary-mode-prompt">Выбери способ изучения.</p>}
     {/* Keep each visited mechanic mounted while switching modes in this theme. */}
     {group.id==="topic:people"&&<div hidden={mode!=="feelings"}><FeelingsLesson initialChildMode={initialChildMode}/></div>}

@@ -1,4 +1,21 @@
 /* Visual density only: no answer, result, identity or persistence rules. */
+.tempo-appearance .vocabulary-picker,.tempo-appearance .review-note{margin:6px 0;border:1px solid #9ed5de35;border-radius:12px;background:#ffffff05;padding:0 9px}
+.tempo-appearance .vocabulary-picker>summary,.tempo-appearance .review-note>summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:5px 0;box-sizing:border-box;font-size:12px;font-weight:700;cursor:pointer;list-style:none}
+.tempo-appearance .vocabulary-picker>summary::after,.tempo-appearance .review-note>summary::after{content:"＋";margin-left:auto;flex:none}.tempo-appearance .vocabulary-picker[open]>summary::after,.tempo-appearance .review-note[open]>summary::after{content:"−"}
+.tempo-appearance .vocabulary-picker [role=group],.tempo-appearance .vocabulary-picker nav{margin:0 0 7px;padding:4px;background:#192b4240!important;border-color:#9ed5de30!important}
+.tempo-appearance .vocabulary-picker button{background:#294f6060!important;color:#edfaff!important;border:1px solid #9ed5de30!important;border-radius:12px!important;box-shadow:none!important;min-height:44px}
+.tempo-appearance .vocabulary-picker button[aria-pressed=true]{background:#32685d!important;border-color:#8cd8ba80!important;box-shadow:0 0 12px #6dd6b528!important}
+.tempo-appearance .vocabulary-picker button :is(small,b,strong){color:inherit!important}.tempo-appearance .vocabulary-picker button::after{display:none}
+.tempo-appearance .vocabulary-topic-heading{margin:0;gap:6px}.tempo-appearance .vocabulary-topic-heading h1{font-size:20px!important}.tempo-appearance .vocabulary-topic-heading .tempo-kicker{display:none}
+.tempo-appearance .house-word-entry:not(.is-correct):not(.is-wrong):not(.is-crossed){background:#294f60!important;border-color:#8cbec65c!important;color:#effaff!important}
+.tempo-appearance .house-word-entry .house-word{background:transparent!important;color:#effaff!important}
+.tempo-appearance .house-odd-word.is-crossed{background:#655131!important;border-color:#d4be89!important;color:#fff4db!important}
+.tempo-appearance .house-word-entry.is-correct{background:#295a48!important;color:#effff5!important}.tempo-appearance .house-word-entry.is-wrong{background:#713e49!important;color:#fff4f5!important}
+.tempo-appearance .house-odd-words{gap:5px}.tempo-appearance .house-odd .house-word-entry .house-word{min-height:44px;font-size:16px;padding:7px 10px}
+.tempo-appearance .house-odd .house-room-input{min-height:44px;background:#192b42!important;color:#effaff!important;border:1px solid #8cbec65c!important;border-radius:12px;box-sizing:border-box;font-size:15px}
+.tempo-appearance .phrase-review form{gap:5px;margin:6px auto}.tempo-appearance .phrase-review .phrase-chain-prompt{font-size:16px!important;padding:10px!important}
+.tempo-appearance .phrase-review .phrase-chain-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.tempo-appearance .phrase-review .phrase-chain-tools button{font-size:12px;padding:6px;min-height:44px}
+.tempo-appearance [data-lesson-surface=chain]:has(.phrase-review)>p{font-size:12px;line-height:1.35;margin-block:6px}
 .tempo-appearance .phrase-review{padding:10px;border-radius:16px;border:1px solid #8ccfca40;background:linear-gradient(135deg,#29565e55,#26384980);font-size:14px}
 .tempo-appearance .phrase-review>p:first-child{font-size:12px;line-height:1.4;margin:0 0 8px}
 .tempo-appearance .phrase-review .phrase-chain-stage{display:flex;align-items:center;gap:6px}.tempo-appearance .phrase-review .phrase-chain-stage svg{width:16px;height:16px;flex:none}
