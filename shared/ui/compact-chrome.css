@@ -1,5 +1,14 @@
 /* Presentation only: shared chrome and semantic accents never identify saved data. */
 @import "./lesson-surfaces.css";
+/* Layout containers stay transparent; the actionable cards own the glass. */
+.tempo-appearance :is(.cards-home,.cards-home>section,.cards-home .deck-library,.cards-home .deck-library__heading,[data-lesson-surface],[aria-label="Профили занятий"],[aria-label="Общий план обучения"],[aria-label="Общий план обучения"]>header){background:none!important;box-shadow:none!important}
+.tempo-appearance .cards-home .deck-library{margin-bottom:8px;padding-bottom:8px}
+.tempo-appearance .cards-home>p{margin:8px 0}
+.tempo-appearance .cards-home>p a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;box-sizing:border-box;border:1px solid #a8d7dc40;border-radius:14px;text-decoration:none;font-size:13px}
+.tempo-appearance .card-source-links{gap:6px;margin:8px 0}
+.tempo-appearance .card-source-links a{border-radius:14px;font-size:13px;text-decoration:none;padding:8px 12px;box-sizing:border-box}
+.tempo-appearance [aria-label="Уроки"]:has([aria-label="Каталог единого маршрута"]),.tempo-appearance section[aria-label="Каталог единого маршрута"],.tempo-appearance [aria-label="Уроки"]:has([aria-label="Каталог единого маршрута"])>header{background:none!important;box-shadow:none!important}
+.tempo-appearance [aria-label="Уроки"]:has([aria-label="Каталог единого маршрута"]) h1{font-size:24px;margin:8px 0;line-height:1.2}
 .tempo-options{display:grid;gap:8px;}
 .tempo-appearance .tempo-options>button{display:flex!important;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px!important;border:1px solid #78b9ad70!important;border-radius:14px!important;background:#294e49!important;color:#f0fff9!important;text-align:left;font:inherit;}
 .tempo-appearance .tempo-options>button:nth-child(2){background:#594a33!important;border-color:#d4be8970!important;}

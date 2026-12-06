@@ -175,6 +175,7 @@
 .letterTiles button:disabled {opacity:.3;box-shadow:none;}
 .reviewCard {display:flex;width:100%;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;border:1px solid #9abdc955;border-radius:24px;background:linear-gradient(140deg,#284d59,#3d2d5d);color:#fff;font:inherit;}
 .reviewCard strong {font-size:30px;overflow-wrap:anywhere;}
+.reviewPause{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #a8c6df40;border-radius:14px;font:inherit;font-size:13px;cursor:pointer;box-sizing:border-box}
 .review .modes button {white-space:normal;overflow-wrap:anywhere;min-height:44px;}
 .meaningChoices {min-width:0;margin:12px 0;padding:12px;border:1px solid #b9e3dc66;border-radius:16px;color:#f4f3fc;}
 .meaningChoices legend {font-weight:800;}
