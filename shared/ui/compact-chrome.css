@@ -1,5 +1,18 @@
 /* Presentation only: shared chrome and semantic accents never identify saved data. */
 @import "./lesson-surfaces.css";
+.tempo-appearance [data-card-deck],.tempo-appearance [data-card-deck]>.deck-card-sequence{background:none!important;box-shadow:none!important}
+.tempo-appearance .simple-word-deck>.study-area{border:0!important}
+.tempo-appearance .simple-word-deck header.word-deck-heading,.tempo-appearance [data-card-deck]>header{background:none!important;box-shadow:none!important}
+.tempo-appearance .simple-word-deck>section{background:none!important;box-shadow:none!important}
+.deck-card-sequence{max-width:560px;margin:12px auto}.deck-card-position{font-size:12px;text-align:center;margin:8px 0}.deck-card-sequence .deck-card-frame{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}.deck-card-sequence .word-deck-card{width:100%;margin:0}.deck-card-sequence .deck-card-arrow{min-width:44px;min-height:44px;font-size:30px;padding:0}.deck-card-sequence .deck-card-arrow:disabled{opacity:.35}
+.tempo-appearance .word-deck-heading{display:flex;align-items:center;gap:8px;margin:0 0 12px;background:none!important;box-shadow:none!important}.word-deck-heading h1{font-size:21px;margin:0;flex:1}.word-deck-heading small{font-size:12px}
+.tempo-appearance .word-deck-card{position:relative;max-width:560px;margin:12px auto;border:1px solid #a8d7dc45;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#446a7655,#67538055)!important}
+.word-deck-card .vocabulary-flashcard{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;min-height:400px;width:100%;padding:72px 16px 54px;border:0!important;border-radius:22px;box-sizing:border-box;font:inherit;color:inherit;background:transparent!important}
+.word-deck-card .vocabulary-flashcard>small{position:absolute;top:36px;left:50%;transform:translateX(-50%)}.word-deck-card .vocabulary-tap-hint{position:absolute;bottom:22px;left:12px;right:12px;text-align:center}
+.word-deck-card .vocabulary-flashcard>strong{font-size:30px;line-height:1.25;text-align:center;overflow-wrap:anywhere;max-width:100%}.word-deck-card .vocabulary-flashcard>small{font-size:12px}.word-deck-card .vocabulary-tap-hint{font-size:12px}.word-deck-card .vocabulary-card-speaker{position:absolute;top:10px;right:10px}.word-deck-art{display:grid;place-items:center;max-width:100%;height:96px}.word-deck-art>span{width:96px!important;height:96px!important}.word-deck-art svg{max-width:96px;max-height:96px}
+.tempo-appearance .simple-word-deck{max-width:760px;margin:auto;padding:8px 0}.tempo-appearance .simple-word-deck>.study-area{padding:0!important;background:none!important;box-shadow:none!important}.simple-word-deck .deck-progress{margin:8px 0}.simple-word-deck .rating-panel{margin:8px 0;padding:0}.simple-word-deck .rating-panel>p{display:none}
+.tempo-appearance [data-card-deck] :is(button[data-grade]){min-height:44px;padding:8px 4px;font-size:12px}.tempo-appearance [data-card-deck] .vocabulary-cards{background:none!important;box-shadow:none!important;border:0!important}
+.tempo-appearance .cards-home .deck-library>h1{font-size:24px;margin:8px 0 12px}.tempo-appearance .cards-home .deck-library__grid>button:last-child:nth-child(odd){grid-column:1/-1;min-height:140px!important;padding-top:50px!important}
 .tempo-appearance .practice-screen>[aria-label="Включено детское оформление"]{display:none!important}
 .tempo-appearance .vocabulary-study:not([data-lesson-surface]){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
 .tempo-appearance .vocabulary-study:not([data-lesson-surface])>:is(.tempo-kicker,h2,p:first-of-type,nav[aria-label="Блоки уроков"]){display:none}

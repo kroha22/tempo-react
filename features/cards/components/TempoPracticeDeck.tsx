@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { TempoPracticeDeck as PracticeDeck } from "../data/tempo-decks";
 import { DeckCardFrame } from "./DeckCardFrame";
 
-export function TempoPracticeDeck({deck,onBack}:{deck:PracticeDeck;onBack:()=>void}){return <WordLearningRoute sources={[`deck:${deck.id}`]} onBack={onBack}/>;}
+export function TempoPracticeDeck({deck,onBack}:{deck:PracticeDeck;onBack:()=>void}){return <WordLearningRoute sources={[`deck:${deck.id}`]} cardsOnly deckTitle={deck.title} onBack={onBack}/>;}
 export function LegacyTempoPracticeDeck({ deck, onBack }: { deck: PracticeDeck; onBack: () => void }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);

@@ -14,7 +14,7 @@ const confidenceOptions: Array<{ value: Confidence; label: string }> = [
   { value: "easy", label: "Легко" },
 ];
 
-export function SchoolInstructionsDeck({onBack}:{onBack:()=>void}){return <WordLearningRoute sources={["collection:pairs-school-instructions"]} onBack={onBack}/>;}
+export function SchoolInstructionsDeck({onBack}:{onBack:()=>void}){return <WordLearningRoute sources={["collection:pairs-school-instructions"]} cardsOnly deckTitle="Инструкции на уроке" onBack={onBack}/>;}
 export function LegacySchoolInstructionsDeck({ onBack }: { onBack: () => void }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);

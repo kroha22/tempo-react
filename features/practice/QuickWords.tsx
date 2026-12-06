@@ -1,4 +1,5 @@
 "use client";
+import {DeckCardSequence} from "../cards/components/DeckStudyCard";
 import {CompactIcon} from "../../shared/ui/CompactIcon";
 import {PhraseContinuationLinks} from "./PhraseContinuationLinks";
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -58,7 +59,7 @@ type Mode = "memory" | "sorting" | "builder" | "sequence" | "pairs" | "writing" 
 const modeTitles:Record<Mode,string>={memory:"Мемори",sorting:"Сортировка еды",builder:"Собери слово",sequence:"По порядку",pairs:"Пары",letters:"Вставь букву",listening:"Послушай и выбери",writing:"Написать",search:"Поиск слов",placement:"Расставить",dictation:"Рисовать"};
 const modeIcons:Record<Mode,string>={memory:"▦",sorting:"▤",builder:"▧",sequence:"①",pairs:"↔",letters:"А_",listening:"♫",writing:"✎",search:"⌕",placement:"▦",dictation:"⌁"};
 const packSymbols:Record<string,string>={hello:"👋",polite:"🤝","adult-everyday":"🏡","adult-small-talk":"💬","adult-shopping":"🛍️","adult-plans":"🗓️",backpack:"🎒",instructions:"📖",requests:"🙋","child-classroom":"🙋","child-friends":"🤝","child-games":"🎲","browse:essentials":"⭐"};
-export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicId,resumeInitial=false,lessonPractice }: {lessonPractice?:LessonWordPractice; child?: boolean; onBack: () => void;sourceIds?:readonly string[];initialSetId?:string;topicId?:string;resumeInitial?:boolean }) {
+export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicId,resumeInitial=false,lessonPractice,cardsOnly=false,deckTitle }: {cardsOnly?:boolean;deckTitle?:string;lessonPractice?:LessonWordPractice; child?: boolean; onBack: () => void;sourceIds?:readonly string[];initialSetId?:string;topicId?:string;resumeInitial?:boolean }) {
   const screen = useRef<HTMLDialogElement>(null);
   const visible=useContext(LearningViewVisible);
   const parentHref=useContext(LearningViewHref);
@@ -82,13 +83,14 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const selectedTopic=isChild?undefined:navigationTopic(topicId);
   const sets=useMemo(()=>{const available=sourceIds?library.filter(set=>sourceIds.some(id=>set.id===id||set.aliases.includes(id))):wordBrowseSets(isChild);return selectedTopic?available.filter(set=>topicForWordSet(set)?.id===selectedTopic.id):available;},[library,sourceIds,isChild,selectedTopic]);
   const initialSource=library.find(set=>set.id===initialSetId)??legacyWordBrowseSet(initialSetId??"",isChild);
-  const initialPack=sets.find(set=>set.id===initialSetId)??initialSource;
   const savedSessions=mergeWordSessions(learner?.learning.wordSessions,learner?.learning.wordSession?[learner.learning.wordSession]:[]);
+  const deckSaved=cardsOnly?savedSessions.find(session=>sets.some(set=>set.id===session.setId||set.aliases.includes(session.setId))):undefined;
+  const initialPack=sets.find(set=>set.id===initialSetId)??initialSource??(cardsOnly?(sets.find(set=>set.id===deckSaved?.setId||set.aliases.includes(deckSaved?.setId??""))??sets[0]):undefined);
   const initialSaved=initialPack?savedSessions.find(session=>session.setId===initialPack.id||initialPack.aliases.includes(session.setId)):undefined;
   void resumeInitial;
   const initialPosition=initialSaved&&initialPack?displayWordPosition(initialPack,initialSaved,initialSaved.displayVersion===2?initialPack:initialSource):{index:0,viewed:[] as string[]};
   const initialIndex=initialPosition.index;
-  const [selected, setSelected] = useState<string | null>(initialSetId??(sourceIds&&sets.length===1?sets[0].id:null));
+  const [selected, setSelected] = useState<string | null>(initialSetId??(cardsOnly?initialPack?.id??null:sourceIds&&sets.length===1?sets[0].id:null));
   const [filter,setFilter]=useState<"all"|QuickSetKind>("all");
   const [search,setSearch]=useState("");
   const [searchOpen,setSearchOpen]=useState(false);
@@ -174,6 +176,17 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const resumeSet=selectedTopic&&resumeCandidate&&topicForWordSet(resumeCandidate)?.id!==selectedTopic.id?undefined:resumeCandidate;
   const visibleSets=sets.filter(item=>(filter==="all"||item.kind===filter)&&wordSetMatchesSearch(item,search));
   const renderPack=(item:WordLearningSet,index:number)=><button type="button" className={styles.pack} data-tone={index % 5} data-word-set-id={item.id} aria-label={`${item.pt} ${item.title} ${item.words.length} карточек`} key={item.id} onClick={() => choose(item)}><strong lang="pt-PT">{item.pt}</strong>{item.title!==item.pt&&<span>{item.title}</span>}<small>{item.words.length} карточек</small><span className={styles.packArt} aria-hidden="true">{learningCoverSource(item.id,item.aliases)?<LearningCoverArt id={item.id} aliases={item.aliases}/>:item.words.find(word=>word.illustration)?.illustration?<VocabularyIllustration illustration={item.words.find(word=>word.illustration)!.illustration!}/>:<span>{packSymbols[item.id]??(item.kind==="verbs"?"⚡":item.kind==="phrases"?"💬":"📚")}</span>}</span></button>;
+  if(cardsOnly){
+    // One visible deck; the original source sets still own identities and continuation.
+    const entries=sets.flatMap(set=>set.words.map((word,index)=>({word,set,index})));
+    const offset=entries.findIndex(entry=>entry.set.id===initialPack?.id&&entry.index===initialPosition.index);
+    const viewed=[...new Set([...initialPosition.viewed,...savedSessions.filter(session=>sets.some(set=>set.id===session.setId||set.aliases.includes(session.setId))).flatMap(session=>session.viewed)])];
+    return <dialog ref={screen} className={styles.screen} data-focused-words="true" aria-label="Колода карточек" onCancel={event=>{event.preventDefault();onBack();}}><section className={styles.root} data-card-deck>
+      <header className={styles.header}><LearningBackButton label="К выбору колоды" onClick={onBack}/><h1 ref={heading} tabIndex={-1}>{deckTitle??"Карточки"}</h1></header>
+      {learner?.savingError&&<p role="alert">Не удалось сохранить продолжение. Оставь колоду открытой.</p>}
+      {entries.length?<DeckCardSequence words={entries.map(entry=>entry.word)} initialSession={{index:Math.max(0,offset),viewed}} onSessionChange={(index,viewed)=>{const entry=entries[index],prior=savedSessions.find(session=>session.setId===entry.set.id);setSelected(entry.set.id);setCardSession({index:entry.index,viewed:viewed.filter(id=>entry.set.words.some(word=>word.id===id))});remember({stage:"cards",index:entry.index,viewed:viewed.filter(id=>entry.set.words.some(word=>word.id===id)),mode:prior?.mode??"pairs",mistakeIds:prior?.mistakeIds??[],practiceIds:prior?.practiceIds,completedKind:prior?.completedKind??"cards"},entry.set.id);}} renderRating={word=><TopicWordRating fourGrades word={word} set={entries.find(entry=>entry.word.id===word.id)!.set}/>} renderDetails={word=>wordCardMeaningChoices(word.id).length>0?<SaveWordSet set={{...entries.find(entry=>entry.word.id===word.id)!.set,words:[word]}}/>:null}/>:<p role="status">Карточки этой колоды недоступны для выбранного профиля.</p>}
+    </section></dialog>;
+  }
   if(paperOpen&&!isChild){
     const close=()=>{restoreCatalog.current={top:catalogPositions.current[collection?.id??"root"]??0};setPaperOpen(false);};
     const paperSets=pack&&!sets.some(set=>set.id===pack.id)?[pack,...sets]:sets;

@@ -9,8 +9,8 @@ export function WordLearningEntry({sources,label="Учить слова"}:{sourc
   const [open,setOpen]=useState(false);
   return <><button type="button" onClick={()=>setOpen(true)}>{label}</button>{open&&<QuickWords sourceIds={sources} onBack={()=>setOpen(false)}/>}</>;
 }
-export function WordLearningRoute({sources,onBack}:{sources?:readonly string[];onBack?:()=>void}){
+export function WordLearningRoute({sources,onBack,cardsOnly=false,deckTitle}:{sources?:readonly string[];onBack?:()=>void;cardsOnly?:boolean;deckTitle?:string}){
   const navigate=useContext(RelatedLearningNavigation);
   const returnToSource=useContext(WordLearningReturn);
-  return <QuickWords sourceIds={sources} onBack={onBack??returnToSource??(()=>{if(navigate)navigate("/learning/plan");else window.location.assign("/learning/plan");})}/>;
+  return <QuickWords sourceIds={sources} cardsOnly={cardsOnly} deckTitle={deckTitle} onBack={onBack??returnToSource??(()=>{if(navigate)navigate("/learning/plan");else window.location.assign("/learning/plan");})}/>;
 }
