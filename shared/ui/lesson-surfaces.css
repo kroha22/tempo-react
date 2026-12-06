@@ -1,4 +1,15 @@
 /* Visual density only: no answer, result, identity or persistence rules. */
+.tempo-appearance .phrase-review{padding:10px;border-radius:16px;border:1px solid #8ccfca40;background:linear-gradient(135deg,#29565e55,#26384980);font-size:14px}
+.tempo-appearance .phrase-review>p:first-child{font-size:12px;line-height:1.4;margin:0 0 8px}
+.tempo-appearance .phrase-review .phrase-chain-stage{display:flex;align-items:center;gap:6px}.tempo-appearance .phrase-review .phrase-chain-stage svg{width:16px;height:16px;flex:none}
+.tempo-appearance .phrase-review form>button[type=submit]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tempo-appearance .house-activity{padding:12px!important;border-radius:18px!important;box-sizing:border-box}
+.tempo-appearance .house-heading{gap:8px;margin-bottom:8px}.tempo-appearance .house-heading h1{display:flex;align-items:center;gap:7px;font-size:21px!important;line-height:1.25;margin:5px 0}.tempo-appearance .house-heading h1 svg{width:21px;height:21px;flex:none;color:#9be0d5}
+.tempo-appearance .house-heading>.tempo-kicker{font-size:10px}.tempo-appearance .house-status{margin:6px 0;font-size:13px;line-height:1.4}
+.tempo-appearance .house-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}.tempo-appearance .house-tools button{min-height:44px;padding:7px 10px;border-radius:12px;font-size:13px}
+.tempo-appearance .house-words{gap:6px}.tempo-appearance .house-word{min-height:44px;padding:8px;font-size:14px;box-sizing:border-box}
+.tempo-appearance .house-toggle{min-height:44px;display:flex;align-items:center;gap:7px;margin:0;font-size:12px}
+.tempo-appearance .house-odd>p{margin:8px 0;font-size:14px;line-height:1.4}.tempo-appearance .house-odd .house-heading>span{padding:5px 8px;border:1px solid #9ed5de35;border-radius:10px;background:#34756c35;font-size:12px}
 .tempo-appearance [data-lesson-surface]{padding:10px!important;max-width:760px;margin-inline:auto;box-sizing:border-box;overflow-wrap:anywhere}
 .tempo-appearance [data-lesson-surface] h1{display:flex;align-items:flex-start;gap:8px;font-size:21px!important;line-height:1.2;margin:6px 0 10px!important}
 .tempo-appearance [data-lesson-surface] h1>svg{flex:none;width:22px;height:22px;margin-top:1px;color:#8ee4d2}

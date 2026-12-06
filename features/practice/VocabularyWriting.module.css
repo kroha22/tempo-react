@@ -17,3 +17,8 @@
 .letters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .letters button { min-width: 0; padding: 4px; font-size: 20px; line-height: 1; border: 1px solid #9cbbaa; border-radius: 8px; color: #245944; background: #ffffffb8; }
 .panel :focus-visible { outline: 3px solid #146a96; outline-offset: 3px; }
+.panel{margin:8px auto;padding:12px;border-radius:18px;box-sizing:border-box}
+.panel.compact h2,.panel h2{font-size:22px;line-height:1.25;margin:6px 0 10px}
+.panel header{gap:6px;font-size:12px}.panel form{gap:7px}.actions{gap:6px}.actions button{padding:7px 10px;font-size:13px;border-radius:12px}
+.feedback:empty{min-height:0}.panel input{border-width:1px;min-height:44px;font-size:18px}
+.compact .letters button{background:#315c6b70;border-color:#8acbc850;border-radius:10px}

@@ -1,6 +1,7 @@
 "use client";
 
 import {ActivityCompletion} from "./ActivityCompletion";
+import {CompactIcon} from "../../shared/ui/CompactIcon";
 import {wordActivityId} from "./learning-rewards";
 import { useEffect, useId, useRef, useState } from "react";
 import { checkVocabularyAnswer, type VocabularyWord, type VocabularySet } from "../content/vocabulary-model";
@@ -46,7 +47,7 @@ function OddRound({ task, number, total, alwaysHints, setAlwaysHints, onNext, wo
   const knownPlace = revealed || russianCorrect || (checked && result === "ru");
   function translate(id: string) { setHint(hint === id ? null : id); setHelped(true); }
   return <div onClick={event => { if (!(event.target as HTMLElement).closest(".house-odd-word")) setHint(null); }} onKeyDown={event => { if (event.key === "Escape") { setHint(null); setHelp(false); } }}>
-    <div className="house-heading"><h1>{mode === "odd" ? "Найди лишнее" : "Что общего?"}</h1><span>{number} из {total}</span></div>
+    <div className="house-heading"><h1><CompactIcon name="words"/>{mode === "odd" ? "Найди лишнее" : "Что общего?"}</h1><span>{number} из {total}</span></div>
     <p className="house-odd-instruction">{mode === "odd" ? "Нажми на лишнее слово. Удерживай слово, чтобы увидеть перевод." : "Что объединяет эти слова? Нажми на слово, чтобы увидеть перевод."}</p>
     <div className="house-odd-words">{task.words.filter(id => mode === "odd" || id !== task.odd).map(id => <OddWord key={id} id={id} word={practiceWord(id)} selected={odd === id} showInfo={alwaysHints || (checked && !oddCorrect && odd === id)} hint={hint === id} onSelect={() => { if (mode === "common") { translate(id); return; } const next = odd === id ? null : id; setOdd(next); setChecked(false); setHint(null); }} onHint={() => translate(id)} />)}</div>
     <label className="house-toggle"><input type="checkbox" role="switch" checked={alwaysHints} onChange={event => { setAlwaysHints(event.target.checked); setHint(null); }} />Всегда показывать кнопки перевода ⓘ</label>
@@ -73,7 +74,7 @@ export function OddWordExercise({ words, sets, mode = "odd" }: { words: readonly
   const places = [...new Set(eligible.map(set => set.oddOneOut!.answerWordId))];
   const finished = rounds.length > 0 && index === rounds.length;
   return <section className="house-activity house-odd" ref={top}>
-    {!rounds.length ? <><div className="house-heading"><h1>{mode === "odd" ? "Найди лишнее" : "Что общего?"}</h1></div><p>{mode === "odd" ? "Четыре слова относятся к одной группе, а одно — лишнее. Найди его и назови общую группу." : "Посмотри на четыре слова и назови, что их объединяет."} Можно отвечать по-русски, смотреть переводы и подсказки.</p><button type="button" className="house-primary" onClick={() => setRounds(generateOddTasks(eligible, Math.random))}>Начать · {eligible.length}</button></>
+    {!rounds.length ? <><div className="house-heading"><h1><CompactIcon name="words"/>{mode === "odd" ? "Найди лишнее" : "Что общего?"}</h1></div><p>{mode === "odd" ? "Четыре слова относятся к одной группе, а одно — лишнее. Найди его и назови общую группу." : "Посмотри на четыре слова и назови, что их объединяет."} Можно отвечать по-русски, смотреть переводы и подсказки.</p><button type="button" className="house-primary" onClick={() => setRounds(generateOddTasks(eligible, Math.random))}>Начать · {eligible.length}</button></>
     : finished ? <ActivityCompletion id={wordActivityId(mode,eligible.map(set=>set.id))} title={mode==="odd"?"Найди лишнее":"Что общего?"} group="Слова и игры" correct={rounds.length-helpedIds.length} total={rounds.length}><div className="house-feedback"><h1>Готово! Muito bem!</h1><p>Можно повторить с подсказками или попробовать новые сочетания.</p>{helpedIds.length > 0 && <button type="button" className="house-primary" onClick={() => { setRounds(rounds.filter(task => helpedIds.includes(task.id))); setIndex(0); setHelpedIds([]); }}>Повторить то, где нужна была помощь</button>}<button type="button" onClick={() => { setRounds(generateOddTasks(eligible, Math.random)); setIndex(0); setHelpedIds([]); }}>Новые задания</button></div></ActivityCompletion>
     : <OddRound key={rounds[index].id} task={rounds[index]} words={words} places={places} mode={mode} number={index + 1} total={rounds.length} alwaysHints={alwaysHints} setAlwaysHints={setAlwaysHints} onNext={helped => { if (helped) setHelpedIds(previous => [...previous, rounds[index].id]); setIndex(index + 1); top.current?.scrollIntoView({ block: "start" }); }} />}
   </section>;

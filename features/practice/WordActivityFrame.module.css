@@ -5,3 +5,13 @@
 .helpArea{--mascot-size:clamp(120px,18dvh,190px);position:relative;margin-top:auto;min-height:calc(var(--mascot-size) + 16px);padding-top:16px}.helpArea .helper{--mascot-size:inherit;margin-top:0;padding-top:0}.helpToggle{position:absolute;right:0;bottom:0;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid #d5c7ff40;background:#45446cbb;color:#fff;font:inherit;font-weight:700;font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(12px)}.helpToggle[aria-expanded=true]{width:44px;height:44px;right:0;top:0;bottom:auto;font-size:20px}.helpToggle[aria-expanded=true]+.helper .bubble{margin-right:28px}@media(max-width:420px){.helpArea{--mascot-size:clamp(120px,17dvh,160px)}}
 
 .stage.stage :global(button[aria-label="Показать ответ"]){background:radial-gradient(ellipse at 10% 0,#b5b7ff42,transparent 65%),linear-gradient(145deg,#7570b458,#47437c80);border:1px solid #d3cfff40;box-shadow:inset 0 1px #ffffff60;backdrop-filter:blur(12px)}
+.preview{min-height:0;gap:6px}
+.activityLabel{display:flex;align-items:center;gap:6px;color:#b8eadf;font-size:12px;font-weight:800;margin:0 2px 8px}.activityLabel svg{width:16px;height:16px}
+.preview .stage{padding:10px 8px;border-radius:20px;background:radial-gradient(ellipse at 0 0,#4caaa32e,transparent 70%),linear-gradient(150deg,#2c4b6275,#242946b0)}
+.stage h2{font-size:19px;margin-bottom:8px}
+.helpArea:has(.helpToggle[aria-expanded=false]){min-height:44px;padding-top:0;margin-top:2px}
+.helper{--mascot-size:100px!important;align-items:center;padding-top:0}.bubble{margin-top:0;padding:10px 12px;border-radius:16px}.helper p{font-size:12px;line-height:1.35}.helpArea .helper{--mascot-size:100px}
+.preview .stage :global(.vocabulary-card-carousel){grid-template-columns:44px minmax(0,1fr) 44px;gap:4px}
+.preview .stage :global(.vocabulary-page-arrow){width:44px;min-width:44px;border-radius:13px}
+.preview .stage :global(.vocabulary-flashcard){padding-top:12px!important}
+.preview .stage :global(.vocabulary-card-glass){border-radius:20px}
