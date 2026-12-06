@@ -49,7 +49,7 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
       <div className={styles.materialHeading}><CatalogThumbnail id={source.sourceId==="U01"?"foundation:identity":art}/><div>{position&&<span className={styles.lessonNumber}>Занятие {position}</span>}<strong>{source.title}</strong></div></div>
       <small>{source.availability==="planned"?"Объяснение и задания готовятся · слова доступны":result?.reason==="legacy-route-practice"?"Короткая практика пройдена":result?labels[result.state]:"Материал доступен"}{result?.previouslyDemonstrated?" · проверка ранее пройдена":""}</small>
       <nav className={styles.links} aria-label={`Материалы: ${source.title}`}>
-        {source.explanationHref&&<LegacyLessonLink className={`${styles.action} ${styles.explanationAction}`} href={source.explanationHref}><CompactIcon name="book"/>Разобраться →</LegacyLessonLink>}
+        {source.explanationHref&&<LegacyLessonLink className={`${styles.action} ${styles.explanationAction}`} href={source.explanationHref}><CompactIcon name="book"/>Разбор →</LegacyLessonLink>}
         {source.href&&<LegacyLessonLink className={`${styles.action} ${styles.lessonAction}`} href={source.href}>{source.kind==="topic"?"Урок →":required?"Занятие →":"Практика →"}</LegacyLessonLink>}
         {source.wordsHref&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={source.wordsHref}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
         {source.kind==="word-set"&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={wordHref(source.sourceId)}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
