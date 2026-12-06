@@ -95,7 +95,7 @@ function Review({minimal=false}:{minimal?:boolean}){
   const art=(row:PersonalWord)=><span className={styles.wordArt} aria-hidden="true">{illustrations.has(row.wordId)?<VocabularyIllustration illustration={illustrations.get(row.wordId)!}/>:<CompactIcon name={row.owner==="legacy"?"book":"words"}/>}</span>;
   let rows=[...stored];
   const addExisting=(seed:PersonalWordSeed)=>{const id=`${seed.owner}:${seed.targetId}`;if(!rows.some(row=>row.id===id))rows.push(enrollPersonalWord([],seed,"existing","existing",0)[0]);};
-  for(const progress of legacy.data??[]){const card=verbCards.find(card=>card.id===progress.cardId);if(card)addExisting({wordId:card.id,owner:"legacy",targetId:card.id,front:card.pt,back:card.ru});}
+  for(const progress of minimal?[]:legacy.data??[]){const card=verbCards.find(card=>card.id===progress.cardId);if(card)addExisting({wordId:card.id,owner:"legacy",targetId:card.id,front:card.pt,back:card.ru});}
   for(const row of study.data?.cards??[]){const card=studyReviewCardById.get(row.studyItemId);if(card)addExisting({wordId:row.studyItemId,owner:"study",targetId:row.studyItemId,front:card.front,back:card.back});}
   rows=projectPersonalWords(rows).map(row=>{
     const identity=personalWordIdentity(row),card=identity.startsWith("study:")?studyReviewCardById.get(identity.slice("study:".length)):undefined;
