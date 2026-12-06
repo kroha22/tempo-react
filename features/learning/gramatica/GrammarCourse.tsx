@@ -17,6 +17,7 @@ import {pastGrammarUnits,grammarExplanationHref} from "./past-units";
 import {futureGrammarUnits} from "./future-units";
 import {GrammarDescription} from "./GrammarDescription";
 import {CompactIcon} from "../../../shared/ui/CompactIcon";
+import {LearningResultHeading,LearningResultStats} from "../../../shared/ui/LearningResult";
 import {SavedStudyItemLibrary} from "../../cards/saved-items/SavedStudyItemLibrary";
 import {GeneralPlan} from "../plan/GeneralPlan";
 import {useProfileLearning} from "../../practice/profile-learning";
@@ -89,9 +90,9 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
       {checked && <Button onClick={() => { setAnswer(""); session.next(); }} disabled={busy || !!error}>{view.snapshot.phase === "exit" && view.snapshot.index === grammarTasks(lesson,"exit").length-1 ? "Посмотреть итог" : "Дальше"}</Button>}
       {view.snapshot.phase !== "diagnostic" && lesson.vocabulary.length > 0 && <details><summary>Словарь урока</summary><dl>{lesson.vocabulary.map((v) => <div key={v.slug}><dt lang="pt-PT">{v.pt}</dt><dd>{v.ru}</dd></div>)}</dl></details>}
     </article>}
-    {view.status === "summary" && <article className={styles.card}>
-      <h2>{view.demonstrated ? "Получилось!" : "Проверка завершена — есть что повторить"}</h2>
-      {!lesson.checkpoint&&view.snapshot && <p>Самостоятельная проверка: {grammarExitResult(lesson, view.snapshot.answers).correct} из 5.</p>}
+    {view.status === "summary" && <article data-learning-result className={styles.card}>
+      <LearningResultHeading>{view.demonstrated ? "Получилось!" : "Проверка завершена — есть что повторить"}</LearningResultHeading>
+      {!lesson.checkpoint&&view.snapshot && <LearningResultStats items={[{label:"Самостоятельная проверка",value:`${grammarExitResult(lesson, view.snapshot.answers).correct} из 5`}]}/>}
       <p>{lesson.checkpoint?"Результат по каждому навыку: два верных ответа, включая ввод, подтверждают его в этой проверке. Это не означает устойчивого освоения.":view.demonstrated ? lesson.canDo : "Нужно не менее 4 из 5 и верное ключевое задание. Повторите правило и попробуйте новую попытку."}</p>
       {lesson.checkpoint&&view.snapshot&&<ul className={styles.list}>{mixedReviewSkills.map(skill=>{
         const tasks=lesson.tasks.filter(task=>task.target===`grammar:ga1:${skill.slug}`);
@@ -99,8 +100,8 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
         return <li key={skill.slug}><h3>U{String(skill.unit).padStart(2,"0")} · {skill.title}</h3><p>{correct}/2 · {correct===2?"Получилось в этой проверке":"Стоит повторить"}</p><LegacyLessonLink href={`/learning/practice?lesson=${skill.foundation}`}>Открыть объяснение →</LegacyLessonLink><LegacyLessonLink href={`/learning/gramatica-ativa/${skill.slug}`}>Потренировать навык →</LegacyLessonLink></li>;
       })}</ul>}
       <p>{practiceOnly ? "Это результат текущей тренировки." : "Результат сохранён. Завершение урока не означает устойчивого освоения — вернитесь к теме после перерыва."}</p>
-      {exitMistakes.length > 0 && <ul>{exitMistakes.map((t) => <li key={t.id}><b>{t.prompt}</b><p>{t.explanation}</p><span lang="pt-PT">{t.answers[0]}</span></li>)}</ul>}
-      {!practiceOnly && lesson.vocabulary.length > 0 && <><h3>Сохранить выражения в карточки</h3><div className={styles.cards}>{lesson.vocabulary.map((v) => { const id = `study:chunk:ga1:${v.slug}`; const saved = session.savedIds.includes(id); return <Button key={id} variant="secondary" disabled={busy || saved || !!error} onClick={() => session.saveCard(id)}><span lang="pt-PT">{v.pt}</span> · {saved ? "Сохранено ✓" : "+ В карточки"}</Button>; })}</div></>}
+      {exitMistakes.length > 0 && <details className="lesson-support"><summary>Что повторить · {exitMistakes.length}</summary><ul>{exitMistakes.map((t) => <li key={t.id}><b>{t.prompt}</b><p>{t.explanation}</p><span lang="pt-PT">{t.answers[0]}</span></li>)}</ul></details>}
+      {!practiceOnly && lesson.vocabulary.length > 0 && <details className="lesson-support"><summary>Выражения в карточки</summary><div className={styles.cards}>{lesson.vocabulary.map((v) => { const id = `study:chunk:ga1:${v.slug}`; const saved = session.savedIds.includes(id); return <Button key={id} variant="secondary" disabled={busy || saved || !!error} onClick={() => session.saveCard(id)}><span lang="pt-PT">{v.pt}</span> · {saved ? "Сохранено ✓" : "+ В карточки"}</Button>; })}</div></details>}
       <Button variant="secondary" onClick={() => { setAnswer(""); session.restart(); }} disabled={busy || !!error}>Повторить урок</Button>
       {learner&&!learner.profile.child?<LegacyLessonLink className={styles.next} href="/learning/plan">Продолжить общий план →</LegacyLessonLink>:nextLesson&&<LegacyLessonLink className={styles.next} href={`/learning/gramatica-ativa/${nextLesson.slug}`}>Урок {nextLesson.unit}: {nextLesson.title} →</LegacyLessonLink>}
     </article>}

@@ -1,4 +1,5 @@
 "use client";
+import {CompactIcon} from "../../shared/ui/CompactIcon";
 import {PhraseContinuationLinks} from "./PhraseContinuationLinks";
 import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {LearningViewVisible,LearningViewHref} from "./LearningViewVisibility";
@@ -159,7 +160,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   function repeat(ids?:string[]){setPracticeIds(ids);setMistakeIds([]);setCardSession({index:roundStart,viewed:[]});setRun(value=>value+1);setStage("cards");remember({stage:"cards",index:roundStart,viewed:[],mistakeIds:[],practiceIds:ids});}
   function nextRound(){const index=roundEnd;setPracticeIds(undefined);setMistakeIds([]);setRound(value=>value+1);setCardSession({index,viewed:[]});setRun(value=>value+1);setStage("choice");remember({stage:"choice",index,viewed:[],mistakeIds:[],practiceIds:undefined});}
   const difficult=roundWords.filter(word=>mistakeIds.includes(word.id)||personal.rows.some(row=>row.wordId===word.id&&row.needsPractice));
-  const summary=<section className={styles.roundSummary} aria-label="Итог занятия"><h2 tabIndex={-1}>{completedKind==="cards"?"Карточки просмотрены":"Раунд завершён"}</h2><p>{roundWords.length} слов · {difficult.length?`Трудных: ${difficult.length}`:"Можно двигаться дальше"}</p>{difficult.length>0&&<button type="button" onClick={()=>repeat(difficult.map(word=>word.id))}>Повторить трудные · {difficult.length}</button>}{hasNextRound&&<button type="button" onClick={nextRound}>Следующие слова →</button>}<button type="button" onClick={()=>phase("choice")}>Выбрать активность</button><button type="button" onClick={()=>repeat()}>Повторить карточки</button><button type="button" onClick={()=>{saveCatalogPosition();setReview(true);}}>Моя колода</button></section>;
+  const summary=<section data-learning-result className={styles.roundSummary} aria-label="Итог занятия"><h2 className="learning-result-heading" tabIndex={-1}><span aria-hidden="true"><CompactIcon name="award"/></span>{completedKind==="cards"?"Карточки просмотрены":"Раунд завершён"}</h2><p>{roundWords.length} слов · {difficult.length?`Трудных: ${difficult.length}`:"Можно двигаться дальше"}</p>{difficult.length>0&&<button type="button" onClick={()=>repeat(difficult.map(word=>word.id))}>Повторить трудные · {difficult.length}</button>}{hasNextRound&&<button type="button" onClick={nextRound}>Следующие слова →</button>}<button type="button" onClick={()=>phase("choice")}>Выбрать активность</button><button type="button" onClick={()=>repeat()}>Повторить карточки</button><button type="button" onClick={()=>{saveCatalogPosition();setReview(true);}}>Моя колода</button></section>;
   function back() {
     if(review){restoreCatalog.current={top:catalogPositions.current[collection?.id??"root"]??0};setReview(false);}
     else if(pack&&stage!=="choice")phase("choice");

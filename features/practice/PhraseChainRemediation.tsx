@@ -8,6 +8,7 @@ import {LearningViewVisible} from "./LearningViewVisibility";
 import {PhraseChainStimulus} from "./PhraseChainStimulus";
 import {PhraseAnswerOptions} from "./PhraseAnswerOptions";
 import {CompactIcon} from "../../shared/ui/CompactIcon";
+import {LearningResultHeading,LearningResultStats} from "../../shared/ui/LearningResult";
 
 /** A separate saved practice. Original current/best and card schedules are read-only. */
 export function PhraseChainRemediation({chain,run:source,autoOpen=false,blocked:outerBlocked=false,onBlockedChange}:{chain:PhraseChainDefinition;run?:PhraseRun;autoOpen?:boolean;blocked?:boolean;onBlockedChange?:(blocked:boolean)=>void}){
@@ -30,7 +31,7 @@ export function PhraseChainRemediation({chain,run:source,autoOpen=false,blocked:
  const row=run.rows[run.index],step=chain.steps[run.indices[run.index]],unheard=step.stimulus?.kind==="audio"&&!row.done&&heard!==`${run.id}:${run.index}`&&!row.help.length,counts=phraseReviewCounts(run);
  return <section className="workshop-stimulus phrase-review" aria-label="Повтор слабых мест">
   <details className="review-note"><summary>О сохранении повтора</summary><p>Отдельный повтор: полный проход и карточки не меняются. {learner?"Ввод, помощь и шаг сохраняются в этом профиле.":"Пробный повтор без постоянного сохранения."}</p></details>
-  {run.phase==="summary"?<><p role="status">Слабые места повторены.</p><ul><li>С первой попытки без открытой помощи: {counts.independent} / {counts.total}</li><li>С открытой помощью: {counts.helped}</li><li>Исправлено после ошибки: {counts.corrected}</li></ul>{!!indices.length&&<button type="button" disabled={blocked} onClick={start}>Начать новый повтор слабых мест</button>}</>:<>
+  {run.phase==="summary"?<div data-learning-result><LearningResultHeading>Слабые места повторены.</LearningResultHeading><LearningResultStats items={[{label:"С первой попытки без открытой помощи",value:`${counts.independent} / ${counts.total}`},{label:"С открытой помощью",value:counts.helped},{label:"Исправлено после ошибки",value:counts.corrected}]}/>{!!indices.length&&<button type="button" disabled={blocked} onClick={start}>Начать новый повтор слабых мест</button>}</div>:<>
    <p className="phrase-chain-stage"><CompactIcon name="words"/>{run.index+1} / {run.indices.length} · задание {run.indices[run.index]+1} исходной цепочки</p>
    {step.dialogue&&<div aria-label="Контекст диалога для повтора"><p>{chain.dialogue?.scenes.find(scene=>scene.id===step.dialogue?.sceneId)?.context}</p><p>Твоя роль: {step.dialogue.speaker}</p>{step.dialogue.before?.map((line,i)=><p key={i}><strong>{line.speaker}: </strong><span lang="pt-PT">{line.pt}</span></p>)}</div>}
    <PhraseChainStimulus step={step} row={row} blocked={blocked||!visible} onSupport={()=>act({type:"help",help:"source"})} onHeard={()=>setHeard(`${run.id}:${run.index}`)}/>

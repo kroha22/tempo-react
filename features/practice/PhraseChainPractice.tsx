@@ -16,6 +16,7 @@ import {WorkshopPathLinks} from "./WorkshopPathLinks";
 import {phraseAvailability} from "./phrase-continuation";
 import {PhraseAnswerOptions} from "./PhraseAnswerOptions";
 import {CompactIcon} from "../../shared/ui/CompactIcon";
+import {LearningResultHeading,LearningResultStats} from "../../shared/ui/LearningResult";
 
 export function PhraseChainPractice({chain,onBack,reviewRequested=false}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested?:boolean}){return <EnsureQueryScope><Chain key={`${chain.id}:${reviewRequested}`} chain={chain} onBack={onBack} reviewRequested={reviewRequested}/></EnsureQueryScope>;}
 function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested:boolean}){
@@ -74,9 +75,9 @@ function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBac
       <small>Считается первая проверка без подсказок внутри этой цепочки. Правильный ответ после ошибки учитывается отдельно.</small>
       {chain.support.map(link=><p key={link.href}><LegacyLessonLink href={link.href} onFollow={()=>act({type:"help",help:"source"})}>{link.active}</LegacyLessonLink></p>)}
     </>}
-    {run?.phase==="summary"&&<div aria-label="Результат цепочки" className="phrase-chain-summary"><h2>{chain.summaryTitle??"Цепочка завершена"}</h2><Counts run={run} chain={chain}/><PhraseChainDialogue chain={chain} run={run}/>
+    {run?.phase==="summary"&&<div data-learning-result aria-label="Результат цепочки" className="phrase-chain-summary"><LearningResultHeading>{chain.summaryTitle??"Цепочка завершена"}</LearningResultHeading><Counts run={run} chain={chain}/><details className="lesson-support"><summary>Подробности и материалы</summary><PhraseChainDialogue chain={chain} run={run}/>
       {saved?.best&&<details><summary>Лучший полный проход</summary><Counts run={saved.best} chain={chain}/></details>}
-      {chain.shortRepeat&&<p>Цель занятия: {chain.canDo}</p>}<p>Это результат этой цепочки. Он не завершает другие уроки и не меняет повторение карточек.</p><WorkshopPathLinks chain={chain} summary blocked={blocked}/>{vocabulary}
+      {chain.shortRepeat&&<p>Цель занятия: {chain.canDo}</p>}<p>Это результат этой цепочки. Он не завершает другие уроки и не меняет повторение карточек.</p>{vocabulary}</details><WorkshopPathLinks chain={chain} summary blocked={blocked}/>
       {chain.shortRepeat&&<p><LegacyLessonLink href={chain.shortRepeat.href} onFollow={()=>!blocked}>{chain.shortRepeat.label} →</LegacyLessonLink></p>}
       <PhraseChainRemediation key={run.id} chain={chain} run={run} blocked={baseBlocked} onBlockedChange={setReviewBlocked}/><button type="button" disabled={blocked||!unlocked} onClick={start}>Повторить цепочку</button></div>}
     {unsaved&&<p role="alert">Попытка ещё не сохранена. Поле и шаг сохранены на экране. <button type="button" onClick={()=>save(unsaved)}>Сохранить попытку ещё раз</button></p>}
@@ -88,5 +89,12 @@ function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBac
 function Counts({run,chain}:{run:PhraseRun;chain:PhraseChainDefinition}){
   const counts=phraseCounts(run,chain),total=(mode:string)=>chain.steps.filter(step=>step.mode===mode&&!step.task.options).length;
   const choices=run.rows.filter((_,i)=>chain.steps[i].task.options&&chain.steps[i].mode!=="guided");
-  return <ul><li>С опорой: {counts.guided} / {chain.steps.filter(step=>step.mode==="guided").length}</li>{choices.length>0&&<li>Выбор с первой попытки без открытой помощи: {choices.filter(row=>row.done&&!row.wrong&&!row.help.length).length} / {choices.length}</li>}<li>{choices.length?"Письменные вариации с первой попытки без подсказок:":"Вариации с первой попытки без подсказок:"} {counts.practice} / {total("practice")}</li><li>{choices.length?"Письменный перенос с первой попытки без подсказок:":"Перенос с первой попытки без подсказок:"} {counts.transfer} / {total("transfer")}</li><li>Шагов с открытой помощью: {counts.helped}</li><li>Шагов, исправленных после ошибки: {counts.corrected}</li></ul>;
+  return <LearningResultStats items={[
+    ...(chain.steps.some(step=>step.mode==="guided")?[{label:"С опорой",value:`${counts.guided} / ${chain.steps.filter(step=>step.mode==="guided").length}`}]:[]),
+    ...(choices.length?[{label:"Выбор с первой попытки без открытой помощи",value:`${choices.filter(row=>row.done&&!row.wrong&&!row.help.length).length} / ${choices.length}`}]:[]),
+    ...(total("practice")?[{label:choices.length?"Письменные вариации с первой попытки без подсказок":"Вариации с первой попытки без подсказок",value:`${counts.practice} / ${total("practice")}`}]:[]),
+    ...(total("transfer")?[{label:choices.length?"Письменный перенос с первой попытки без подсказок":"Перенос с первой попытки без подсказок",value:`${counts.transfer} / ${total("transfer")}`}]:[]),
+    {label:"Шагов с открытой помощью",value:counts.helped},
+    {label:"Шагов, исправленных после ошибки",value:counts.corrected},
+  ]}/>;
 }

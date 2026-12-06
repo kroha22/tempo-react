@@ -1,4 +1,22 @@
 /* Visual density only: no answer, result, identity or persistence rules. */
+.tempo-appearance [data-learning-result]{padding:12px!important;border:1px solid #8ccfca40!important;border-radius:18px!important;background:radial-gradient(ellipse at 0 0,#45b49b20,transparent 65%),linear-gradient(135deg,#294b5b80,#30375170)!important;box-shadow:inset 0 1px #ffffff20;box-sizing:border-box}
+.tempo-appearance .learning-result-heading{display:flex;align-items:center;gap:8px;font-size:21px!important;line-height:1.2;margin:0 0 10px!important;text-align:left}
+.tempo-appearance .learning-result-heading>span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#d6ad822b;color:#ffe1a8}.tempo-appearance .learning-result-heading svg{width:23px;height:23px}
+.tempo-appearance .learning-result-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;padding:0!important;margin:8px 0!important}
+.tempo-appearance .learning-result-stats>div{display:flex!important;flex-direction:column;justify-content:space-between;gap:5px!important;min-width:0;padding:9px!important;margin:0!important;border:1px solid #8ccfca35;border-radius:12px;background:#31665935}
+.tempo-appearance .learning-result-stats>div:nth-child(3n+2){background:#315c7b40;border-color:#94bce03b}.tempo-appearance .learning-result-stats>div:nth-child(3n){background:#68543135;border-color:#d4be8935}
+.tempo-appearance .learning-result-stats dt{font-size:12px!important;font-weight:600!important;line-height:1.3}.tempo-appearance .learning-result-stats dd{margin:0!important;font-size:23px!important;font-weight:800;line-height:1.15;color:#effff8!important}
+.tempo-appearance .learning-result-stats>div:only-child{grid-column:1/-1;flex-direction:row;align-items:center}
+.tempo-appearance .learning-result-stats>div:last-child:nth-child(odd):not(:only-child){grid-column:1/-1;flex-direction:row;align-items:center}
+.tempo-appearance [data-learning-result]>p{font-size:13px;line-height:1.4;margin:8px 0}
+.tempo-appearance [data-learning-result]>button,.tempo-appearance [data-learning-result]>a{min-height:44px;padding:7px 10px;border-radius:12px!important;font-size:13px;box-sizing:border-box}
+.tempo-appearance [data-learning-result]>button{margin:4px 5px 4px 0;background:#32685d!important;border-color:#8cd8ba80!important;color:#effff5!important}
+.tempo-appearance [data-learning-result] .lesson-support{margin:7px 0}.tempo-appearance [data-learning-result] .workshop-path-links{margin:7px 0;font-size:13px}
+.tempo-appearance [data-learning-result] .workshop-path-links ul{padding-left:16px;margin:6px 0}.tempo-appearance [data-learning-result] .workshop-path-links a{display:inline-flex;align-items:center;min-height:44px}
+.tempo-appearance [data-learning-result] [data-activity-character]{width:72px;margin:0 auto 6px}
+.tempo-appearance [data-learning-result] [data-activity-score]{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;padding:10px;box-sizing:border-box;border:1px solid #8ccfca40;border-radius:14px;background:#32685d50!important;color:#effff5!important;box-shadow:none!important}
+.tempo-appearance [data-learning-result] [data-result-kicker]{color:#b9dbe5!important;font-size:10px;letter-spacing:.06em}
+.tempo-appearance [data-learning-result] [data-activity-score] strong{font-size:36px}.tempo-appearance [data-learning-result] [data-activity-note]{padding:9px;border-radius:12px;background:#315c7b40!important;color:#e3f3ff!important;font-size:12px;line-height:1.35}
 .tempo-appearance .vocabulary-picker,.tempo-appearance .review-note{margin:6px 0;border:1px solid #9ed5de35;border-radius:12px;background:#ffffff05;padding:0 9px}
 .tempo-appearance .vocabulary-picker>summary,.tempo-appearance .review-note>summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:5px 0;box-sizing:border-box;font-size:12px;font-weight:700;cursor:pointer;list-style:none}
 .tempo-appearance .vocabulary-picker>summary::after,.tempo-appearance .review-note>summary::after{content:"＋";margin-left:auto;flex:none}.tempo-appearance .vocabulary-picker[open]>summary::after,.tempo-appearance .review-note[open]>summary::after{content:"−"}

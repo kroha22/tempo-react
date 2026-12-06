@@ -5,6 +5,7 @@ import { recordActivity, type ActivityResult } from "./learning-rewards";
 import styles from "./ChildProfile.module.css";
 import {TempoCharacter} from "./TempoCharacter";
 import {WordRoundCompletion,WordRoundResult} from "./WordRoundCompletion";
+import {CompactIcon} from "../../shared/ui/CompactIcon";
 
 export const ChildPresentation = createContext(false);
 export function useChildPresentation() { const presentation = useContext(ChildPresentation); return useProfileLearning()?.profile.child ?? presentation; }
@@ -27,12 +28,12 @@ export function ActivityCompletion({ id, title, group, correct, total, children,
     heading.current?.closest("section")?.scrollIntoView?.({block:"start"});
   }, [isChild, id]);
   if(wordRound)return <WordRoundResult finish={wordRound.finish}>{wordRound.summary}</WordRoundResult>;
-  if (!isChild) return <>{children}</>;
+  if (!isChild) return <section data-learning-result aria-label="Результат занятия">{children}</section>;
   const saved = !!learner?.learning.activities?.[id];
-  return <section className={styles.result} aria-label="Результат занятия" data-tone={correct === total ? "sky" : "berry"}>
+  return <section data-learning-result className={styles.result} aria-label="Результат занятия" data-tone={correct === total ? "sky" : "berry"}>
     <div className={styles.characterResult} data-activity-character><TempoCharacter pose={correct===total?"celebrate":"encourage"}/></div>
-    <span className={styles.kicker}>{group} · ещё один шаг</span>
-    <h2 ref={heading} tabIndex={-1}>{correct === total ? "Вот это получилось!" : "Занятие пройдено!"}</h2>
+    <span data-result-kicker className={styles.kicker}>{group} · ещё один шаг</span>
+    <h2 className="learning-result-heading" ref={heading} tabIndex={-1}><span aria-hidden="true"><CompactIcon name="award"/></span>{correct === total ? "Вот это получилось!" : "Занятие пройдено!"}</h2>
     <p className={styles.resultTitle}>{title}</p>
     <div className={styles.score} data-activity-score><span>{scoreLabel}</span><strong>{correct}<small> / {total}</small></strong></div>
     <p>{correct === total ? "Все задания этого круга получились. Можно продолжить или повторить любимое." : "Ты дошёл до конца. Сложные места можно повторить — уже полученные награды останутся."}</p>
