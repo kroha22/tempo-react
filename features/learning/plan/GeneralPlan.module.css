@@ -10,4 +10,28 @@
 .adult .section summary>span:not(.unitHeading){color:var(--tempo-muted,#506b58);}
 .section summary:has(>span[aria-hidden=true]){padding-top:8px;padding-bottom:8px;gap:8px}
 .lessonGroup{margin:16px 0 8px;min-width:0;}.lessonGroup>h3{margin:0 0 4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;}
+.adult .lessonGroup{background:none!important;box-shadow:none!important;border:0;margin:12px 0}
+.adult .lessonGroup>h3{font-size:14px;letter-spacing:.02em;margin:0 0 8px}
+.adult .pathLabel{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px}
+.adult .materials{display:grid;gap:8px}
+.adult .material{padding:12px;border:1px solid #8bc7df40;border-radius:16px;background:linear-gradient(135deg,#254c6655,#24365544);min-width:0}
+.adult .material[data-state=done]{border-color:#8ed5b580}
+.materialHeading{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.materialHeading>div{flex:1;min-width:0}
+.materialHeading strong{display:block;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.lessonNumber{display:block;margin-bottom:3px;color:#c5def0;font-size:11px;font-weight:800;line-height:1.2}
+.adult .material>small{font-size:12px;margin:6px 0 8px}
+.adult .material .links{gap:6px;align-items:center}
+.adult .material .links svg{flex:none;width:16px;height:16px;margin-right:5px}
+.adult .material .action{min-height:44px;padding:7px 10px;border:1px solid #a1ccde66;border-radius:16px;font-size:13px;text-decoration:none;box-sizing:border-box;box-shadow:none!important}
+.adult .material .explanationAction{background:#285568!important;border-color:#79bdcf80!important}
+.adult .material .lessonAction{background:#28574e!important;border-color:#8bd1bb80!important}
+.adult .material .wordsAction{background:#665037!important;border-color:#d4be8980!important}
+.adult :global(.workshop-topic-links){border:1px solid #af9aca40;border-radius:14px;margin:12px 0;overflow:hidden}
+.adult :global(.workshop-topic-links)>summary{min-height:48px;padding:10px 12px;box-sizing:border-box;font-size:14px;font-weight:800}
+.adult :global(.workshop-path-links){padding:0 12px 12px;margin:0}
+.adult :global(.workshop-path-links)>h3{display:none}
+.adult :global(.workshop-path-links) ul{list-style:none;padding:0;display:grid;gap:6px}
+.adult :global(.workshop-path-links) li{padding:8px 10px;border:1px solid #ffffff20;border-radius:12px;margin:0;background:#ffffff06}
+.adult :global(.workshop-path-links) a{min-height:44px;display:flex;align-items:center;font-size:14px;text-decoration:none}
 @media(max-width:380px){.intro{align-items:flex-start;}.intro h1{font-size:26px;}.intro>div{min-width:86px;}.section>summary{padding:12px;gap:8px;}.section>summary strong{font-size:15px;}.content{padding-left:12px;padding-right:12px;}}

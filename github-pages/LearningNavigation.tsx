@@ -12,7 +12,6 @@ import {LearningAreaLinks} from "../features/learning/components/LearningAreaLin
 import {learningArea,learningViewOwner,learningHistoryHrefs,readLearningNavigation,safeLearningHref,type LearningFrame} from "../features/learning/navigation";
 import {useQueryScope} from "../shared/query/SessionQueryBoundary";
 import Flashcards from "../features/cards/components/Flashcards";
-import {SpeechHelpButton} from "../features/cards/components/SpeechHelpButton";
 import {useProfileLearning} from "../features/practice/profile-learning";
 import {LearningBackButton,LearningBackProvided} from "../features/learning/components/LearningChrome";
 
@@ -107,7 +106,7 @@ export function LearningNavigation({profile}:{profile:LocalProfile}){
   }
   return <div className="github-pages-demo">
     <RelatedLearningNavigation value={navigate}>
-      <div className="learning-navigation">{frames.length>1&&learningArea(current.href)!=="words"&&<LearningBackButton onClick={back} label="Назад к источнику"/>}<LearningAreaLinks current={learningArea(current.href)}/><SpeechHelpButton/></div>
+      <div className="learning-navigation">{frames.length>1&&learningArea(current.href)!=="words"&&<LearningBackButton onClick={back} label="Назад к источнику"/>}<LearningAreaLinks current={learningArea(current.href)}/></div>
       {learningArea(current.href)==="lessons"&&<nav className="general-navigation" aria-label="Выбор уроков"><LegacyLessonLink href="/learning/plan" current={current.href==="/learning/plan"}>Общий план</LegacyLessonLink><LegacyLessonLink href="/learning/topics" current={current.href==="/learning/topics"}>Все темы</LegacyLessonLink></nav>}
       {frames.map((entry,index)=>{
         const visible=entry.key===current.key;

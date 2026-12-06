@@ -15,7 +15,6 @@ import {wordCollections} from "../content/word-collections";
 import {navigationTopic,topicForWordSet} from "../content/topic-navigation";
 import {WordTopicSections} from "./WordTopicSections";
 import {LegacyLessonLink} from "./LegacyLessonLink";
-import {SpeechHelpButton} from "../cards/components/SpeechHelpButton";
 import {WordMemory} from "./WordMemory";
 import {canPlayWordMemory} from "./word-memory";
 import {FoodSorting} from "./FoodSorting";
@@ -64,11 +63,15 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const parentHref=useContext(LearningViewHref);
   useLayoutEffect(() => {
     const dialog = screen.current;
+    // Cancel at the native target before the browser closes its top-layer surface.
+    // React's handler below still performs the same one-level Back transition.
+    const keepOpen=(event:Event)=>event.preventDefault();
+    dialog?.addEventListener("cancel",keepOpen);
     if (visible && dialog && !dialog.open) {
       if (dialog.showModal) dialog.showModal();
       else dialog.setAttribute("open", "");
     }
-    return () => { if(dialog?.open && dialog.close) dialog.close(); };
+    return () => { dialog?.removeEventListener("cancel",keepOpen);if(dialog?.open && dialog.close) dialog.close(); };
   }, [visible]);
   const learner = useProfileLearning();
   const personal=usePersonalWords();
@@ -189,7 +192,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     </section></dialog>;
   }
   return <dialog ref={screen} className={styles.screen} data-child={isChild} aria-label="Учить слова" onCancel={event => {event.preventDefault();back();}}><section className={styles.root}><LearningChrome/>
-    <header className={styles.header}><LearningBackButton className={styles.back} label={review?"Назад":pack ? stage==="training"?"Назад":(stage==="cards"||stage==="summary")?"К активностям":"Все наборы" : collection?"Все сборники":"Назад к источнику"} onClick={back}/><h1 ref={heading} tabIndex={-1}>{review?"Повторение":pack ? pack.title : collection?.title??selectedTopic?.title??"Учить слова"}</h1>{!pack&&!review&&!sourceIds&&<div className={styles.headerTools} role="toolbar" aria-label="Инструменты словаря"><button type="button" className={styles.iconButton} aria-label="Поиск подборок" title="Поиск" aria-expanded={searchOpen||!!search} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>{!selectedTopic&&!collection&&<button type="button" className={styles.iconButton} aria-label="Игры со словами" title="Игры со словами" onClick={()=>{saveCatalogPosition();setCatchGame(true);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10c3 0 5 10 3 11-2 1-4-3-5-3H9c-1 0-3 4-5 3C2 17 4 7 7 7Z"/><path d="M8 9v5m-2.5-2.5h5M16 10h.01M18 13h.01"/></svg></button>}</div>}<SpeechHelpButton/></header>
+    <header className={styles.header}><LearningBackButton className={styles.back} label={review?"Назад":pack ? stage==="training"?"Назад":(stage==="cards"||stage==="summary")?"К активностям":"Все наборы" : collection?"Все сборники":"Назад к источнику"} onClick={back}/><h1 ref={heading} tabIndex={-1}>{review?"Повторение":pack ? pack.title : collection?.title??selectedTopic?.title??"Учить слова"}</h1>{!pack&&!review&&!sourceIds&&<div className={styles.headerTools} role="toolbar" aria-label="Инструменты словаря"><button type="button" className={styles.iconButton} aria-label="Поиск подборок" title="Поиск" aria-expanded={searchOpen||!!search} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>{!selectedTopic&&!collection&&<button type="button" className={styles.iconButton} aria-label="Игры со словами" title="Игры со словами" onClick={()=>{saveCatalogPosition();setCatchGame(true);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10c3 0 5 10 3 11-2 1-4-3-5-3H9c-1 0-3 4-5 3C2 17 4 7 7 7Z"/><path d="M8 9v5m-2.5-2.5h5M16 10h.01M18 13h.01"/></svg></button>}</div>}</header>
     <LearningAreaLinks current="words" onFollow={href=>{if(parentHref==="/cards"&&href==="/cards")onBack();}}/>
     {!pack&&!review&&<PhraseContinuationLinks/>}
     {!pack&&!review&&<p><LegacyLessonLink href="/learning/workshop">Понимаем слова и строим фразы →</LegacyLessonLink></p>}

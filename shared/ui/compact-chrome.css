@@ -1,4 +1,11 @@
 /* Presentation only: shared chrome and semantic accents never identify saved data. */
+.tempo-options{display:grid;gap:8px;}
+.tempo-options>button{display:flex!important;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px!important;border:1px solid #d5dfda!important;border-radius:14px!important;background:#f3f8f4!important;color:#294b39!important;text-align:left;font:inherit;}
+.tempo-options>button:nth-child(2){background:#fff7e6!important;border-color:#ead9af!important;}
+.tempo-options>button:nth-child(3){background:#edf4fc!important;border-color:#cddced!important;}
+.tempo-options>button>span:first-child{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:#fff9;font-size:25px;}
+.tempo-options>button>span:nth-child(2){flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere;}
+.tempo-options small{display:block;font-size:12px;font-weight:400;line-height:1.35;margin-top:3px;}
 .tempo-appearance .deck-library__grid>button:has(>span[aria-hidden=true] img){grid-template-columns:44px minmax(0,1fr);min-height:120px;padding:14px;gap:6px 12px}
 .tempo-appearance .deck-library__grid>button>span[aria-hidden=true]:has(img){grid-column:1;grid-row:1/4}
 .tempo-appearance .deck-library__grid>button:has(>span[aria-hidden=true] img)>:is(strong,small,span:not([aria-hidden])){grid-column:2;margin:0;max-width:100%;overflow-wrap:anywhere}

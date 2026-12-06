@@ -14,8 +14,9 @@ import {adultLessonGroups} from "../../content/adult-lesson-groups";
 import {readAdultProgress,type AdultMaterialResult} from "./adult-progress";
 import styles from "./GeneralPlan.module.css";
 import {localTransport} from "@/shared/http/local-transport";
-import {WorkshopBlockLinks} from "../../practice/WorkshopPathLinks";
+import {WorkshopTopicLinks} from "../../practice/WorkshopPathLinks";
 import {CatalogThumbnail} from "../../practice/CatalogThumbnail";
+import {CompactIcon} from "../../../shared/ui/CompactIcon";
 
 // Presentation mapping only; these cover keys never participate in lesson/progress identity.
 const blockArt:Record<AdultRouteBlockKey,string>={B01:"foundation:hello",B02:"topic:vocabulary-family",B03:"topic:vocabulary-house",B04:"topic:vocabulary-my-day",B05:"topic:food",B06:"topic:city",B07:"topic:health",B08:"topic:work",B09:"topic:vocabulary-calendar",B10:"topic:everyday"};
@@ -42,23 +43,23 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
   const continueHref=next?.kind==="words"&&next.initialSetId?`${wordHref(next.initialSetId)}&resume=1`:next?.href;
   const total=Object.values(adultRequiredLessons).flat().length;
   const completed=progress.blocks.flatMap(block=>block.required).filter(result=>result.state==="done"||result.previouslyDemonstrated).length;
-  function material(source:AdultMaterialSource,required=false){
+  function material(source:AdultMaterialSource,required=false,position?:number,art="foundation:hello"){
     const key=adultMaterialKey(source),result=results.get(key);
-    return <li key={key} className={styles.material} data-material-key={key}>
-      <strong>{source.title}</strong>
+    return <li key={key} className={styles.material} data-material-key={key} data-state={result?.state}>
+      <div className={styles.materialHeading}><CatalogThumbnail id={source.sourceId==="U01"?"foundation:identity":art}/><div>{position&&<span className={styles.lessonNumber}>Занятие {position}</span>}<strong>{source.title}</strong></div></div>
       <small>{source.availability==="planned"?"Объяснение и задания готовятся · слова доступны":result?.reason==="legacy-route-practice"?"Короткая практика пройдена":result?labels[result.state]:"Материал доступен"}{result?.previouslyDemonstrated?" · проверка ранее пройдена":""}</small>
       <nav className={styles.links} aria-label={`Материалы: ${source.title}`}>
-        {source.explanationHref&&<LegacyLessonLink href={source.explanationHref}>Объяснение →</LegacyLessonLink>}
-        {source.href&&<LegacyLessonLink href={source.href}>{source.kind==="topic"?`Открыть урок: ${source.title} →`:required?"Открыть занятие →":"Открыть материал →"}</LegacyLessonLink>}
-        {source.wordsHref&&<LegacyLessonLink href={source.wordsHref}>Слова занятия →</LegacyLessonLink>}
-        {source.kind==="word-set"&&<LegacyLessonLink href={wordHref(source.sourceId)}>Посмотреть слова →</LegacyLessonLink>}
+        {source.explanationHref&&<LegacyLessonLink className={`${styles.action} ${styles.explanationAction}`} href={source.explanationHref}><CompactIcon name="book"/>Разобраться →</LegacyLessonLink>}
+        {source.href&&<LegacyLessonLink className={`${styles.action} ${styles.lessonAction}`} href={source.href}>{source.kind==="topic"?"Урок →":required?"Занятие →":"Практика →"}</LegacyLessonLink>}
+        {source.wordsHref&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={source.wordsHref}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
+        {source.kind==="word-set"&&<LegacyLessonLink className={`${styles.action} ${styles.wordsAction}`} href={wordHref(source.sourceId)}><CompactIcon name="words"/>Слова →</LegacyLessonLink>}
       </nav>
     </li>;
   }
   function extra(block:AdultRouteBlockKey,title:string,select:(source:AdultMaterialSource)=>boolean){
     const keys=adultRequiredLessons[block];
     const materials=adultMaterialsForBlock(block).map(ref=>byKey.get(adultMaterialKey(ref))).filter((source):source is AdultMaterialSource=>!!source&&!source.legacyOnly&&!keys.includes(adultMaterialKey(source))&&select(source));
-    return materials.length>0&&<details className={styles.block}><summary><strong>{title}</strong><span>{materials.length}</span></summary><ul className={styles.materials}>{materials.map(source=>material(source))}</ul></details>;
+    return materials.length>0&&<details className={styles.block}><summary><strong>{title}</strong><span>{materials.length}</span></summary><ul className={styles.materials}>{materials.map(source=>material(source,false,undefined,blockArt[block]))}</ul></details>;
   }
   return <section className={`${styles.plan} ${styles.adult}`} aria-label="Общий план обучения">
     <p><LegacyLessonLink href="/learning/workshop">Понимаем слова и строим фразы →</LegacyLessonLink></p>
@@ -74,10 +75,10 @@ export function AdultGeneralPlan({practiceOnly=false,initialBlock}:{practiceOnly
       const done=summary.required.filter(result=>result.state==="done"||result.previouslyDemonstrated).length;
       return <details key={block.key} className={styles.section} data-route-block={block.key} open={initialBlock===block.key}>
         <summary><CatalogThumbnail id={blockArt[block.key]}/><strong>{index+1}. {block.title}</strong><span>{progress.status==="unavailable"?`${summary.required.length} занятий`:`${done}/${summary.required.length}`}</span></summary>
-        <div className={styles.content}><p>{block.goal}</p>{adultLessonGroups(block.key).map(group=><section className={styles.lessonGroup} key={group.title} aria-label={group.title} data-lesson-group>
-          <h3>{group.title}</h3><ol className={styles.materials}>{group.lessons.map(key=>material(byKey.get(key)!,true))}</ol>
+        <div className={styles.content}><p>{block.goal}</p><p className={styles.pathLabel}>Базовые занятия</p>{adultLessonGroups(block.key).map(group=><section className={styles.lessonGroup} key={group.title} aria-label={group.title} data-lesson-group>
+          <h3>{group.title}</h3><ol className={styles.materials}>{group.lessons.map(key=>material(byKey.get(key)!,true,adultRequiredLessons[block.key].indexOf(key)+1,blockArt[block.key]))}</ol>
         </section>)}
-          <WorkshopBlockLinks block={block.key}/>
+          <WorkshopTopicLinks block={block.key}/>
           {extra(block.key,"Слова темы",source=>source.kind==="word-set")}
           {extra(block.key,"Ещё объяснения и практика",source=>source.kind!=="word-set"&&adultMaterialRole(adultMaterialKey(source))!=="extension")}
           {extra(block.key,"Дальнейшие занятия",source=>adultMaterialRole(adultMaterialKey(source))==="extension")}

@@ -10,6 +10,8 @@ import {ProfileLearningContext,useProfileLearning,type ProfileLearning} from "..
 import {LocalLearningBoundary,LocalBackupControls} from "./LocalLearningBoundary";
 import {CompactDialog} from "../shared/ui/CompactDialog";
 import {LearningChromeProvider} from "../features/learning/components/LearningChrome";
+import {SpeechHelpButton} from "../features/cards/components/SpeechHelpButton";
+import {CompactIcon} from "../shared/ui/CompactIcon";
 
 export function ProfileManager({children}:{children:(profile:LocalProfile)=>ReactNode}) {
   const [state,setState]=useState(()=>{try{const registry=loadProfiles();let profile=registry.profiles.find(p=>p.id===registry.activeId)??null;if(profile){try{profileStores(profile.id).learning.load();}catch{profile=null;}}return {profile,error:""};}catch{return {profile:null,error:"Не удалось прочитать профили. Данные сохранены. Попробуй перезагрузить страницу."};}});
@@ -37,7 +39,17 @@ function ProfileControls({profile,onManage,open}:{profile:LocalProfile;onManage:
   const plan=usePracticePlan();
   const learner=useProfileLearning();
   const album=!!learner?.albumOpen;
-  return <><header className="tempo-header" data-child={profile.child}><span className="tempo-brand">Tempo</span><div className="tempo-header-actions">{profile.child&&<button type="button" className="tempo-icon-button" aria-label="Мои награды" title="Мои награды" aria-expanded={album} aria-controls="child-award-album" onClick={learner?.toggleAlbum}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1Z"/></svg></button>}<button type="button" className="tempo-icon-button" disabled={!!plan?.error||learner?.savingError} onClick={onManage} aria-label={`Профиль: ${profile.name} · ${profile.child?"Ребёнок":"Взрослый"}`} title={`Профиль: ${profile.name}`} aria-haspopup="dialog" aria-expanded={open}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3Z"/></svg></button><LocalBackupControls profile={profile}/></div></header>{profile.child&&album&&<div id="child-award-album"><ChildAlbum avatar={profile.avatar}/></div>}</>;
+  const [panel,setPanel]=useState<"menu"|"backup"|"speech"|null>(null);
+  return <><header className="tempo-header" data-child={profile.child}><span className="tempo-brand">Tempo</span><button type="button" className="tempo-icon-button" aria-label="Меню Tempo" aria-haspopup="dialog" aria-expanded={panel==="menu"} onClick={()=>setPanel(value=>value==="menu"?null:"menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
+    {panel==="menu"&&<CompactDialog title="Tempo" onClose={()=>setPanel(null)}><nav className="tempo-options" aria-label="Настройки Tempo">
+      <button type="button" disabled={!!plan?.error||learner?.savingError} onClick={()=>{setPanel(null);onManage();}} aria-haspopup="dialog" aria-expanded={open}><span><CompactIcon name="profile"/></span><span>Профиль и оформление<small>{profile.name} · {profile.child?"Ребёнок":"Взрослый"}</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" onClick={()=>setPanel("backup")} aria-haspopup="dialog"><span><CompactIcon name="save"/></span><span>Сохранения<small>Скачать или открыть JSON-копию</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" onClick={()=>setPanel("speech")} aria-haspopup="dialog"><span><CompactIcon name="speech"/></span><span>Озвучка<small>Помощь с произношением</small></span><span aria-hidden="true">›</span></button>
+      {profile.child&&<button type="button" aria-expanded={album} aria-controls="child-award-album" onClick={()=>{setPanel(null);learner?.toggleAlbum();}}><span><CompactIcon name="award"/></span><span>Мои награды</span><span aria-hidden="true">›</span></button>}
+    </nav></CompactDialog>}
+    <LocalBackupControls profile={profile} open={panel==="backup"} onClose={()=>setPanel(null)}/>
+    <SpeechHelpButton open={panel==="speech"} onClose={()=>setPanel(null)}/>
+    {profile.child&&album&&<div id="child-award-album"><ChildAlbum avatar={profile.avatar}/></div>}</>;
 }
 function ProfilePicker({current,onChoose,onCancel}:{current?:LocalProfile;onChoose:(profile:LocalProfile)=>void;onCancel?:()=>void}) {
   const [registry,setRegistry]=useState(()=>loadProfiles());
