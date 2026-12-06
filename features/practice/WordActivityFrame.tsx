@@ -5,7 +5,7 @@ import styles from "./WordActivityFrame.module.css";
 
 /** Presentation only: children retain their existing progress and review owners. */
 export function WordActivityFrame({kind,children}:{kind:"cards"|"pairs";children:ReactNode}){
-  const [open,setOpen]=useState(true),id=useId();
+  const [open,setOpen]=useState(kind!=="pairs"),id=useId();
   return <section data-word-activity-frame className={`${styles.preview} ${kind==="pairs"?styles.lavender:styles.warm}`} aria-label={kind==="cards"?"Карточки слов":"Соедини пары"}>
     <div className={styles.stage} onClickCapture={()=>setOpen(false)}>{children}</div>
     <div className={styles.helpArea}>

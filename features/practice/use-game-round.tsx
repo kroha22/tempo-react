@@ -12,6 +12,8 @@ export function useGameRound(ids:readonly string[],count:number){
   const saved=learner?.learning.wordGames?.find(row=>row.game===context?.game);
   const [position,setPosition]=useState(()=>saved?.pool===pool?saved.round:0);
   const round=Math.min(position,Math.max(0,count-1));
-  function next(){const value=round+1<count?round+1:0;setPosition(value);if(context)learner?.update(current=>({...current,wordGames:mergeGameContexts(current.wordGames,[{...context,round:value,pool,updatedAt:Date.now()}])}));}
-  return [round,next] as const;
+  function move(value:number){setPosition(value);if(context)learner?.update(current=>({...current,wordGames:mergeGameContexts(current.wordGames,[{...context,round:value,pool,updatedAt:Date.now()}])}));}
+  function next(){move(round+1<count?round+1:0);}
+  function restart(){move(0);}
+  return [round,next,restart] as const;
 }

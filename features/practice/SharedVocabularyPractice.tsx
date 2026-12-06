@@ -7,5 +7,5 @@ import {WordPairs} from "./WordPairs";
 export function SharedVocabularyPractice({practice,kind,active=true,compact=false,onComplete}:{practice:SharedWordPractice;kind:"writing"|"pairs";active?:boolean;compact?:boolean;onComplete?:()=>void}){
   return kind==="writing"
     ?<VocabularyWriting words={practice.words} title={practice.title} active={active} compact={compact} scoreLabel="С первой попытки"/>
-    :<WordPairs words={practice.words} blocks={[practice.pairs]} embedded minimal maxVisible={3} onComplete={onComplete} completionLabel="К письму"/>;
+    :<WordPairs words={practice.words} blocks={[practice.pairs]} embedded minimal maxVisible={6} onComplete={onComplete} completionLabel="К письму"/>;
 }

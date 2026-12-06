@@ -4,3 +4,9 @@
 .root.root .picturePair { padding:3px; min-height:54px; }
 .pairIllustration { display:grid; place-items:center; }
 .pairIllustration > * { width:48px; height:48px; margin:0; padding:2px; border-radius:9px; }
+.root.root.root :global(.house-pair-column){grid-auto-rows:minmax(44px,auto);gap:6px;align-content:start}
+.root.root.root :global(.house-pair),.root.root.root :global(.house-pair-empty){min-height:44px;padding:7px 8px;font-size:16px;line-height:1.2;border-radius:14px}
+.root.root.root :global(.house-heading){margin:0 0 8px}
+.root.root.root :global(.house-pair-board){gap:8px}
+.root.root.root :global(.house-pair-empty){padding:0}
+@media(prefers-reduced-motion:reduce){.root :global(.house-pair){animation:none!important;transition:none!important}}
