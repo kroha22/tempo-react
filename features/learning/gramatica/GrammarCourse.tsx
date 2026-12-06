@@ -16,6 +16,7 @@ import { mixedReviewSkills } from "../../content/gramatica-mixed-review";
 import {pastGrammarUnits,grammarExplanationHref} from "./past-units";
 import {futureGrammarUnits} from "./future-units";
 import {GrammarDescription} from "./GrammarDescription";
+import {CompactIcon} from "../../../shared/ui/CompactIcon";
 import {SavedStudyItemLibrary} from "../../cards/saved-items/SavedStudyItemLibrary";
 import {GeneralPlan} from "../plan/GeneralPlan";
 import {useProfileLearning} from "../../practice/profile-learning";
@@ -38,7 +39,7 @@ export function GrammarCourse({ slug, practiceOnly = false }: { slug?: string; p
   return <GeneralPlan practiceOnly={practiceOnly}/>;
 }
 function GrammarExplanation({lesson}:{lesson:GrammarLesson}){
-  return <section className={styles.course}><LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink><span className="tempo-kicker">Урок {lesson.unit} · Объяснение</span><h1>{lesson.title}</h1><article className={styles.card}><GrammarDescription lesson={lesson}/></article><LegacyLessonLink className={styles.next} href={wordBatchHref(lesson.unit)}>Разобрать слова урока →</LegacyLessonLink><LegacyLessonLink className={styles.next} href={`/learning/gramatica-ativa/${lesson.slug}`}>К проверке и практике →</LegacyLessonLink>{[...pastGrammarUnits,...futureGrammarUnits].find(l=>l.unit===lesson.unit)?.related.map(link=><LegacyLessonLink key={link.href} href={link.href}>{link.title} →</LegacyLessonLink>)}</section>;
+  return <section className={styles.course} data-lesson-surface="grammar"><LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink><span className="tempo-kicker">Урок {lesson.unit} · Объяснение</span><h1><CompactIcon name="book"/>{lesson.title}</h1><article className={styles.card}><GrammarDescription lesson={lesson}/></article><LegacyLessonLink className={styles.next} href={wordBatchHref(lesson.unit)}>Разобрать слова урока →</LegacyLessonLink><LegacyLessonLink className={styles.next} href={`/learning/gramatica-ativa/${lesson.slug}`}>К проверке и практике →</LegacyLessonLink>{[...pastGrammarUnits,...futureGrammarUnits].find(l=>l.unit===lesson.unit)?.related.map(link=><LegacyLessonLink key={link.href} href={link.href}>{link.title} →</LegacyLessonLink>)}</section>;
 }
 function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; practiceOnly: boolean }) {
   const learner=useProfileLearning();
@@ -55,14 +56,16 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
   const correct = task && recorded !== undefined && grammarAnswerCorrect(task, recorded);
   const nextLesson = gramaticaLessons.find((l) => l.unit === lesson.unit + 1);
   const exitMistakes = view.status === "summary" && view.snapshot ? grammarTasks(lesson, "exit").filter((t) => !grammarAnswerCorrect(t, view.snapshot!.answers[t.id] ?? "")) : [];
-  return <section className={styles.course}>
+  return <section className={styles.course} data-lesson-surface="grammar">
     <LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>
     <span className="tempo-kicker">{lesson.checkpoint?"Повторение U01–U11":`Урок ${lesson.unit}`} · Взрослый вариант</span>
-    <h1 ref={heading} tabIndex={-1}>{lesson.title}</h1>
+    <h1 ref={heading} tabIndex={-1}><CompactIcon name="book"/>{lesson.title}</h1>
+    <details className="lesson-support"><summary><CompactIcon name="words"/>Материалы урока</summary>
     {!lesson.checkpoint&&<><LegacyLessonLink href={vocabularyHref(lesson.unit)}>Слова и карточки урока {lesson.unit} →</LegacyLessonLink>
     <LegacyLessonLink href={wordBatchHref(lesson.unit)}>Быстро разобрать слова →</LegacyLessonLink>
     {firstGrammarUnits.find((l) => l.unit === lesson.unit) && <LegacyLessonLink href={`/learning/practice?lesson=${firstGrammarUnits.find((l) => l.unit === lesson.unit)!.lessonId}`}>Открыть прежнее объяснение и практику →</LegacyLessonLink>}</>}
     {[...pastGrammarUnits,...futureGrammarUnits].some(l=>l.unit===lesson.unit)&&<LegacyLessonLink href={grammarExplanationHref(lesson.slug)}>Открыть объяснение темы →</LegacyLessonLink>}
+    </details>
     {lesson.checkpoint&&view.status!=="summary"&&<><details><summary>Как оценивается повторение</summary><p>{lesson.rule}</p></details><p className={styles.batchHint}>22 задания · можно прерваться и продолжить позже.</p></>}
     {practiceOnly && <p className={styles.notice}>Тренировка в демо: результат не сохраняется на сервере.</p>}
     {error && <div role="alert" className={styles.error}><p>{error}</p><Button variant="secondary" onClick={session.retry} disabled={busy}>Повторить сохранение</Button></div>}
@@ -80,7 +83,7 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
       {view.snapshot.phase === "exit" && <small>Оценивается первый ответ. После проверки появится объяснение.</small>}
       <form onSubmit={(e) => { e.preventDefault(); session.check(answer); }}>
         {task.options ? <fieldset disabled={busy || !!checked || !!error} className={styles.options}><legend className={styles.srOnly}>Варианты ответа</legend>{task.options.map((value) => <label key={value}><input type="radio" name="grammar-answer" value={value} checked={(recorded ?? answer) === value} onChange={() => setAnswer(value)} /><span lang={/[а-яё]/iu.test(value) ? "ru" : "pt-PT"}>{value}</span></label>)}</fieldset> : <label className={styles.inputLabel}>Ответ на португальском<input key={task.id} lang="pt-PT" aria-describedby="grammar-prompt" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={500} value={recorded ?? answer} disabled={busy || !!checked || !!error} onChange={(e) => setAnswer(e.target.value)} /></label>}
-        {!checked && <Button type="submit" disabled={!answer.trim() || busy || !!error}>Проверить</Button>}
+        {!checked && <Button type="submit" disabled={!answer.trim() || busy || !!error}><CompactIcon name="check"/>Проверить</Button>}
       </form>
       {checked && <div className={correct ? styles.feedback : styles.error} role="status"><strong>{correct ? "Верно" : "Нужно повторить"}</strong>{!correct && <p>Ответ: <span lang="pt-PT">{task.answers[0]}</span></p>}<p>{task.explanation}</p></div>}
       {checked && <Button onClick={() => { setAnswer(""); session.next(); }} disabled={busy || !!error}>{view.snapshot.phase === "exit" && view.snapshot.index === grammarTasks(lesson,"exit").length-1 ? "Посмотреть итог" : "Дальше"}</Button>}

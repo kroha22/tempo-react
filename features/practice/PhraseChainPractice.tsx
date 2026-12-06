@@ -15,6 +15,7 @@ import {PhraseChainRemediation} from "./PhraseChainRemediation";
 import {WorkshopPathLinks} from "./WorkshopPathLinks";
 import {phraseAvailability} from "./phrase-continuation";
 import {PhraseAnswerOptions} from "./PhraseAnswerOptions";
+import {CompactIcon} from "../../shared/ui/CompactIcon";
 
 export function PhraseChainPractice({chain,onBack,reviewRequested=false}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested?:boolean}){return <EnsureQueryScope><Chain key={`${chain.id}:${reviewRequested}`} chain={chain} onBack={onBack} reviewRequested={reviewRequested}/></EnsureQueryScope>;}
 function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested:boolean}){
@@ -43,10 +44,10 @@ function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBac
   function leave(){if(run?.phase==="practice"&&!row?.done&&!act({type:"help",help:"source"}))return;onBack();}
   const vocabulary=<details><summary>Слова для цепочки · {chain.words.length}</summary><ul className="phrase-chain-words">{vocabularySets.map(({word,set})=><li key={word.id}><strong lang="pt-PT">{word.label}{word.noun&&` — ${word.noun.pluralArticle} ${word.noun.plural}`}</strong><span>{word.translation}</span><SaveWordSet set={{...set,words:[word]}} additionalSource={chain.source}/></li>)}</ul></details>;
   if(reviewRequested)return <section className="shared-word-practice phrase-chain" aria-label={chain.region}><h1 ref={heading} tabIndex={-1}>{chain.title} · повтор</h1><p>Здесь повторяются ошибки и открытая помощь из завершённой попытки. Полный проход сохраняется отдельно.</p><PhraseChainRemediation chain={chain} run={run?.phase==="summary"?run:saved?.best} autoOpen blocked={baseBlocked} onBlockedChange={setReviewBlocked}/><p><LegacyLessonLink href={chain.source.href} onFollow={()=>!blocked}>К полной цепочке →</LegacyLessonLink></p><button type="button" className="learning-source-back" disabled={blocked} onClick={onBack}>Вернуться к источнику</button></section>;
-  return <section className="shared-word-practice phrase-chain" aria-label={chain.region}>
-    <h1 ref={heading} tabIndex={-1}>{chain.title}</h1>
-    {!run&&<><p>{chain.canDo}</p><p>{chain.prerequisites}</p><WorkshopPathLinks chain={chain} blocked={blocked}/>
-      {chain.reference&&<details><summary>Разобранные формы и значения</summary><dl>{chain.reference.map(row=><div key={row.label}><dt>{row.label}</dt><dd lang="pt-PT">{row.value}</dd></div>)}</dl></details>}{vocabulary}<div className="phrase-chain-model">{chain.models.map(model=><p key={model.pt}><strong lang="pt-PT">{model.pt}</strong> — {model.ru}</p>)}<small>{chain.sequenceDescription??"Сначала два шага с моделью, затем четыре вариации и две новые ситуации."} Шаги с моделью не считаются ответами без опоры.</small></div>
+  return <section className="shared-word-practice phrase-chain" data-lesson-surface="chain" aria-label={chain.region}>
+    <h1 ref={heading} tabIndex={-1}><CompactIcon name="words"/>{chain.title}</h1>
+    {!run&&<><p>{chain.canDo}</p><details className="lesson-support"><summary><CompactIcon name="book"/>Примеры, слова и опоры</summary><p>{chain.prerequisites}</p><WorkshopPathLinks chain={chain} blocked={blocked}/>
+      {chain.reference&&<details><summary>Разобранные формы и значения</summary><dl>{chain.reference.map(row=><div key={row.label}><dt>{row.label}</dt><dd lang="pt-PT">{row.value}</dd></div>)}</dl></details>}{vocabulary}<div className="phrase-chain-model">{chain.models.map(model=><p key={model.pt}><strong lang="pt-PT">{model.pt}</strong> — {model.ru}</p>)}<small>{chain.sequenceDescription??"Сначала два шага с моделью, затем четыре вариации и две новые ситуации."} Шаги с моделью не считаются ответами без опоры.</small></div></details>
       {chain.unlockAfter&&!unlocked&&<p role="status">{unlockAt?`Проверка после паузы доступна с ${new Date(unlockAt).toLocaleString("ru-RU")}.`:"Сначала заверши оба урока узнаваемых слов в этом локальном профиле."} <button type="button" onClick={()=>setClock(Date.now())}>Проверить доступность</button></p>}
       <button type="button" onClick={start} disabled={blocked||!unlocked}>Начать цепочку · {chain.steps.length} шагов</button>{chain.support.map(link=><p key={link.href}><LegacyLessonLink href={link.href}>{link.intro}</LegacyLessonLink></p>)}</>}
     {run?.phase==="practice"&&step&&row&&<>

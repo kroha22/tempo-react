@@ -23,7 +23,7 @@
 .workspace {
   max-width: 1240px;
   margin: 0 auto;
-  padding: clamp(28px, 4vw, 52px) clamp(14px, 3vw, 40px) 70px;
+  padding: clamp(12px, 2vw, 24px) clamp(10px, 2vw, 24px) 24px;
 }
 
 .lessonBack {

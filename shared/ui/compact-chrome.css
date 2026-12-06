@@ -1,4 +1,5 @@
 /* Presentation only: shared chrome and semantic accents never identify saved data. */
+@import "./lesson-surfaces.css";
 .tempo-options{display:grid;gap:8px;}
 .tempo-appearance .tempo-options>button{display:flex!important;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px!important;border:1px solid #78b9ad70!important;border-radius:14px!important;background:#294e49!important;color:#f0fff9!important;text-align:left;font:inherit;}
 .tempo-appearance .tempo-options>button:nth-child(2){background:#594a33!important;border-color:#d4be8970!important;}

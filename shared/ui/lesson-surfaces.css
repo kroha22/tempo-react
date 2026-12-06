@@ -1,0 +1,32 @@
+/* Visual density only: no answer, result, identity or persistence rules. */
+.tempo-appearance [data-lesson-surface]{padding:10px!important;max-width:760px;margin-inline:auto;box-sizing:border-box;overflow-wrap:anywhere}
+.tempo-appearance [data-lesson-surface] h1{display:flex;align-items:flex-start;gap:8px;font-size:21px!important;line-height:1.2;margin:6px 0 10px!important}
+.tempo-appearance [data-lesson-surface] h1>svg{flex:none;width:22px;height:22px;margin-top:1px;color:#8ee4d2}
+.tempo-appearance [data-lesson-surface]>.tempo-kicker{font-size:10px;letter-spacing:.08em}
+.tempo-appearance [data-lesson-surface] p{line-height:1.4;margin-block:8px}
+.tempo-appearance .github-pages-demo:has([data-learning-frame]:not([hidden]) [data-lesson-surface])>.general-navigation{display:none}
+.tempo-appearance .lesson-support{margin:8px 0;border:1px solid #9ed5de30;border-radius:14px;background:#ffffff05;padding:0 10px}
+.tempo-appearance .lesson-support>summary{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 0;box-sizing:border-box;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+.tempo-appearance .lesson-support>summary>svg{width:17px;height:17px;color:#a6e3df;flex:none}
+.tempo-appearance .lesson-support>summary::after{content:"＋";margin-left:auto;font-size:18px}.tempo-appearance .lesson-support[open]>summary::after{content:"−"}
+.tempo-appearance .lesson-support>a{display:flex;align-items:center;min-height:44px;font-size:13px;text-underline-offset:3px}
+.tempo-appearance [data-lesson-surface=grammar]>article{padding:12px!important;gap:10px!important;border-radius:18px!important;border:1px solid #8ccfca40!important;background:linear-gradient(135deg,#29565e55,#26384980)!important;box-shadow:inset 0 1px #ffffff20,0 0 24px #65d8be12}
+.tempo-appearance [data-lesson-surface=grammar]>article>div:first-child:has(>b){padding:5px 8px;border:1px solid #8cd8cc30;border-radius:10px;background:#34756c35;font-size:12px}
+.tempo-appearance [data-lesson-surface=grammar] form{margin:0;min-width:0}
+.tempo-appearance [data-lesson-surface=grammar] form>p{font-size:16px}
+.tempo-appearance [data-lesson-surface=grammar] fieldset{gap:6px;margin-bottom:8px}
+.tempo-appearance [data-lesson-surface=grammar] fieldset label{box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:12px;border-width:1px}
+.tempo-appearance [data-lesson-surface=grammar] fieldset label:has(input:checked){box-shadow:0 0 16px #75dbca35}
+.tempo-appearance [data-lesson-surface=grammar] form>button{min-height:44px;border-radius:13px!important}
+.tempo-appearance [data-lesson-surface=grammar]>a{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box;margin:4px 5px 4px 0;font-size:13px;padding:6px 9px;border-radius:12px;border:1px solid #88c7ce40;background:#315a6535}
+.tempo-appearance .phrase-chain h2{font-size:18px}.tempo-appearance .phrase-chain>p{font-size:14px}
+.tempo-appearance .phrase-chain-stage{padding:7px 10px;border:1px solid #85cbbb40;border-radius:12px;background:#34756c35;font-size:12px!important}
+.tempo-appearance .phrase-chain-prompt{padding:12px!important;font-size:18px!important;font-weight:800;border:1px solid #9cc8e54a;border-radius:16px;background:linear-gradient(135deg,#28556880,#283a6155)}
+.tempo-appearance .phrase-chain-model{margin-block:8px;padding:10px;border-color:#d4be8945;background:#66503740}
+.tempo-appearance .phrase-chain form{gap:7px;margin:8px auto}
+.tempo-appearance .phrase-chain-tools{gap:4px}.tempo-appearance .phrase-chain-tools button{padding:6px 8px;font-size:12px;border-radius:12px;background:#3c506c60;border:1px solid #9cc8e535}
+.tempo-appearance .phrase-chain-feedback:empty{min-height:0}
+.tempo-appearance .phrase-chain-choices{padding:6px;gap:4px}.tempo-appearance .phrase-chain-choices label{padding:5px;min-height:44px;box-sizing:border-box}
+.tempo-appearance .phrase-chain form>button[type=submit]{min-height:44px;background:#32685d!important;border-color:#8cd8ba80!important;box-shadow:0 0 16px #6dd6b528}
+.tempo-appearance .phrase-chain>button{margin-block:8px;background:#32685d!important;border-color:#8cd8ba80!important}
+@media(max-width:620px){.tempo-appearance .lesson-engine__top{padding:8px 10px;gap:8px}.tempo-appearance .lesson-card{padding:14px!important;gap:10px}.tempo-appearance .lesson-card h1{font-size:22px!important;margin-block:6px}.tempo-appearance .lesson-visual{margin:0 auto 8px;max-height:140px}.tempo-appearance .lesson-visual img{max-height:140px;object-fit:contain}.tempo-appearance .lesson-cando{font-size:14px;line-height:1.4;margin:8px 0}.tempo-appearance .meaning-cue{padding:10px}.tempo-appearance .lesson-examples{gap:6px}.tempo-appearance .lesson-examples article{padding:8px;font-size:14px}.tempo-appearance .lesson-vocabulary{padding:10px}.tempo-appearance .lesson-vocabulary h2{font-size:17px}.tempo-appearance .lesson-vocabulary li{padding:6px}}
