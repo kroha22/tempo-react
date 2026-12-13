@@ -1,79 +1,63 @@
-import {adultMaterialSources,type AdultMaterialSource} from "../../content/adult-route-catalog";
-import {adultRouteMaterials,adultMaterialKey} from "../../content/adult-route";
+import {adultMaterialSources} from "../../content/adult-route-catalog";
 import {wordBrowseSets} from "../../content/word-browse-sets";
 import {wordLibraryFor} from "../../content/word-learning-library";
-import {topicForWordSet} from "../../content/topic-navigation";
 import {phraseChains} from "../../content/phrase-chains";
-import {workshopPaths} from "../../content/workshop-paths";
-import {readingLessonIds} from "../../content/reading-lessons";
-import {learningThemes,laterThemes,legacyBlockTheme,type ThemeResource} from "./thematic-plan";
+import {learningThemes,laterThemes,type ThemeResource} from "./thematic-plan";
+import {thematicPlacements} from "./thematic-placements";
+import {generalPlanUnits} from "./model";
 
-const topicThemes:Readonly<Record<string,string>>={"foundation:hello":"first-words","topic:reading":"first-words","topic:vocabulary-family":"people","topic:vocabulary-house":"space","topic:vocabulary-clothing":"weather","topic:vocabulary-calendar":"everyday","topic:food":"needs","topic:vocabulary-body":"body-health","topic:vocabulary-cooperation":"together","topic:city":"city","topic:work":"class-actions"};
-const preparationThemes:Readonly<Record<string,string>>={hours:"everyday",months:"everyday","ordinals-first":"classroom","ordinals-last":"classroom",cooperation:"together",bones:"body-health",organs:"body-health",prevention:"body-health",wellbeing:"body-health",timeline:"past"};
-const placement=new Map(adultRouteMaterials.map(ref=>[adultMaterialKey(ref),ref.block?legacyBlockTheme[ref.block]:undefined]));
-
-function themeFor(source:AdultMaterialSource){
-  if(source.kind==="short-grammar"||source.kind==="practice-step"){
-    const id=source.sourceId.replace(/^practice:grammar:/,"");
-    if(["ser","estar","ser-estar"].includes(id))return "people";
-    if(id==="ter")return "needs";
-    if(id==="past")return "past";
-    if(id==="ir-plans")return "linked-actions";
-    if(/^(present-|estar-a|habit-now|reflexive)/.test(id))return "everyday";
-  }
-  if(source.kind==="checkpoint")return "people";
-  if(source.kind==="preparation")return (readingLessonIds as readonly string[]).includes(source.sourceId)?"first-words":preparationThemes[source.sourceId];
-  if(source.kind==="topic")return topicThemes[source.sourceId];
-  if(source.kind==="word-set"){
-    const set=source.wordSets?.[0],topic=set&&topicForWordSet(set),id=[source.sourceId,...source.aliases??[]].join(" ");
-    if(topic&&topicThemes[topic.id])return topicThemes[topic.id];
-    if(/school:words:reading|recognisable|cognate|hello|polite/.test(id))return "first-words";
-    if(/backpack|class-material|color|ordinal/.test(id))return "classroom";
-    if(/cooperat|child-friend|child-game/.test(id))return "together";
-    if(/instruction|request|classroom|school-action|study/.test(id))return "class-actions";
-    if(/weather|rain|clothes/.test(id))return "weather";
-    if(/perfeito|past/.test(id))return "past";
-    if(/animal|nature|farm/.test(id))return "nature";
-    if(/food|fruit|meal|cafe|shop/.test(id))return "needs";
-    if(/space|location|house|home/.test(id))return "space";
-    if(/city|transport|street|park|beach|movement/.test(id))return "city";
-  }
-  return placement.get(adultMaterialKey(source))??"everyday";
-}
-const cache=new Map<boolean,Map<string,ThemeResource[]>>();
+type Projection={materials:Map<string,ThemeResource[]>;unplaced:string[]};
+const cache=new Map<boolean,Projection>();
 /** Additional rows projected from the previous inventories; no new content or state. */
-export function thematicMaterials(child:boolean){
+function projectMaterials(child:boolean):Projection{
   const cached=cache.get(child);if(cached)return cached;
   const available=[...wordBrowseSets(child),...wordLibraryFor(child)];
-  const used=new Set<string>(),result=new Map<string,ThemeResource[]>();
+  const used=new Set<string>(),result=new Map<string,ThemeResource[]>(),unplaced:string[]=[];
   for(const theme of [...learningThemes,...laterThemes])for(const resource of theme.resources){
+    if(resource.adultOnly&&child)continue;
     if(resource.href)used.add(resource.href);
     if(resource.wordSource){const set=available.find(set=>set.id===resource.wordSource||set.aliases.includes(resource.wordSource!));if(set)used.add(`words:${set.id}`);}
   }
-  function add(theme:string,row:ThemeResource){
+  function add(row:ThemeResource){
     const key=row.wordSource?`words:${row.wordSource}`:row.href;
     if(!key||used.has(key))return;
-    used.add(key);result.set(theme,[...result.get(theme)??[],row]);
+    used.add(key);
+    const place=Object.hasOwn(thematicPlacements,key)?thematicPlacements[key]:undefined;
+    if(!place){unplaced.push(key);return;}
+    result.set(place.theme,[...result.get(place.theme)??[],{...row,section:place.section}]);
   }
+
   for(const source of adultMaterialSources()){
     if(source.kind==="book")continue; // All 54 word/lesson owners are placed explicitly.
     if(source.kind==="word-set")continue;
     if(child&&!["preparation","short-grammar","practice-step"].includes(source.kind))continue;
     if(source.legacyOnly||!source.href)continue; // Retired category containers are not another course.
-    add(themeFor(source)??"everyday",{title:source.title,href:source.href,schoolId:source.kind==="preparation"?source.sourceId:undefined,practiceId:source.kind==="short-grammar"?`practice:grammar:${source.sourceId}`:source.kind==="practice-step"?source.sourceId:undefined});
+    add({title:source.title,href:source.href,schoolId:source.kind==="preparation"?source.sourceId:undefined,practiceId:source.kind==="short-grammar"?`practice:grammar:${source.sourceId}`:source.kind==="practice-step"?source.sourceId:undefined});
   }
   // Keep actual audience-specific sets; omit the two standalone dictionary decks.
   const catalog=wordBrowseSets(child).filter(set=>!set.aliases.some(id=>id==="deck:verbs"||id==="deck:basic"));
   const aliases=new Set(catalog.flatMap(set=>[set.id,...set.aliases]));
   const sets=[...catalog,...wordLibraryFor(child).filter(set=>set.origin!=="lessons"&&!aliases.has(set.id)&&!set.aliases.some(id=>id==="deck:verbs"||id==="deck:basic"))];
   for(const set of sets){
-    const source:AdultMaterialSource={kind:"word-set",sourceId:set.id,title:set.title,availability:"available",source:set,wordSets:[set],aliases:set.aliases};
-    add(themeFor(source)??"everyday",{title:set.title,wordSource:set.id});
+    add({title:set.title,wordSource:set.id});
   }
   if(!child)for(const chain of phraseChains){
-    const path=workshopPaths.find(path=>`workshop-${path.key}`===chain.key);
-    const theme=/haver|window|book-purpose|gradual/.test(chain.key)?"instructions":/yesterday|past|short-story/.test(chain.key)?"past":/weather/.test(chain.key)?"weather":/class/.test(chain.key)?"class-actions":/family/.test(chain.key)?"people":/direction|route-dialogue/.test(chain.key)?"city":path?legacyBlockTheme[path.block]:"linked-actions";
-    add(theme,{title:chain.title,href:`/learning/quick-words?chain=${encodeURIComponent(chain.key)}`,adultOnly:true});
+    add({title:chain.title,href:`/learning/quick-words?chain=${encodeURIComponent(chain.key)}`,adultOnly:true});
   }
-  cache.set(child,result);return result;
+  const projection={materials:result,unplaced};cache.set(child,projection);return projection;
+}
+
+/** Unknown material has no implicit destination; the production content gate rejects it. */
+export function thematicMaterials(child:boolean){return projectMaterials(child).materials;}
+export function validateThematicPlacement(){
+  const errors:string[]=[],themes=[...learningThemes,...laterThemes],ids=new Set(themes.map(theme=>theme.id));
+  for(const [key,place] of Object.entries(thematicPlacements)){
+    if(!ids.has(place.theme))errors.push(`Unknown collection for ${key}: ${place.theme}`);
+    if(place.section&&!["work","advanced"].includes(place.section))errors.push(`Unknown subsection for ${key}`);
+  }
+  const units=themes.flatMap(theme=>[...theme.units,...theme.advancedUnits??[],...theme.furtherUnits??[]]);
+  for(const unit of generalPlanUnits)if(units.filter(number=>number===unit.unit).length!==1)errors.push(`Primary placement must be unique for U${unit.unit}`);
+  for(const number of units)if(!generalPlanUnits.some(unit=>unit.unit===number))errors.push(`Unknown grammar unit ${number}`);
+  for(const child of [false,true])for(const key of projectMaterials(child).unplaced)errors.push(`Unplaced ${child?"child":"adult"} material: ${key}`);
+  return errors;
 }

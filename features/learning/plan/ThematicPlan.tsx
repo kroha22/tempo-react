@@ -53,18 +53,23 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
     </nav></details></li>;
   }
   function theme(theme:LearningTheme,index:number){
+    const additional=extra.get(theme.id)??[];
+    const sectionRows=(section:"work"|"advanced")=>[...theme.resources,...additional].filter(item=>item.section===section&&!(child&&item.adultOnly));
+    const work=sectionRows("work"),advanced=sectionRows("advanced");
     return <details className={styles.theme} key={theme.id} data-tone={index%5} data-route-block={`theme:${theme.id}`} open={openBlock===`theme:${theme.id}`}>
       <summary><CatalogThumbnail id={theme.art}/><span><strong>{theme.title}</strong><small>{theme.cue}</small></span><b aria-hidden="true">＋</b></summary>
       <div className={styles.materials}>
         {theme.id==="people"&&<p>Имя, происхождение, профессии, характер и настроение. Возраст — дальше с TER.</p>}
-        {theme.id==="space"&&<p>ESTAR — где находится; HÁ — что есть. Полный HAVER остаётся в дальнейших темах.</p>}
+        {theme.id==="space"&&<p>ESTAR — где находится; HÁ — что есть. Сложные формы HAVER — в дальнейшей практике ниже.</p>}
         {theme.id==="weather"&&<p>Состояние и погода возвращают к U02/U03. Погодные выражения используем по смыслу, не только с ESTAR.</p>}
         {theme.id==="needs"&&<p>Опора: глаголы U07/U09 и TER. Полный раздел модальных значений U31 ещё готовится.</p>}
-        <ul>{theme.resources.map(resource)}</ul>
+        <ul>{theme.resources.filter(item=>!item.section).map(resource)}</ul>
         {!!theme.reviewUnits?.length&&<details className={styles.support}><summary><ThemeRowIcon kind="book"/>Грамматическая опора</summary><ul>{theme.reviewUnits.map(number=>{const unit=generalPlanUnits.find(unit=>unit.unit===number)!;return unit.lesson?<li key={number}><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}/explanation`}><ThemeRowIcon kind={unitIcon(number)}/><span>{unit.title}</span><small>Разбор →</small></LegacyLessonLink></li>:null;})}</ul></details>}
         {theme.units.length>0&&<ul className={styles.units}>{theme.units.map(unitRow)}</ul>}
-        {!!extra.get(theme.id)?.filter(item=>!item.wordSource).length&&<details className={styles.support}><summary><ThemeRowIcon kind="practice"/>Ещё занятия и повторы</summary><ul>{extra.get(theme.id)!.filter(item=>!item.wordSource).map(resource)}</ul></details>}
-        {(!!theme.furtherUnits?.length||!!extra.get(theme.id)?.some(item=>item.wordSource))&&<details className={styles.support}><summary><ThemeRowIcon kind="words"/>Слова и выражения</summary><ul>{extra.get(theme.id)?.filter(item=>item.wordSource).map(resource)}</ul><ul className={styles.units}>{theme.furtherUnits?.map(unitRow)}</ul></details>}
+        {work.length>0&&<details className={styles.support} data-theme-section="work"><summary><ThemeRowIcon kind="calendar"/>{child?"Учёба и другие дела":"Работа и встречи"}</summary><ul>{work.map(resource)}</ul></details>}
+        {(advanced.length>0||!!theme.advancedUnits?.length)&&<details className={styles.support} data-theme-section="advanced"><summary><ThemeRowIcon kind="book"/>Дальнейшая практика</summary><ul>{advanced.map(resource)}</ul><ul className={styles.units}>{theme.advancedUnits?.map(unitRow)}</ul></details>}
+        {additional.some(item=>!item.wordSource&&!item.section)&&<details className={styles.support}><summary><ThemeRowIcon kind="practice"/>Ещё занятия и повторы</summary><ul>{additional.filter(item=>!item.wordSource&&!item.section).map(resource)}</ul></details>}
+        {(!!theme.furtherUnits?.length||additional.some(item=>item.wordSource&&!item.section))&&<details className={styles.support}><summary><ThemeRowIcon kind="words"/>Слова и выражения</summary><ul>{additional.filter(item=>item.wordSource&&!item.section).map(resource)}</ul><ul className={styles.units}>{theme.furtherUnits?.map(unitRow)}</ul></details>}
 
       </div>
     </details>;
