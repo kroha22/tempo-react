@@ -54,6 +54,7 @@ import {wordCardMeaningChoices} from "../content/reviewed-word-card-meanings";
 import type {LessonWordPractice} from "../content/lesson-word-practice";
 import {sharedPracticesForWords,sharedWordPracticeHref} from "../content/shared-word-practice";
 import {PaperAccordion} from "./PaperAccordion";
+import {SequenceWordBar,useSequenceCompletion} from "../learning/plan/SequenceCompletion";
 
 const sourceGameTitles={catch:"Лови слова",memory:"Мемори",pairs:"Пары",builder:"Собери слово",listening:"Послушай и выбери",letters:"Вставь букву",...extraGameTitles};
 type Mode = "memory" | "sorting" | "builder" | "sequence" | "pairs" | "writing" | "search" | "letters" | "listening" | "placement" | "dictation";
@@ -77,6 +78,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     return () => { dialog?.removeEventListener("cancel",keepOpen);if(dialog?.open && dialog.close) dialog.close(); };
   }, [visible]);
   const learner = useProfileLearning();
+  const sequence=useSequenceCompletion();
   const personal=usePersonalWords();
   function mistake(id:string){const word=pack?.words.find(word=>word.id===id);if(word&&pack){personal.add(word,pack,true);const ids=[...new Set([...mistakeIds,id])];setMistakeIds(ids);remember({mistakeIds:ids});}}
   const isChild = learner?.profile.child ?? child;
@@ -108,7 +110,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const [cardSession,setCardSession]=useState(initialPosition);
   const [run,setRun]=useState(0);
   const [round,setRound]=useState(Math.max(0,wordRoundRanges(initialPack?.words.length??0).findIndex(range=>initialIndex<range.end)));
-  const [stage,setStage]=useState<WordLearningSession["stage"]>(initialSaved?.stage??"choice");
+  const [stage,setStage]=useState<WordLearningSession["stage"]>(initialSaved?.stage??(sequence?"training":"choice"));
   const [mistakeIds,setMistakeIds]=useState<string[]>(initialSaved?.mistakeIds??[]);
   const [practiceIds,setPracticeIds]=useState<string[]|undefined>(initialSaved?.practiceIds);
   const [completedKind,setCompletedKind]=useState<"cards"|"training">(initialSaved?.completedKind??"cards");
@@ -139,10 +141,10 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const canListen=listeningGameWords(roundWords).length>=2;
   const spatial=spatialCapability(pack);
   const modes=[...(spatial?[spatial]:[]),"pairs",...(pack&&canPlayWordMemory(pack,roundWords)?["memory" as const]:[]),...(pack&&canSortFood(pack.words)&&foodSortingWords(roundWords).length?["sorting" as const]:[]),...(canLetters?["builder" as const]:[]),...(orderedCalendarWords(roundWords).length>=2?["sequence" as const]:[]),...(canLetters?["letters" as const]:[]),...(canListen?["listening" as const]:[]),...(isChild||focusedWriting?["writing" as const]:[]),...(isChild&&canSearch?["search" as const]:[])] as Mode[];
-  function remember(next:Partial<WordLearningSession>,setId=pack?.id){
+  function remember(next:Partial<WordLearningSession>,setId=pack?.id,finished=false){
     if(!setId)return;
     const value={setId,stage,index:cardSession.index,viewed:cardSession.viewed,mode,mistakeIds,practiceIds,completedKind,updatedAt:wordSessionTimestamp(),...next,...(setId==="browse:deck:basic"?{displayVersion:2 as const}:{})};
-    return learner?.update(current=>({...current,wordSession:value,viewedWordIds:[...new Set([...(current.viewedWordIds??[]),...value.viewed])],wordSessions:mergeWordSessions(current.wordSessions,current.wordSession?[current.wordSession]:[],[value])}))??true;
+    return learner?.update(current=>{const updated={...current,wordSession:value,viewedWordIds:[...new Set([...(current.viewedWordIds??[]),...value.viewed])],wordSessions:mergeWordSessions(current.wordSessions,current.wordSession?[current.wordSession]:[],[value])};return finished?(sequence?.stamp(updated,{kind:"words",owner:setId})??updated):updated;})??true;
   }
   function choose(item:WordLearningSet,resume?:WordLearningSession){
     saveCatalogPosition();
@@ -160,7 +162,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     setRound(Math.max(0,wordRoundRanges(item.words.length).findIndex(range=>next.index<range.end)));
   }
   function phase(next:typeof stage){setStage(next);remember({stage:next});}
-  function finish(){const kind=stage==="cards"?"cards":"training";setCompletedKind(kind);setStage("summary");remember({stage:"summary",completedKind:kind});}
+  function finish(){const kind=stage==="cards"?"cards":"training";setCompletedKind(kind);setStage("summary");remember({stage:"summary",completedKind:kind},pack?.id,kind==="training"&&!practiceIds?.length&&(visibleMode==="pairs"||!hasNextRound));}
   function repeat(ids?:string[]){setPracticeIds(ids);setMistakeIds([]);setCardSession({index:roundStart,viewed:[]});setRun(value=>value+1);setStage("cards");remember({stage:"cards",index:roundStart,viewed:[],mistakeIds:[],practiceIds:ids});}
   function nextRound(){const index=roundEnd;setPracticeIds(undefined);setMistakeIds([]);setRound(value=>value+1);setCardSession({index,viewed:[]});setRun(value=>value+1);setStage("choice");remember({stage:"choice",index,viewed:[],mistakeIds:[],practiceIds:undefined});}
   const difficult=roundWords.filter(word=>mistakeIds.includes(word.id)||personal.rows.some(row=>row.wordId===word.id&&row.needsPractice));
@@ -211,6 +213,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
     <header className={styles.header}><LearningBackButton className={styles.back} label={review?"Назад":pack ? stage==="training"?"Назад":(stage==="cards"||stage==="summary")?"К активностям":returnToSource?"К теме":"Все наборы" : collection?"Все сборники":"Назад к источнику"} onClick={back}/><h1 ref={heading} tabIndex={-1}>{review?"Повторение":pack ? pack.title : collection?.title??selectedTopic?.title??"Учить слова"}</h1>{!pack&&!review&&!sourceIds&&<div className={styles.headerTools} role="toolbar" aria-label="Инструменты словаря"><button type="button" className={styles.iconButton} aria-label="Поиск подборок" title="Поиск" aria-expanded={searchOpen||!!search} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>{!selectedTopic&&!collection&&<button type="button" className={styles.iconButton} aria-label="Игры со словами" title="Игры со словами" onClick={()=>{saveCatalogPosition();setCatchGame(true);}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10c3 0 5 10 3 11-2 1-4-3-5-3H9c-1 0-3 4-5 3C2 17 4 7 7 7Z"/><path d="M8 9v5m-2.5-2.5h5M16 10h.01M18 13h.01"/></svg></button>}</div>}</header>
     {!headerNavigation&&!pack&&!review&&!collection&&!selectedTopic&&<LearningAreaLinks current="words" onFollow={href=>{if(parentHref==="/cards"&&href==="/cards")onBack();}}/>}
     {!pack&&!review&&<PhraseContinuationLinks/>}
+    <SequenceWordBar/>
     {learner?.savingError&&<p role="alert">Продолжение не сохранено. <button type="button" onClick={()=>remember({})}>Повторить сохранение</button></p>}
     {!review&&!pack&&resumeSet&&<details className={styles.moreLinks}><summary>Как работает продолжение</summary><p className={styles.cue}>«Продолжить» открывает сохранённую подборку и активность. В профиле сохраняется позиция просмотра карточек. Незавершённый раунд упражнения начинается заново; сохранённые результаты и личная колода остаются.</p></details>}
     {!review&&pack&&stage==="training"&&<p className={styles.cue}>{learner?"В профиле сохраняются подборка и выбранная активность. После выхода незавершённый раунд начинается заново; введённые ответы и игровое поле не восстанавливаются. Сохранённые результаты и личная колода остаются.":"Без профиля это пробная тренировка. После выхода незавершённый раунд начинается заново."}</p>}
@@ -224,7 +227,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
       <WordRoundCompletion value={{finish,summary}}><div key={`${pack.id}:${round}`} className={styles.exercise}>
         {stage==="cards"&&!lessonPractice&&<WordSortingCards key={`${pack.id}:${round}:${run}`} words={roundWords} set={pack} initialViewed={cardSession.viewed} onComplete={finish} onClassified={(id,grade)=>{const viewed=[...new Set([...cardSession.viewed,id])],next=roundWords.find(word=>!viewed.includes(word.id)),index=next?pack.words.findIndex(word=>word.id===next.id):Math.max(roundStart,roundEnd-1),ids=grade===0?[...new Set([...mistakeIds,id])]:mistakeIds;if(!remember({index,viewed,mistakeIds:ids}))return false;setCardSession({index,viewed});setMistakeIds(ids);return true;}}/>}
         {stage==="cards"&&lessonPractice&&<WordActivityFrame kind="cards" key={`${pack.id}:${round}:cards`}><VocabularyCards key={`${pack.id}:${run}`} words={roundWords} initialSession={{...cardSession,index:cardSession.index-roundStart}} onSessionChange={(localIndex,viewed)=>{const index=localIndex+roundStart;setCardSession({index,viewed});remember({index,viewed});}} onComplete={finish} textOnly={!roundWords.some(word=>word.illustration)} renderRating={lessonPractice?undefined:word=><TopicWordRating word={word} set={pack} onRated={grade=>{if(grade===0){const ids=[...new Set([...mistakeIds,word.id])];setMistakeIds(ids);remember({mistakeIds:ids});}}}/>} renderDetails={word=><><SaveWordSet key={`save:${word.id}`} set={{...pack,words:[word]}} additionalSource={lessonPractice?.source}/>{pack.kind==="verbs"&&<QuickVerbDetails key={`details:${word.id}`} wordId={word.id} active/>}</>}/></WordActivityFrame> }
-        {stage==="training"&&visibleMode === "pairs" && <WordActivityFrame kind="pairs" key={`${pack.id}:${round}:pairs`}><WordPairs key={`${pack.id}:${round}`} words={pack.words} blocks={pairBlocks} continuous onMistake={mistake} embedded minimal maxVisible={6} onComplete={()=>phase("choice")}/></WordActivityFrame>}
+        {stage==="training"&&visibleMode === "pairs" && <WordActivityFrame kind="pairs" key={`${pack.id}:${round}:pairs`}><WordPairs key={`${pack.id}:${round}`} words={pack.words} blocks={pairBlocks} continuous onMistake={mistake} embedded minimal maxVisible={6} onComplete={sequence?finish:()=>phase("choice")}/></WordActivityFrame>}
         {stage==="training"&&(isChild||focusedWriting) && visibleMode === "writing" && <VocabularyWriting onMistake={mistake} words={roundWords} title={pack.title} phrases={pack.kind==="phrases"} standalone={focusedWriting} trackHints={focusedWriting} compact={focusedWriting} onComplete={focusedWriting?()=>phase("choice"):undefined} completionLabel="К активностям"/>}
         {stage==="training"&&isChild && visibleMode === "search" && canSearch && <WordSearch words={roundWords} title={pack.title} embedded/>}
         {stage==="training"&&visibleMode==="memory"&&<WordMemory key={`${pack.id}:${round}:memory:${run}`} words={roundWords} attempt={run} child={isChild} onMistake={mistake} onComplete={()=>phase("choice")}/>}

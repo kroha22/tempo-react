@@ -6,12 +6,14 @@ import styles from "./ChildProfile.module.css";
 import {TempoCharacter} from "./TempoCharacter";
 import {WordRoundCompletion,WordRoundResult} from "./WordRoundCompletion";
 import {CompactIcon} from "../../shared/ui/CompactIcon";
+import {useSequenceCompletion} from "../learning/plan/SequenceCompletion";
 
 export const ChildPresentation = createContext(false);
 export function useChildPresentation() { const presentation = useContext(ChildPresentation); return useProfileLearning()?.profile.child ?? presentation; }
 
 export function ActivityCompletion({ id, title, group, correct, total, children, child, record = true, scoreLabel = "Самостоятельно" }: ActivityResult & { id: string; children?: ReactNode; child?: boolean; record?: boolean; scoreLabel?: string }) {
   const learner = useProfileLearning();
+  const sequence=useSequenceCompletion();
   const wordRound=useContext(WordRoundCompletion);
   const presentation = useChildPresentation();
   const isChild = child ?? presentation;
@@ -20,8 +22,8 @@ export function ActivityCompletion({ id, title, group, correct, total, children,
   useEffect(() => {
     if (!record || !learner || total < 1 || attempted.current === id) return;
     attempted.current = id;
-    learner.update(current => recordActivity(current, id, { title, group, correct, total }));
-  }, [record, learner, id, title, group, correct, total]);
+    learner.update(current => {const next=recordActivity(current,id,{title,group,correct,total});return sequence?.stamp(next,{kind:"activity",owner:id})??next;});
+  }, [record, learner, id, title, group, correct, total, sequence]);
   useEffect(() => {
     if (!isChild) return;
     heading.current?.focus({preventScroll:true});

@@ -17,9 +17,11 @@ import {phraseAvailability} from "./phrase-continuation";
 import {PhraseAnswerOptions} from "./PhraseAnswerOptions";
 import {CompactIcon} from "../../shared/ui/CompactIcon";
 import {LearningResultHeading,LearningResultStats} from "../../shared/ui/LearningResult";
+import {useSequenceCompletion} from "../learning/plan/SequenceCompletion";
 
 export function PhraseChainPractice({chain,onBack,reviewRequested=false}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested?:boolean}){return <EnsureQueryScope><Chain key={`${chain.id}:${reviewRequested}`} chain={chain} onBack={onBack} reviewRequested={reviewRequested}/></EnsureQueryScope>;}
 function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBack:()=>void;reviewRequested:boolean}){
+  const sequence=useSequenceCompletion();
   const learner=useProfileLearning(),visible=useContext(LearningViewVisible);
   const [demo,setDemo]=useState<PhraseRun>(),[pending,setPending]=useState<PhraseRun>();
   const [heard,setHeard]=useState(""),[clock,setClock]=useState(()=>Date.now());
@@ -37,7 +39,7 @@ function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBac
   useLayoutEffect(()=>{if(caret.current!==null){const position=caret.current;caret.current=null;input.current?.setSelectionRange(position,position);}},[run?.revision]);
   function save(next:PhraseRun){
     if(!learner){setDemo(next);return true;}
-    const okay=learner.update(current=>({...current,phraseChains:mergePhraseChains(current.phraseChains,[{chainId:chain.id,version:1,current:next}])}));
+    const okay=learner.update(current=>{const updated={...current,phraseChains:mergePhraseChains(current.phraseChains,[{chainId:chain.id,version:1,current:next}])};return next.phase==="summary"&&!reviewRequested?(sequence?.stamp(updated,{kind:"chain",owner:chain.id})??updated):updated;});
     setPending(okay?undefined:next);return okay;
   }
   function act(action:PhraseAction){if(!run||blocked)return false;return save(changePhraseRun(run,action,Date.now(),chain));}

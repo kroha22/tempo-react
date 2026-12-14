@@ -77,6 +77,7 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
   }
   return <section className={styles.plan} aria-label="Общий тематический план">
     <header><h1 tabIndex={-1}>Темы</h1><p>Уроки, слова и практика вместе</p></header>
+    {learner&&<p><LegacyLessonLink href="/learning/sequence"><ThemeRowIcon kind="compass"/> {learner.learning.sequence?.phase==="done"?"Повторить подборку":learner.learning.sequence?"Продолжить подборку":"Шаг за шагом · первая подборка"} →</LegacyLessonLink></p>}
     {(active?.lesson||savedSet||lastPractice)&&<details className={styles.resume}><summary>Продолжить начатое</summary><ul>
       {active?.lesson&&<li><LegacyLessonLink href={`/learning/gramatica-ativa/${active.lesson.slug}`}>{active.title} →</LegacyLessonLink></li>}
       {savedSet&&<li><LegacyLessonLink href={`${wordHref(savedSet.id)}&resume=1`}>Слова: {savedSet.title} →</LegacyLessonLink></li>}

@@ -6,11 +6,13 @@ import { validateVocabularyLessons, vocabularyLessons } from "../features/conten
 import { validateContentPack, validateLegacyVerbDeck } from "../features/content/validation.ts";
 import {validateWorkshopContent} from "../features/content/validate-workshop-content.ts";
 import {validateThematicPlacement} from "../features/learning/plan/thematic-materials.ts";
+import {validateSequence} from "../features/learning/plan/validate-sequence.ts";
 
 validateContentPack(firstVerticalSliceContentPack);
 validateLegacyVerbDeck(verbCards);
 console.log("Workshop content:",validateWorkshopContent());
 const vocabularyErrors = [
+  ...validateSequence(),
   ...validateThematicPlacement(),
   ...validateGramaticaVocabulary(),
   ...validateGeneralVocabulary(generalVocabulary),

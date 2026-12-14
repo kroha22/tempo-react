@@ -44,6 +44,7 @@ import {legacyCardGroups,legacyCardsHref} from "@/features/content/legacy-cards"
 import {FoodFlow} from "@/features/practice/FoodFlow";
 import {QuickWords} from "@/features/practice/QuickWords";
 import {WordLearningReturn} from "@/features/practice/WordLearningEntry";
+import {SequentialLearning} from "@/features/learning/plan/SequentialLearning";
 
 export function relatedDestination(href: string) {
   if(href.startsWith("/learning/practice?")){
@@ -66,6 +67,7 @@ export function RelatedLearning({ href, onBack }: { href: string; onBack: () => 
   const destination = relatedDestination(href);
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
+  if(href==="/learning/sequence")return <SequentialLearning render={(next,back)=><RelatedLearning key={next} href={next} onBack={back}/>}/>;
   if(href==="/learning/plan/words")return <PlanWords/>;
   if(href.split("?")[0]==="/learning/plan/school"){const params=new URLSearchParams(href.split("?")[1]);return <PlanSchoolLesson key={href} unitId={params.get("unit")??undefined} wordsOnly={params.get("words")==="1"}/>;}
   if(href==="/learning/workshop")return <LearningWorkshop onBack={onBack}/>;
