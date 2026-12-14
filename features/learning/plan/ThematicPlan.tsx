@@ -42,7 +42,8 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
     if(!href)return null;
     const result=item.schoolId&&!learner?.savingError?learner?.learning.activities?.[`prep:${item.schoolId}`]:undefined;
     const total=item.schoolId?preparationUnits.find(unit=>unit.id===item.schoolId)?.questions.length:undefined;
-    return <li key={`${item.title}:${href}`}><LegacyLessonLink href={href}><ThemeRowIcon kind={resourceIcon(item.title,href)}/><span>{item.title}</span><small>{set?`Слова · ${set.words.length}`:result&&result.total===total?`Практика · ${result.correct}/${result.total}`:"Открыть"} <span aria-hidden="true">→</span></small></LegacyLessonLink></li>;
+    const iconKey=item.wordSource?`words:${item.wordSource}`:item.href!;
+    return <li key={`${item.title}:${href}`}><LegacyLessonLink href={href}><ThemeRowIcon kind={resourceIcon(iconKey)}/><span>{item.title}</span><small>{set?`Слова · ${set.words.length}`:result&&result.total===total?`Практика · ${result.correct}/${result.total}`:"Открыть"} <span aria-hidden="true">→</span></small></LegacyLessonLink></li>;
   }
   function unitRow(number:number){
     const unit=generalPlanUnits.find(unit=>unit.unit===number)!;

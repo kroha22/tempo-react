@@ -5,6 +5,8 @@ import {phraseChains} from "../../content/phrase-chains";
 import {learningThemes,laterThemes,type ThemeResource} from "./thematic-plan";
 import {thematicPlacements} from "./thematic-placements";
 import {generalPlanUnits} from "./model";
+import {resourceIcons} from "./thematic-icons";
+import {isIconKind,unitIcon} from "./theme-icon-model";
 
 type Projection={materials:Map<string,ThemeResource[]>;unplaced:string[]};
 const cache=new Map<boolean,Projection>();
@@ -58,6 +60,24 @@ export function validateThematicPlacement(){
   const units=themes.flatMap(theme=>[...theme.units,...theme.advancedUnits??[],...theme.furtherUnits??[]]);
   for(const unit of generalPlanUnits)if(units.filter(number=>number===unit.unit).length!==1)errors.push(`Primary placement must be unique for U${unit.unit}`);
   for(const number of units)if(!generalPlanUnits.some(unit=>unit.unit===number))errors.push(`Unknown grammar unit ${number}`);
-  for(const child of [false,true])for(const key of projectMaterials(child).unplaced)errors.push(`Unplaced ${child?"child":"adult"} material: ${key}`);
+  const iconSources=new Set<string>();
+  for(const theme of themes)for(const row of theme.resources){
+    const key=row.wordSource?`words:${row.wordSource}`:row.href;
+    if(key)iconSources.add(key);
+  }
+  for(const child of [false,true]){
+    const projection=projectMaterials(child);
+    for(const key of projection.unplaced)errors.push(`Unplaced ${child?"child":"adult"} material: ${key}`);
+    for(const rows of projection.materials.values())for(const row of rows){
+      const key=row.wordSource?`words:${row.wordSource}`:row.href;
+      if(key)iconSources.add(key);
+    }
+  }
+  for(const key of iconSources)if(!Object.hasOwn(resourceIcons,key))errors.push(`Missing semantic icon: ${key}`);
+  for(const [key,icon] of Object.entries(resourceIcons)){
+    if(!isIconKind(icon))errors.push(`Unknown semantic icon for ${key}: ${icon}`);
+    if(!iconSources.has(key))errors.push(`Stale semantic icon source: ${key}`);
+  }
+  for(const unit of generalPlanUnits)if(!isIconKind(unitIcon(unit.unit)))errors.push(`Unknown icon for U${unit.unit}`);
   return errors;
 }
