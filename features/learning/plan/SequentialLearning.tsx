@@ -61,7 +61,7 @@ function Sequence({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
       compatible&&step&&cursor?<>
         {cursor.phase==="completed"?<div role="status"><h2>Шаг завершён</h2><p>Результат сохранён. {steps[index+1]?`Дальше: ${steps[index+1].title}`:"Это последний шаг подборки."}</p><button disabled={blocked} onClick={advance}>{steps[index+1]?"Следующий шаг →":"Завершить подборку"}</button></div>:
           !available?<p role="alert">Этот набор недоступен для текущего профиля. Вернись к подборке.</p>:
-          <SequenceCompletion value={{stamp,exit,label:`${index+1} / ${steps.length} · ${step.title}`}}><div key={`${cursor.runId}:${step.key}`} className={styles.player}>{step.kind==="explanation"||step.owner.startsWith("prep:")?<TestPreparation initialUnitId={step.kind==="explanation"?step.owner:step.owner.slice(5)} onUnitChange={()=>{}} onBack={exit} onOpen={()=>{}} flowPage={step.kind==="explanation"?"theory":"practice"} separateWords/>:render(href!,exit)}</div></SequenceCompletion>}
+          <SequenceCompletion value={{stamp,exit,label:`${index+1} / ${steps.length} · ${step.title}`}}><div key={`${cursor.runId}:${step.key}`} className={styles.player}>{step.kind==="explanation"?<TestPreparation initialUnitId={step.owner} onUnitChange={()=>{}} onBack={exit} onOpen={()=>{}} flowPage="theory" separateWords/>:render(href!,exit)}</div></SequenceCompletion>}
       </>:null}
     <footer><LegacyLessonLink href="/learning/plan">К общему плану →</LegacyLessonLink>{step&&<LegacyLessonLink href={`/learning/plan?block=theme:${step.theme}`}>К теме →</LegacyLessonLink>}</footer>
   </section>;
