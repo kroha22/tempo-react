@@ -1,7 +1,8 @@
 import {z} from "zod";
+import {grammarSequenceSteps} from "./sequence-grammar-steps";
 
 /** Navigation keys only. Original hrefs and result owners are unchanged. */
-export const sequenceSteps=[
+export const legacySequenceSteps=[
   {key:"alphabet",theme:"first-words",title:"Буквы и звуки",href:"/learning/plan/school?unit=letters",kind:"explanation",owner:"letters"},
   {key:"greetings",theme:"first-words",title:"Приветствия",href:"/learning/quick-words?set=hello",kind:"words",owner:"hello"},
   {key:"being",theme:"people",title:"SER и ESTAR",href:"/learning/practice?lesson=ser-estar",kind:"activity",owner:"practice:grammar:ser-estar"},
@@ -16,11 +17,28 @@ export const sequenceSteps=[
   {key:"class-actions",theme:"class-actions",title:"Действия на уроке",href:"/learning/quick-words?set=collection%3Apairs-school-instructions",kind:"words",owner:"collection:pairs-school-instructions"},
   {key:"cooperation",theme:"together",title:"Сотрудничество и общение",href:"/learning/plan/school?unit=cooperation",kind:"activity",owner:"prep:cooperation"},
 ] as const;
-export type SequenceStep=typeof sequenceSteps[number];
+const themeOrder=["first-words","people","space","weather","everyday","needs","classroom","class-actions","together"];
+export const sequenceSteps=[...themeOrder.flatMap(theme=>[
+  ...legacySequenceSteps.filter(step=>step.theme===theme),
+  ...grammarSequenceSteps.filter(step=>step.theme===theme&&step.unit<=11&&!step.checkpoint),
+]),...grammarSequenceSteps.filter(step=>step.checkpoint),...grammarSequenceSteps.filter(step=>step.unit>=12).sort((a,b)=>a.unit-b.unit)];
+export type SequenceStep=typeof legacySequenceSteps[number]|typeof grammarSequenceSteps[number];
 const keys=sequenceSteps.map(step=>step.key) as [SequenceStep["key"],...SequenceStep["key"][]];
-export const sequenceSchema=z.strictObject({version:z.literal(1),runId:z.string().uuid(),stepKey:z.enum(keys),phase:z.enum(["running","completed","done"]),child:z.boolean(),updatedAt:z.int().nonnegative()});
+export const sequenceSchema=z.strictObject({
+  version:z.literal(1),routeRevision:z.literal(2).optional(),runId:z.string().uuid(),stepKey:z.enum(keys),
+  phase:z.enum(["running","completed","done"]),child:z.boolean(),updatedAt:z.int().nonnegative(),
+  grammarSessionId:z.string().regex(/^session:[a-f0-9-]{36}$/).optional(),
+  grammarCompletionAt:z.int().nonnegative().optional(),grammarResult:z.enum(["demonstrated","partial","not_yet"]).optional(),
+}).superRefine((row,ctx)=>{
+  const step=sequenceSteps.find(step=>step.key===row.stepKey);
+  const hasGrammar=row.grammarSessionId||row.grammarCompletionAt!==undefined||row.grammarResult;
+  if(hasGrammar&&(row.routeRevision!==2||step?.kind!=="grammar"))ctx.addIssue({code:"custom",message:"Grammar cursor on another step"});
+  if(row.grammarCompletionAt!==undefined&&!row.grammarSessionId||row.grammarResult&&row.grammarCompletionAt===undefined)ctx.addIssue({code:"custom",message:"Incomplete grammar receipt"});
+  if(step?.kind==="grammar"&&row.phase==="completed"&&!row.grammarResult||row.grammarResult&&row.phase!=="completed")ctx.addIssue({code:"custom",message:"Grammar completion needs attempt result"});
+  if(!row.routeRevision&&!legacySequenceSteps.some(step=>step.key===row.stepKey))ctx.addIssue({code:"custom",message:"Unknown legacy step"});
+});
 export type LearningSequence=z.infer<typeof sequenceSchema>;
-export function stepsFor(child:boolean){return sequenceSteps.filter(step=>!("adultOnly" in step&&step.adultOnly&&child));}
+export function stepsFor(child:boolean,revision:1|2=2):SequenceStep[]{return (revision===1?legacySequenceSteps:sequenceSteps).filter(step=>!("adultOnly" in step&&step.adultOnly&&child));}
 export function mergeSequence(a?:LearningSequence,b?:LearningSequence){
   if(!a)return b;if(!b)return a;
   return b.updatedAt>a.updatedAt||b.updatedAt===a.updatedAt&&JSON.stringify(b)>JSON.stringify(a)?b:a;

@@ -9,8 +9,9 @@ import {wordLibraryFor} from "../../content/word-learning-library";
 import {phraseChainFor} from "../../content/phrase-chains";
 import {LegacyLessonLink} from "../../practice/LegacyLessonLink";
 import {stepsFor,type LearningSequence} from "./sequence-model";
-import {SequenceCompletion,type SequenceEvidence} from "./SequenceCompletion";
-import {ThemeRowIcon} from "./ThemeRowIcon";
+import {SequenceCompletion,type SequenceEvidence,type GrammarSequenceBridge} from "./SequenceCompletion";
+import {grammarSequenceSteps} from "./sequence-grammar-steps";
+import {ThemeRowIcon,unitIcon} from "./ThemeRowIcon";
 import styles from "./SequentialLearning.module.css";
 
 export function SequentialLearning({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
@@ -22,7 +23,8 @@ function Sequence({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
   const practice=usePracticePlan();
   const [open,setOpen]=useState(false),[error,setError]=useState(false);
   const heading=useRef<HTMLHeadingElement>(null);
-  const steps=stepsFor(learner.profile.child),cursor=learner.learning.sequence;
+  const cursor=learner.learning.sequence;
+  const steps=stepsFor(learner.profile.child,cursor?.child===learner.profile.child?cursor.routeRevision??1:2);
   const step=steps.find(step=>step.key===cursor?.stepKey),index=step?steps.indexOf(step):0;
   const profile=useRef(learner.profile.id);profile.current=learner.profile.id;
   const compatible=!!cursor&&cursor.child===learner.profile.child&&!!step;
@@ -33,11 +35,11 @@ function Sequence({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
     const okay=learner.update(current=>{if(expected&&(current.sequence?.runId!==expected.runId||current.sequence.stepKey!==expected.stepKey||current.sequence.phase!==expected.phase)){matched=false;return current;}return {...current,sequence:{...next,updatedAt:Math.max(Date.now(),(current.sequence?.updatedAt??0)+1)}};});
     setError(!okay||!matched);return okay&&matched;
   }
-  function start(){if(blocked)return;if(write({version:1,runId:crypto.randomUUID(),stepKey:steps[0].key,phase:"running",child:learner.profile.child,updatedAt:Date.now()}))setOpen(true);}
+  function start(){if(blocked)return;if(write({version:1,routeRevision:2,runId:crypto.randomUUID(),stepKey:stepsFor(learner.profile.child)[0].key,phase:"running",child:learner.profile.child,updatedAt:Date.now()}))setOpen(true);}
   function advance(){
     if(!compatible||!cursor||blocked)return;
     const next=steps[index+1];
-    if(write({...cursor,stepKey:next?.key??cursor.stepKey,phase:next?"running":"done"},cursor))setOpen(!!next);
+    if(write({...cursor,stepKey:next?.key??cursor.stepKey,phase:next?"running":"done",grammarSessionId:undefined,grammarCompletionAt:undefined,grammarResult:undefined},cursor))setOpen(!!next);
   }
   function stamp(next:typeof learner.learning,evidence:SequenceEvidence){
     const current=next.sequence;
@@ -47,22 +49,47 @@ function Sequence({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
     if(owner!==evidence.owner)return next;
     return {...next,sequence:{...current,phase:"completed" as const,updatedAt:Math.max(Date.now(),current.updatedAt+1)}};
   }
+  function updateGrammar(change:(saved:LearningSequence)=>LearningSequence|undefined){
+    if(!visible||!open||!cursor||!step||step.kind!=="grammar")return false;
+    let accepted=false;
+    const okay=learner.update(current=>{
+      const saved=current.sequence;
+      if(!saved||saved.runId!==cursor.runId||saved.stepKey!==step.key||saved.child!==learner.profile.child||saved.routeRevision!==2||saved.phase==="done")return current;
+      const next=change(saved);if(!next)return current;accepted=true;
+      return next===saved?current:{...current,sequence:{...next,updatedAt:Math.max(Date.now(),saved.updatedAt+1)}};
+    });
+    return okay&&accepted;
+  }
+  const grammar:GrammarSequenceBridge|undefined=step?.kind==="grammar"?{
+    lessonId:step.owner,
+    ...(cursor?.grammarSessionId&&cursor.grammarCompletionAt!==undefined?{pending:{sessionId:cursor.grammarSessionId,completedAt:cursor.grammarCompletionAt}}:{}),
+    bind:sessionId=>updateGrammar(saved=>saved.phase!=="running"||saved.grammarCompletionAt!==undefined?undefined:saved.grammarSessionId===sessionId?saved:{...saved,grammarSessionId:sessionId}),
+    prepare:(sessionId,completedAt)=>{
+      let prepared:number|undefined;
+      const okay=updateGrammar(saved=>{if(saved.grammarSessionId!==sessionId)return;prepared=saved.grammarCompletionAt??completedAt;return saved.grammarCompletionAt!==undefined?saved:{...saved,grammarCompletionAt:prepared};});
+      return okay?prepared:undefined;
+    },
+    acknowledge:(sessionId,completedAt,result)=>updateGrammar(saved=>saved.grammarSessionId!==sessionId||saved.grammarCompletionAt!==completedAt?undefined:saved.phase==="completed"?saved.grammarResult===result?saved:undefined:{...saved,phase:"completed",grammarResult:result}),
+  }:undefined;
   const sets=[...wordBrowseSets(learner.profile.child),...wordLibraryFor(learner.profile.child)];
   const wordSet=step?.kind==="words"?sets.find(set=>set.id===step.owner||set.aliases.includes(step.owner)):undefined;
   const available=!step||step.kind!=="words"||!!wordSet;
   const href=wordSet?`/learning/quick-words?set=${encodeURIComponent(wordSet.id)}`:step?.href;
   const exit=()=>{if(!blocked)setOpen(false);};
+  const grammarPlaying=open&&step?.kind==="grammar"&&cursor?.phase==="running";
+  const overviewRows=(rows:typeof steps)=><ol>{rows.map(row=><li key={row.key} aria-current={compatible&&row.key===step?.key?"step":undefined}><span>{steps.indexOf(row)+1}</span>{row.title}</li>)}</ol>;
   return <section className={styles.root} data-playing={open} data-lesson-surface={open?"sequence":undefined} aria-label="Последовательная подборка">
-    <header><span><ThemeRowIcon kind="compass"/> Шаг за шагом</span><h1 ref={heading} tabIndex={-1}>{open&&step?step.title:"Первая подборка"}</h1><p>{compatible&&cursor?.phase!=="done"?`${index+1} / ${steps.length} · ${step?.title}`:"От первых слов к повседневным и школьным делам"}</p>{open&&<nav><button disabled={blocked} onClick={exit}>К подборке</button>{step?.kind==="explanation"&&cursor?.phase==="running"&&<button disabled={blocked} onClick={advance}>Продолжить →</button>}</nav>}</header>
+    <header><span><ThemeRowIcon kind="compass"/> Шаг за шагом</span><h1 ref={heading} tabIndex={-1}>{grammarPlaying?"Полный урок":open&&step?step.title:"Первая подборка"}</h1><p>{compatible&&cursor?.phase!=="done"?`${index+1} / ${steps.length}${grammarPlaying?"":` · ${step?.title}`}`:"От первых слов к повседневным и школьным делам"}</p>{open&&<nav><button disabled={blocked} onClick={exit}>К подборке</button>{step?.kind==="explanation"&&cursor?.phase==="running"&&<button disabled={blocked} onClick={advance}>Продолжить →</button>}</nav>}</header>
     {blocked&&<p role="alert">Продолжение ещё не сохранено. Оставь экран открытым и повтори сохранение в сообщении выше.<button type="button" onClick={()=>{if(!learner.savingError)setError(false);}}>Проверить сохранение</button></p>}
     {cursor&&!compatible&&<p role="status">Подача подборки изменилась. Можно начать подходящую подборку; результаты занятий останутся.</p>}
-    {compatible&&cursor?.phase==="done"?<><h2>Подборка завершена</h2><p>Результаты остались в своих уроках. Можно повторить подборку или выбрать другую тему.</p><button disabled={blocked} onClick={start}>Повторить подборку</button></>:
-      !open?<><p>Материалы идут друг за другом. После задания — следующий шаг; из подборки можно выйти и вернуться позже.</p>{compatible?<button disabled={blocked} onClick={()=>setOpen(true)}>Продолжить подборку</button>:<button disabled={blocked} onClick={start}>Начать подборку · {steps.length} шагов</button>}<ol>{steps.map((row,i)=><li key={row.key} aria-current={compatible&&i===index?"step":undefined}><span>{i+1}</span>{row.title}</li>)}</ol></>:
+    {compatible&&cursor?.phase==="done"?<><h2>Подборка завершена</h2><p>Результаты остались в своих уроках. Можно повторить подборку или выбрать другую тему.</p><button disabled={blocked} onClick={start}>{cursor.routeRevision?"Повторить подборку":"Начать обновлённую подборку"}</button></>:
+      !open?<><p>Материалы идут друг за другом. После задания — следующий шаг; из подборки можно выйти и вернуться позже.</p>{compatible?<button disabled={blocked} onClick={()=>setOpen(true)}>Продолжить подборку</button>:<button disabled={blocked} onClick={start}>Начать подборку · {steps.length} шагов</button>}{steps.length>15?<>{overviewRows(steps.slice(index,index+3))}<details><summary>Все шаги · {steps.length}</summary>{overviewRows(steps)}</details></>:overviewRows(steps)}</>:
       compatible&&step&&cursor?<>
-        {cursor.phase==="completed"?<div role="status"><h2>Шаг завершён</h2><p>Результат сохранён. {steps[index+1]?`Дальше: ${steps[index+1].title}`:"Это последний шаг подборки."}</p><button disabled={blocked} onClick={advance}>{steps[index+1]?"Следующий шаг →":"Завершить подборку"}</button></div>:
+        {cursor.phase==="completed"?<div role="status"><h2>{cursor.grammarResult&&cursor.grammarResult!=="demonstrated"?"Урок завершён · стоит повторить":"Шаг завершён"}</h2><p>Результат сохранён.{cursor.grammarResult==="demonstrated"?" Получилось в этой проверке; это не отметка устойчивого освоения.":cursor.grammarResult?" Эта попытка требует повторения; прежний лучший результат урока сохраняется.":""} {steps[index+1]?`Дальше: ${steps[index+1].title}`:"Это последний шаг подборки."}</p><button disabled={blocked} onClick={advance}>{steps[index+1]?"Следующий шаг →":"Завершить подборку"}</button></div>:
           !available?<p role="alert">Этот набор недоступен для текущего профиля. Вернись к подборке.</p>:
-          <SequenceCompletion value={{stamp,exit,label:`${index+1} / ${steps.length} · ${step.title}`}}><div key={`${cursor.runId}:${step.key}`} className={styles.player}>{step.kind==="explanation"?<TestPreparation initialUnitId={step.owner} onUnitChange={()=>{}} onBack={exit} onOpen={()=>{}} flowPage="theory" separateWords/>:render(href!,exit)}</div></SequenceCompletion>}
+          <SequenceCompletion value={{stamp,exit,grammar,label:`${index+1} / ${steps.length} · ${step.title}`}}><div key={`${cursor.runId}:${step.key}`} className={styles.player}>{step.kind==="explanation"?<TestPreparation initialUnitId={step.owner} onUnitChange={()=>{}} onBack={exit} onOpen={()=>{}} flowPage="theory" separateWords/>:render(href!,exit)}</div></SequenceCompletion>}
       </>:null}
+    {!open&&cursor&&!cursor.routeRevision&&<aside><p>Текущее место сохранено в прежней подборке. Обновлённая версия добавляет 30 полных уроков и итоговое повторение.</p><button disabled={blocked} onClick={()=>{if(window.confirm("Начать обновлённую подборку сначала? Текущее место в подборке будет заменено. Результаты всех уроков, слова и карточки сохранятся."))start();}}>Начать обновлённую подборку</button><details><summary>Что добавлено · {grammarSequenceSteps.length} урок</summary><ul>{grammarSequenceSteps.map(row=><li key={row.key}><LegacyLessonLink href={row.href}><ThemeRowIcon kind={unitIcon(row.unit)}/>{row.title} →</LegacyLessonLink></li>)}</ul></details></aside>}
     <footer><LegacyLessonLink href="/learning/plan">К общему плану →</LegacyLessonLink>{step&&<LegacyLessonLink href={`/learning/plan?block=theme:${step.theme}`}>К теме →</LegacyLessonLink>}</footer>
   </section>;
 }

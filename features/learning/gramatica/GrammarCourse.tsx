@@ -21,6 +21,7 @@ import {LearningResultHeading,LearningResultStats} from "../../../shared/ui/Lear
 import {SavedStudyItemLibrary} from "../../cards/saved-items/SavedStudyItemLibrary";
 import {GeneralPlan} from "../plan/GeneralPlan";
 import {useProfileLearning} from "../../practice/profile-learning";
+import {useSequenceCompletion} from "../plan/SequenceCompletion";
 
 export function GrammarCourse({ slug, practiceOnly = false }: { slug?: string; practiceOnly?: boolean }) {
   if(slug==="saved")return <section><h1>Мои карточки из уроков</h1><p><LegacyLessonLink href={reviewHref()}>Повторять карточки →</LegacyLessonLink></p><SavedStudyItemLibrary/><LegacyLessonLink href="/learning/plan">К общему плану →</LegacyLessonLink></section>;
@@ -43,6 +44,7 @@ function GrammarExplanation({lesson}:{lesson:GrammarLesson}){
   return <section className={styles.course} data-lesson-surface="grammar"><LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink><span className="tempo-kicker">Урок {lesson.unit} · Объяснение</span><h1><CompactIcon name="book"/>{lesson.title}</h1><article className={styles.card}><GrammarDescription lesson={lesson}/></article><LegacyLessonLink className={styles.next} href={wordBatchHref(lesson.unit)}>Разобрать слова урока →</LegacyLessonLink><LegacyLessonLink className={styles.next} href={`/learning/gramatica-ativa/${lesson.slug}`}>К проверке и практике →</LegacyLessonLink>{[...pastGrammarUnits,...futureGrammarUnits].find(l=>l.unit===lesson.unit)?.related.map(link=><LegacyLessonLink key={link.href} href={link.href}>{link.title} →</LegacyLessonLink>)}</section>;
 }
 function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; practiceOnly: boolean }) {
+  const sequence=useSequenceCompletion();
   const learner=useProfileLearning();
   const session = useGrammarSession(lesson, practiceOnly);
   const { view, busy, error } = session;
@@ -59,7 +61,7 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
   const exitMistakes = view.status === "summary" && view.snapshot ? grammarTasks(lesson, "exit").filter((t) => !grammarAnswerCorrect(t, view.snapshot!.answers[t.id] ?? "")) : [];
   return <section className={styles.course} data-lesson-surface="grammar">
     <LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>
-    <span className="tempo-kicker">{lesson.checkpoint?"Повторение U01–U11":`Урок ${lesson.unit}`} · Взрослый вариант</span>
+    <span className="tempo-kicker">{lesson.checkpoint?"Повторение U01–U11":`Урок ${lesson.unit}`}{!learner?.profile.child&&" · Взрослый вариант"}</span>
     <h1 ref={heading} tabIndex={-1}><CompactIcon name="book"/>{lesson.title}</h1>
     <details className="lesson-support"><summary><CompactIcon name="words"/>Материалы урока</summary>
     {!lesson.checkpoint&&<><LegacyLessonLink href={vocabularyHref(lesson.unit)}>Слова и карточки урока {lesson.unit} →</LegacyLessonLink>
@@ -91,6 +93,7 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
       {view.snapshot.phase !== "diagnostic" && lesson.vocabulary.length > 0 && <details><summary>Словарь урока</summary><dl>{lesson.vocabulary.map((v) => <div key={v.slug}><dt lang="pt-PT">{v.pt}</dt><dd>{v.ru}</dd></div>)}</dl></details>}
     </article>}
     {view.status === "summary" && <article data-learning-result className={styles.card}>
+      {sequence?.grammar&&!view.snapshot&&<p>Это прежний сохранённый итог. Чтобы завершить этот шаг подборки новой попыткой, нажми «Повторить урок».</p>}
       <LearningResultHeading>{view.demonstrated ? "Получилось!" : "Проверка завершена — есть что повторить"}</LearningResultHeading>
       {!lesson.checkpoint&&view.snapshot && <LearningResultStats items={[{label:"Самостоятельная проверка",value:`${grammarExitResult(lesson, view.snapshot.answers).correct} из 5`}]}/>}
       <p>{lesson.checkpoint?"Результат по каждому навыку: два верных ответа, включая ввод, подтверждают его в этой проверке. Это не означает устойчивого освоения.":view.demonstrated ? lesson.canDo : "Нужно не менее 4 из 5 и верное ключевое задание. Повторите правило и попробуйте новую попытку."}</p>
