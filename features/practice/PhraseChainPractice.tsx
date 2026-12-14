@@ -39,7 +39,7 @@ function Chain({chain,onBack,reviewRequested}:{chain:PhraseChainDefinition;onBac
   useLayoutEffect(()=>{if(caret.current!==null){const position=caret.current;caret.current=null;input.current?.setSelectionRange(position,position);}},[run?.revision]);
   function save(next:PhraseRun){
     if(!learner){setDemo(next);return true;}
-    const okay=learner.update(current=>{const updated={...current,phraseChains:mergePhraseChains(current.phraseChains,[{chainId:chain.id,version:1,current:next}])};return next.phase==="summary"&&!reviewRequested?(sequence?.stamp(updated,{kind:"chain",owner:chain.id})??updated):updated;});
+    const okay=learner.update(current=>{const updated={...current,phraseChains:mergePhraseChains(current.phraseChains,[{chainId:chain.id,version:1,current:next}])};const confirmed=updated.phraseChains.find(row=>row.chainId===chain.id)?.current;return next.phase==="summary"&&!reviewRequested&&confirmed?.id===next.id&&confirmed.revision===next.revision?(sequence?.stamp(updated,{kind:"chain",owner:chain.id})??updated):updated;});
     setPending(okay?undefined:next);return okay;
   }
   function act(action:PhraseAction){if(!run||blocked)return false;return save(changePhraseRun(run,action,Date.now(),chain));}
