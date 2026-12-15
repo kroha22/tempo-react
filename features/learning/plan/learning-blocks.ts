@@ -1,0 +1,11 @@
+/** Shared editorial map. All entries refer to existing themes and navigation keys. */
+export const learningBlocks=[
+  {id:"first-talk",title:"Первые разговоры и о себе",cue:"Поздороваться, представиться, рассказать о себе",themes:["first-words","people"],steps:["alphabet","greetings","grammar-identity-and-origin","grammar-location-and-state","grammar-identity-or-state","being"]},
+  {id:"around-me",title:"Где я и что вокруг",cue:"Дом, расположение, погода и одежда",themes:["space","weather"],steps:["positions","room","weather"]},
+  {id:"my-day",title:"Мой день и повседневные дела",cue:"Действия, время, привычки и вещи",themes:["everyday"],steps:["day","grammar-everyday-ar","grammar-everyday-er","grammar-irregular-er-use","grammar-ir-alternations","grammar-movement-and-requests","grammar-habit-and-current-action","grammar-action-in-progress","routine"]},
+  {id:"asking",title:"Хочу, нужно, прошу",cue:"Предпочтения, еда, кафе и покупки",themes:["needs"],steps:["grammar-possession-age-and-sensations","requests","cafe"]},
+  {id:"school",title:"В школе и вместе",cue:"Предметы, действия, игры и общение",themes:["classroom","class-actions","together"],steps:["class-materials","class-actions","cooperation","grammar-review-foundations"]},
+  {id:"further",title:"Рассказываю подробнее",cue:"Прошлое, планы, сложные конструкции и другие темы",themes:["past","linked-actions","instructions","city","body-health","nature"],steps:["grammar-past-core-verbs","grammar-past-regular-verbs","grammar-past-irregular-verbs","grammar-imperfect-habits","grammar-past-background","grammar-background-event","grammar-reflexive-placement","grammar-used-to-habits","grammar-action-states","grammar-future-predictions","grammar-polite-requests","grammar-conditional-wishes","grammar-affirmative-instructions","grammar-negative-instructions","grammar-personal-infinitive","grammar-earlier-past","grammar-recent-repetition","grammar-gerund-gradual-actions","grammar-haver-existence-intention"]},
+] as const;
+export function learningBlockForTheme(theme:string){return learningBlocks.find(block=>(block.themes as readonly string[]).includes(theme));}
+export function learningBlockForStep(key:string){return learningBlocks.find(block=>(block.steps as readonly string[]).includes(key));}

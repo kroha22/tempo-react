@@ -1,4 +1,5 @@
-import {sequenceSteps,stepsFor} from "./sequence-model";
+import {sequenceSteps,revisionTwoSteps,stepsFor} from "./sequence-model";
+import {learningBlocks} from "./learning-blocks";
 import {wordBrowseSets} from "../../content/word-browse-sets";
 import {wordLibraryFor} from "../../content/word-learning-library";
 import {phraseChainFor} from "../../content/phrase-chains";
@@ -10,6 +11,9 @@ import {grammarSequenceSteps} from "./sequence-grammar-steps";
 export function validateSequence(){
   const errors:string[]=[];
   if(new Set(sequenceSteps.map(step=>step.key)).size!==sequenceSteps.length)errors.push("Duplicate sequence navigation key");
+  const mappedThemes=learningBlocks.flatMap(block=>[...block.themes]);
+  for(const theme of [...learningThemes,...laterThemes])if(mappedThemes.filter(id=>id===theme.id).length!==1)errors.push(`Learning block placement must be unique: ${theme.id}`);
+  for(const step of revisionTwoSteps)if(sequenceSteps.filter(row=>row.key===step.key).length!==1)errors.push(`Missing existing sequence step: ${step.key}`);
   for(const child of [false,true])for(const step of stepsFor(child)){
     if(![...learningThemes,...laterThemes].some(theme=>theme.id===step.theme))errors.push(`Unknown sequence theme: ${step.key}`);
     if(step.kind==="words"){

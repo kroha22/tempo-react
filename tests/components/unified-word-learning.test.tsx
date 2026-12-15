@@ -65,9 +65,23 @@ it("resumes the same card after remount and keeps the second profile empty",asyn
   await openWordSet(user,/Цвета/);await user.click(screen.getByRole("button",{name:/^Карточки слов/}));
   await user.click(screen.getByRole("button",{name:"Перевернуть карточку"}));await user.click(screen.getByRole("button",{name:"Следующая карточка"}));
   expect(stored.wordSession?.index).toBe(1);first.unmount();
-  render(<Harness initial={stored}/>);await user.click(screen.getByRole("button",{name:/Продолжить · Цвета/}));
+  render(<Harness initial={stored}/>);
+  expect(screen.getByText(/«Продолжить» вернёт к подборке/)).toBeVisible();
+  await user.click(screen.getByRole("button",{name:/Продолжить · Цвета/}));
   expect(screen.getByText("2 / 6")).toBeVisible();expect(screen.getByText("azul")).toBeVisible();cleanup();
   render(<Harness initial={emptyProfileLearning()}/>);expect(screen.queryByRole("button",{name:/Продолжить ·/})).not.toBeInTheDocument();
+});
+it("explains that writing resumes the activity rather than an unsaved answer, without rewriting stored progress",()=>{
+ const set=wordLibraryFor(true).find(set=>set.id==="colors-basic")!;
+ const learning={...emptyProfileLearning(),wordSession:{setId:set.id,stage:"training" as const,index:0,viewed:[],mode:"writing" as const,updatedAt:123}};
+ const before=structuredClone(learning),update=vi.fn(()=>true);
+ const view=()=> <ProfileLearningContext value={{profile:{id:"writing-boundary",child:true},learning,savingError:false,update}}><QuickWords initialSetId={set.id} onBack={()=>{}}/></ProfileLearningContext>;
+ const first=render(view());
+ expect(screen.getByText(/Введённый ответ не сохраняется/)).toBeVisible();
+ fireEvent.change(screen.getByRole("textbox"),{target:{value:"unfinished"}});
+ first.unmount();render(view());
+ expect(screen.getByRole("textbox")).toHaveValue("");
+ expect(learning).toEqual(before);expect(update).not.toHaveBeenCalled();
 });
 it("opens the book vocabulary in the common player and returns to its source",async()=>{
   const back=vi.fn(),user=userEvent.setup();render(<WordLearningReturn value={back}><GrammarWordBatch unit={54} practiceOnly/></WordLearningReturn>);
