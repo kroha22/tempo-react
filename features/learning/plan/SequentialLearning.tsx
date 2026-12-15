@@ -29,6 +29,10 @@ function Sequence({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
   const profile=useRef(learner.profile.id);profile.current=learner.profile.id;
   const compatible=!!cursor&&cursor.child===learner.profile.child&&!!step;
   useEffect(()=>{if(visible){heading.current?.focus({preventScroll:true});window.scrollTo(0,0);}},[open,cursor?.stepKey,cursor?.phase,visible]);
+  // A retry can commit the pending cursor through the profile's shared banner.
+  // Clear the local write failure when that acknowledged state reaches this view.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize the external profile persistence acknowledgement
+  useEffect(()=>{if(!learner.savingError)setError(false);},[cursor?.updatedAt,learner.savingError]);
   const blocked=learner.savingError||error||!!practice?.error;
   function write(next:LearningSequence,expected?:LearningSequence){
     let matched=true;
@@ -87,7 +91,7 @@ function Sequence({render}:{render:(href:string,onBack:()=>void)=>ReactNode}){
       compatible&&step&&cursor?<>
         {cursor.phase==="completed"?<div role="status"><h2>{cursor.grammarResult&&cursor.grammarResult!=="demonstrated"?"Урок завершён · стоит повторить":"Шаг завершён"}</h2><p>Результат сохранён.{cursor.grammarResult==="demonstrated"?" Получилось в этой проверке; это не отметка устойчивого освоения.":cursor.grammarResult?" Эта попытка требует повторения; прежний лучший результат урока сохраняется.":""} {steps[index+1]?`Дальше: ${steps[index+1].title}`:"Это последний шаг подборки."}</p><button disabled={blocked} onClick={advance}>{steps[index+1]?"Следующий шаг →":"Завершить подборку"}</button></div>:
           !available?<p role="alert">Этот набор недоступен для текущего профиля. Вернись к подборке.</p>:
-          <SequenceCompletion value={{stamp,exit,grammar,label:`${index+1} / ${steps.length} · ${step.title}`}}><div key={`${cursor.runId}:${step.key}`} className={styles.player}>{step.kind==="explanation"?<TestPreparation initialUnitId={step.owner} onUnitChange={()=>{}} onBack={exit} onOpen={()=>{}} flowPage="theory" separateWords/>:render(href!,exit)}</div></SequenceCompletion>}
+          <SequenceCompletion value={{stamp,exit,grammar,blocked,label:`${index+1} / ${steps.length} · ${step.title}`}}><div key={`${cursor.runId}:${step.key}`} className={styles.player}>{step.kind==="explanation"?<TestPreparation initialUnitId={step.owner} onUnitChange={()=>{}} onBack={exit} onOpen={()=>{}} flowPage="theory" separateWords/>:render(href!,exit)}</div></SequenceCompletion>}
       </>:null}
     {!open&&cursor&&!cursor.routeRevision&&<aside><p>Текущее место сохранено в прежней подборке. Обновлённая версия добавляет 30 полных уроков и итоговое повторение.</p><button disabled={blocked} onClick={()=>{if(window.confirm("Начать обновлённую подборку сначала? Текущее место в подборке будет заменено. Результаты всех уроков, слова и карточки сохранятся."))start();}}>Начать обновлённую подборку</button><details><summary>Что добавлено · {grammarSequenceSteps.length} урок</summary><ul>{grammarSequenceSteps.map(row=><li key={row.key}><LegacyLessonLink href={row.href}><ThemeRowIcon kind={unitIcon(row.unit)}/>{row.title} →</LegacyLessonLink></li>)}</ul></details></aside>}
     <footer><LegacyLessonLink href="/learning/plan">К общему плану →</LegacyLessonLink>{step&&<LegacyLessonLink href={`/learning/plan?block=theme:${step.theme}`}>К теме →</LegacyLessonLink>}</footer>

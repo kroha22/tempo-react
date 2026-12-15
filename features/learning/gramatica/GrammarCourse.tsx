@@ -71,7 +71,7 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
     </details>
     {lesson.checkpoint&&view.status!=="summary"&&<><details><summary>Как оценивается повторение</summary><p>{lesson.rule}</p></details><p className={styles.batchHint}>22 задания · можно прерваться и продолжить позже.</p></>}
     {practiceOnly && <p className={styles.notice}>Тренировка в демо: результат не сохраняется на сервере.</p>}
-    {error && <div role="alert" className={styles.error}><p>{error}</p><Button variant="secondary" onClick={session.retry} disabled={busy}>Повторить сохранение</Button></div>}
+    {error && <div role="alert" data-state="wrong" className={styles.error}><p>{error}</p><Button variant="secondary" onClick={session.retry} disabled={busy}>Повторить сохранение</Button></div>}
     {view.status === "loading" && <p role="status">Загружаем прогресс…</p>}
     {view.status === "ready" && view.snapshot.phase === "rule" && <article className={styles.card}>
       <h2>{diagnosticPassed(lesson, view.snapshot.answers) ? "Коротко освежим правило" : "Разберёмся по шагам"}</h2>
@@ -88,7 +88,7 @@ function GrammarLessonView({ lesson, practiceOnly }: { lesson: GrammarLesson; pr
         {task.options ? <fieldset disabled={busy || !!checked || !!error} className={styles.options}><legend className={styles.srOnly}>Варианты ответа</legend>{task.options.map((value) => <label key={value}><input type="radio" name="grammar-answer" value={value} checked={(recorded ?? answer) === value} onChange={() => setAnswer(value)} /><span lang={/[а-яё]/iu.test(value) ? "ru" : "pt-PT"}>{value}</span></label>)}</fieldset> : <label className={styles.inputLabel}>Ответ на португальском<input key={task.id} lang="pt-PT" aria-describedby="grammar-prompt" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={500} value={recorded ?? answer} disabled={busy || !!checked || !!error} onChange={(e) => setAnswer(e.target.value)} /></label>}
         {!checked && <Button type="submit" disabled={!answer.trim() || busy || !!error}><CompactIcon name="check"/>Проверить</Button>}
       </form>
-      {checked && <div className={correct ? styles.feedback : styles.error} role="status"><strong>{correct ? "Верно" : "Нужно повторить"}</strong>{!correct && <p>Ответ: <span lang="pt-PT">{task.answers[0]}</span></p>}<p>{task.explanation}</p></div>}
+      {checked && <div className={correct ? styles.feedback : styles.error} data-state={correct?"correct":"wrong"} role="status"><strong>{correct ? "Верно" : "Нужно повторить"}</strong>{!correct && <p>Ответ: <span lang="pt-PT">{task.answers[0]}</span></p>}<p>{task.explanation}</p></div>}
       {checked && <Button onClick={() => { setAnswer(""); session.next(); }} disabled={busy || !!error}>{view.snapshot.phase === "exit" && view.snapshot.index === grammarTasks(lesson,"exit").length-1 ? "Посмотреть итог" : "Дальше"}</Button>}
       {view.snapshot.phase !== "diagnostic" && lesson.vocabulary.length > 0 && <details><summary>Словарь урока</summary><dl>{lesson.vocabulary.map((v) => <div key={v.slug}><dt lang="pt-PT">{v.pt}</dt><dd>{v.ru}</dd></div>)}</dl></details>}
     </article>}

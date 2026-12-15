@@ -43,7 +43,8 @@ import {QuickVerbDetails} from "./QuickVerbDetails";
 import {searchWords} from "./word-search";
 import {wordSetMatchesSearch} from "../content/word-set-search";
 import {WordReviewEntry} from "./UnifiedWordReview";
-import {PersonalWordReview,TopicWordRating,usePersonalWords} from "./PersonalWordReview";
+import {PersonalWordReview,TopicWordRating,usePersonalWords,personalWordSeed} from "./PersonalWordReview";
+import {existingPersonalWordSeed} from "./personal-word-identity";
 import {wordRoundRanges,wordSessionTimestamp,mergeWordSessions,type WordLearningSession} from "./word-learning-session";
 import {spatialCapability} from "../content/spatial-capabilities";
 import {SpatialPlacement,GraphicDictation} from "./SpatialActivities";
@@ -136,6 +137,8 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
   const lessonWriting=!!lessonPractice&&pack?.id===lessonPractice.setId;
   const focusedWriting=lessonWriting||(!isChild&&!!pack?.id.startsWith("recognisable:"));
   const sharedPractices=pack?sharedPracticesForWords(pack.words):[];
+  const enrollable=pack?.words.filter(word=>wordCardMeaningChoices(word.id).length===0)??[];
+  const packEnrolled=!!pack&&enrollable.length>0&&enrollable.every(word=>{const seed=existingPersonalWordSeed(personal.rows,personalWordSeed(word,pack));return personal.rows.some(row=>row.id===`${seed.owner}:${seed.targetId}`&&row.sources.includes(pack.id));});
   const visibleMode = !isChild&&((!focusedWriting&&mode==="writing")||mode==="search")?"pairs":mode;
   const canLetters=letterGameWords(roundWords).length>=2;
   const canListen=listeningGameWords(roundWords).length>=2;
@@ -236,7 +239,7 @@ export function QuickWords({ child = false, onBack,sourceIds,initialSetId,topicI
         {stage==="training"&&((visibleMode==="letters"&&canLetters)||(visibleMode==="listening"&&canListen))&&<WordMiniGame onMistake={mistake} key={`${pack.id}:${round}:${visibleMode}`} words={roundWords} mode={visibleMode as "letters"|"listening"} child={isChild} onComplete={()=>phase("choice")}/>}
         {stage==="training"&&visibleMode==="placement"&&spatial==="placement"&&<SpatialPlacement onMistake={mistake} child={isChild} onComplete={()=>phase("choice")}/>}
         {stage==="training"&&visibleMode==="dictation"&&spatial==="dictation"&&<GraphicDictation onMistake={mistake} child={isChild} onComplete={()=>phase("choice")}/>}
-        {learner&&!lessonPractice&&<><button type="button" className={styles.nextWords} onClick={()=>personal.addSet(pack)}>{pack.words.some(word=>wordCardMeaningChoices(word.id).length)?"Добавить однозначные слова набора":"Добавить весь набор в мою колоду"}</button>{pack.words.some(word=>wordCardMeaningChoices(word.id).length>0)&&<p>У слов с несколькими значениями выбери нужные карточки отдельно.</p>}</>}
+        {learner&&!lessonPractice&&<><button type="button" className={styles.nextWords} disabled={packEnrolled||learner.savingError} onClick={()=>personal.addSet(pack)}>{packEnrolled?"Слова набора в моей колоде ✓":pack.words.some(word=>wordCardMeaningChoices(word.id).length)?"Добавить однозначные слова набора":"Добавить весь набор в мою колоду"}</button>{pack.words.some(word=>wordCardMeaningChoices(word.id).length>0)&&<p>У слов с несколькими значениями выбери нужные карточки отдельно.</p>}</>}
       </div></WordRoundCompletion>
     </>}
     <footer className={styles.relatedFooter}>
