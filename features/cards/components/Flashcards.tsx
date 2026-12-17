@@ -74,7 +74,7 @@ function ReviewCards({ onBack }: { onBack: () => void }) {
           {status === "save-error" && <Feedback tone="error" action={{ label: "Повторить сохранение", onClick: retry }}>Оценка не подтверждена сервером. Повторите сохранение, прежде чем продолжить.</Feedback>}
         </div>
         <div className="study-meta">
-          <span>Сегодня: {sessionCount}</span>
+          <span>За подход: {sessionCount}</span>
           <span>№ {currentCard.rank} по частоте</span>
         </div>
 
