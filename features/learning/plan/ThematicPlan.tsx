@@ -20,6 +20,7 @@ import {thematicMaterials} from "./thematic-materials";
 import {ThemeRowIcon,resourceIcon,unitIcon} from "./ThemeRowIcon";
 import {learningBlocks} from "./learning-blocks";
 import {sequenceSteps} from "./sequence-model";
+import {learningTitle} from "./learning-labels";
 
 const wordHref=(id:string)=>`/learning/quick-words?set=${encodeURIComponent(id)}&returnTo=%2Flearning%2Fplan`;
 const statusLabels={new:"Не начато",active:"В процессе",done:"Пройдено",review:"Стоит повторить"};
@@ -45,17 +46,17 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
     const result=item.schoolId&&!learner?.savingError?learner?.learning.activities?.[`prep:${item.schoolId}`]:undefined;
     const total=item.schoolId?preparationUnits.find(unit=>unit.id===item.schoolId)?.questions.length:undefined;
     const iconKey=item.wordSource?`words:${item.wordSource}`:item.href!;
-    return <li key={`${item.title}:${href}`}><LegacyLessonLink href={href}><ThemeRowIcon kind={resourceIcon(iconKey)}/><span>{item.title}</span><small>{set?`Слова · ${set.words.length}`:result&&result.total===total?`Практика · ${result.correct}/${result.total}`:"Открыть"} <span aria-hidden="true">→</span></small></LegacyLessonLink></li>;
+    return <li key={`${item.title}:${href}`}><LegacyLessonLink href={href}><ThemeRowIcon kind={resourceIcon(iconKey)}/><span>{learningTitle(item.title)}</span><small>{set?`Слова · ${set.words.length}`:result&&result.total===total?`Практика · ${result.correct}/${result.total}`:"Открыть"} <span aria-hidden="true">→</span></small></LegacyLessonLink></li>;
   }
   function unitRow(number:number){
     const unit=generalPlanUnits.find(unit=>unit.unit===number)!;
     const state=unit.lesson&&known?bookState(unit.lesson,rows.get(unit.lesson.id)):undefined;
-    return <li key={number}><details className={styles.unit}><summary><ThemeRowIcon kind={unitIcon(number)}/><span><strong>{unit.title}</strong><small>{!unit.lesson?"Словарь · полный урок готовится":state?statusLabels[state]:"Отметка недоступна"}</small></span><b aria-hidden="true">＋</b></summary><nav aria-label={`Материалы U${number}`}>
+    return <li key={number}><details className={styles.unit}><summary><ThemeRowIcon kind={unitIcon(number)}/><span><strong>{learningTitle(unit.title)}</strong><small>{!unit.lesson?"Словарь · полный урок готовится":state?statusLabels[state]:"Отметка недоступна"}</small></span><b aria-hidden="true">＋</b></summary><nav aria-label={`Материалы: ${learningTitle(unit.title)}`}>
       {unit.lesson&&<><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}/explanation`}>Разбор</LegacyLessonLink><LegacyLessonLink href={`/learning/gramatica-ativa/${unit.lesson.slug}`}>{state==="active"?"Продолжить":"Практика"}</LegacyLessonLink></>}
       <LegacyLessonLink href={wordBatchHref(number)}>Слова</LegacyLessonLink>
     </nav></details></li>;
   }
-  function theme(theme:LearningTheme,index:number){
+  function theme(theme:LearningTheme,index:number,inline=false){
     const additional=extra.get(theme.id)??[];
     const sectionRows=(section:"work"|"advanced")=>[...theme.resources,...additional].filter(item=>item.section===section&&!(child&&item.adultOnly));
     const work=sectionRows("work"),advanced=sectionRows("advanced");
@@ -68,13 +69,14 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
       if(!item||used.has(item))return null;
       used.add(item);return resource(item);
     });
-    return <details className={styles.theme} key={theme.id} data-tone={index%5} data-route-block={`theme:${theme.id}`} open={openBlock===`theme:${theme.id}`}>
-      <summary><CatalogThumbnail id={theme.art}/><span><strong>{theme.title}</strong><small>{theme.cue}</small></span><b aria-hidden="true">＋</b></summary>
-      <div className={styles.materials}>
+    const wordRows=additional.filter(item=>item.wordSource&&!item.section);
+    const onlyWords=!main.length&&!theme.units.length&&!theme.reviewUnits?.length&&!advanced.length&&!theme.advancedUnits?.length&&!work.length&&!additional.some(item=>!item.wordSource&&!item.section);
+    const wordContent=<><ul>{wordRows.map(resource)}</ul><ul className={styles.units}>{theme.furtherUnits?.map(unitRow)}</ul></>;
+    const content=<div className={styles.materials}>
         {theme.id==="people"&&<p>Имя, происхождение, профессии, характер и настроение. Возраст — дальше с TER.</p>}
         {theme.id==="space"&&<p>ESTAR — где находится; HÁ — что есть. Сложные формы HAVER — в дальнейшей практике ниже.</p>}
-        {theme.id==="weather"&&<p>Состояние и погода возвращают к U02/U03. Погодные выражения используем по смыслу, не только с ESTAR.</p>}
-        {theme.id==="needs"&&<p>Опора: глаголы U07/U09 и TER. Полный раздел модальных значений U31 ещё готовится.</p>}
+        {theme.id==="weather"&&<p>Повторяем состояние и самочувствие. Погодные выражения используем по смыслу, не только с ESTAR.</p>}
+        {theme.id==="needs"&&<p>Используем знакомые глаголы и TER: вещи, возраст и ощущения. Начинаем с простых просьб и готовых выражений.</p>}
         {theme.id==="first-words"&&<ul>{main.filter(item=>!used.has(item)).map(resource)}</ul>}
         <ul className={styles.units}>{routeRows}{theme.units.filter(number=>!usedUnits.has(number)).map(unitRow)}</ul>
         {theme.id!=="first-words"&&<ul>{main.filter(item=>!used.has(item)).map(resource)}</ul>}
@@ -82,14 +84,16 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
         {work.length>0&&<details className={styles.support} data-theme-section="work"><summary><ThemeRowIcon kind="calendar"/>{child?"Учёба и другие дела":"Работа и встречи"}</summary><ul>{work.map(resource)}</ul></details>}
         {(advanced.length>0||!!theme.advancedUnits?.length)&&<details className={styles.support} data-theme-section="advanced"><summary><ThemeRowIcon kind="book"/>Дальнейшая практика</summary><ul>{advanced.map(resource)}</ul><ul className={styles.units}>{theme.advancedUnits?.map(unitRow)}</ul></details>}
         {additional.some(item=>!item.wordSource&&!item.section)&&<details className={styles.support}><summary><ThemeRowIcon kind="practice"/>Закрепить тему</summary><ul>{additional.filter(item=>!item.wordSource&&!item.section).map(resource)}</ul></details>}
-        {(!!theme.furtherUnits?.length||additional.some(item=>item.wordSource&&!item.section))&&<details className={styles.support}><summary><ThemeRowIcon kind="words"/>Слова и выражения</summary><ul>{additional.filter(item=>item.wordSource&&!item.section).map(resource)}</ul><ul className={styles.units}>{theme.furtherUnits?.map(unitRow)}</ul></details>}
+        {(!!theme.furtherUnits?.length||wordRows.length>0)&&(onlyWords?wordContent:<details className={styles.support}><summary><ThemeRowIcon kind="words"/>Слова и выражения</summary>{wordContent}</details>)}
 
-      </div>
+      </div>;
+    return inline?<div key={theme.id} data-route-block={`theme:${theme.id}`}>{content}</div>:<details className={styles.theme} key={theme.id} data-tone={index%5} data-route-block={`theme:${theme.id}`} open={openBlock===`theme:${theme.id}`}>
+      <summary><CatalogThumbnail id={theme.art}/><span><strong>{theme.id==="space"?"Дом и расположение":theme.title}</strong><small>{theme.cue}</small></span><b aria-hidden="true">＋</b></summary>{content}
     </details>;
   }
   return <section className={styles.plan} aria-label="Общий тематический план">
     <header><h1 tabIndex={-1}>Обучение</h1><p>От первых разговоров к самостоятельному рассказу</p></header>
-    {learner&&<p><LegacyLessonLink href="/learning/sequence"><ThemeRowIcon kind="compass"/> {learner.learning.sequence?.phase==="done"?"Повторить подборку":learner.learning.sequence?"Продолжить подборку":"Шаг за шагом · первая подборка"} →</LegacyLessonLink></p>}
+    {learner&&<nav className={styles.launch} aria-label="Последовательное обучение"><LegacyLessonLink href="/learning/sequence"><ThemeRowIcon kind="compass"/><span>{learner.learning.sequence?.phase==="done"?"Повторить подборку":learner.learning.sequence?"Продолжить подборку":"Шаг за шагом"}</span><span aria-hidden="true">→</span></LegacyLessonLink></nav>}
     {(active?.lesson||savedSet||lastPractice)&&<details className={styles.resume}><summary>Продолжить начатое</summary><ul>
       {active?.lesson&&<li><LegacyLessonLink href={`/learning/gramatica-ativa/${active.lesson.slug}`}>{active.title} →</LegacyLessonLink></li>}
       {savedSet&&<li><LegacyLessonLink href={`${wordHref(savedSet.id)}&resume=1`}>Слова: {savedSet.title} →</LegacyLessonLink></li>}
@@ -99,8 +103,8 @@ export function ThematicPlan({practiceOnly=false,initialBlock}:{practiceOnly?:bo
     {!practiceOnly&&(query.isError||scope.blocked)&&<p role="alert">Отметки уроков не загружены. Материалы доступны, сохранения не изменены. <button type="button" onClick={()=>scope.blocked?scope.retryAccess():void query.refetch()}>Повторить загрузку</button></p>}
     <div aria-label="Блоки обучения">{learningBlocks.map((block,index)=><details className={styles.block} key={block.id} open={block.themes.some(id=>openBlock===`theme:${id}`)}>
       <summary><span className={styles.number}>{index+1}</span><span><strong>{block.title}</strong><small>{block.cue}</small></span><b aria-hidden="true">＋</b></summary>
-      <div className={styles.materials}>{block.themes.map(id=>theme([...learningThemes,...laterThemes].find(theme=>theme.id===id)!,index))}
-        {sequenceSteps.some(step=>(block.steps as readonly string[]).includes(step.key)&&!(block.themes as readonly string[]).includes(step.theme))&&<details className={styles.support}><summary><ThemeRowIcon kind="book"/>{block.id==="school"?"Повторение основ":"Углубление знакомых тем"}</summary><ul className={styles.units}>{sequenceSteps.filter(step=>(block.steps as readonly string[]).includes(step.key)&&!(block.themes as readonly string[]).includes(step.theme)).map(step=>step.kind==="grammar"?<li key={step.key}><LegacyLessonLink href={step.href}><ThemeRowIcon kind={unitIcon(step.unit)}/><span>{step.title}</span><small>Практика →</small></LegacyLessonLink></li>:null)}</ul></details>}
+      <div className={styles.materials}>{block.themes.map(id=>theme([...learningThemes,...laterThemes].find(theme=>theme.id===id)!,index,block.themes.length===1))}
+        {sequenceSteps.some(step=>(block.steps as readonly string[]).includes(step.key)&&!(block.themes as readonly string[]).includes(step.theme))&&<details className={styles.support}><summary><ThemeRowIcon kind="book"/>{block.id==="school"?"Повторение основ":"Углубление знакомых тем"}</summary><ul className={styles.units}>{sequenceSteps.filter(step=>(block.steps as readonly string[]).includes(step.key)&&!(block.themes as readonly string[]).includes(step.theme)).map(step=>step.kind==="grammar"?<li key={step.key}><LegacyLessonLink href={step.href}><ThemeRowIcon kind={step.checkpoint?"practice":unitIcon(step.unit)}/><span>{learningTitle(step.title)}</span><small>Практика →</small></LegacyLessonLink></li>:null)}</ul></details>}
       </div>
     </details>)}</div>
     <footer><small>Любую подборку можно открыть отдельно. Уроки и слова сохраняют свои отметки.</small></footer>
