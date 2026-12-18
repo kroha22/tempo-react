@@ -23,7 +23,7 @@ function ReviewSession({ unit,studyItemIds,embedded }: { unit?: number;studyItem
   const receipt = session.receipt;
   return <section className={styles.course}>
     {!embedded&&<LegacyLessonLink href="/learning/plan">← К общему плану</LegacyLessonLink>}
-    <span className="tempo-kicker">Взрослый вариант · интервальное повторение</span>
+    <span className="tempo-kicker">Интервальное повторение</span>
     {embedded?<h2>Повторение темы</h2>:<h1>Повторение{unit ? ` · урок ${unit}` : ""}</h1>}
     <p>Только сохранённые карточки. Сначала просроченные, затем новые. Оценено за эту сессию: {session.count}.</p>
     {session.accessBlocked && <div className={styles.error} role="alert"><p>Для повторения и сохранения оценок нужно войти.</p><Button onClick={session.retry}>Повторить проверку доступа</Button></div>}
